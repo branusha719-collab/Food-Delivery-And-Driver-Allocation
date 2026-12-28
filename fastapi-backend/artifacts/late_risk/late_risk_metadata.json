@@ -1,0 +1,725 @@
+{
+  "task": "late_delivery_risk_classification",
+  "data_source": "synthetic_bangalore_v1",
+  "trained_at_utc": "2026-12-28T17:25:41.141386+00:00",
+  "seed": 42,
+  "target_column": "is_late",
+  "target_definition": "total_delivery_min > promised_eta_min + 5.0",
+  "candidate_driver_audit": {
+    "total_rows": 12872,
+    "unique_orders": 12872,
+    "has_candidate_level_labels": false,
+    "limitation_note": "Candidate-level counterfactual driver labels are NOT available (1 row per completed order representing only the assigned driver's outcome). Accordingly: (1) the Placement (`PLACED`) classifier predicts late risk from order/restaurant/environmental features without driver assumptions; and (2) the `READY` (post-preparation, assigned-driver) classifier predicts late risk conditioned on the observed assigned driver and must NOT be treated as an unbiased counterfactual outcome predictor for arbitrary unchosen candidates."
+  },
+  "split_sizes": {
+    "train": 12872,
+    "val": 2758,
+    "test": 2759
+  },
+  "stages": {
+    "placement_PLACED": {
+      "stage": "placement_PLACED",
+      "selected_model": "LogisticRegression",
+      "tuned_threshold": 0.45,
+      "feature_columns": [
+        "distance_km",
+        "item_count",
+        "unique_item_count",
+        "subtotal_paise",
+        "restaurant_rating",
+        "restaurant_active_orders",
+        "online_drivers_in_zone",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "is_weekend",
+        "is_peak_hour",
+        "rain_intensity",
+        "traffic_multiplier",
+        "cuisine_primary",
+        "restaurant_zone",
+        "delivery_zone",
+        "weather_condition"
+      ],
+      "models": [
+        {
+          "model": "DummyClassifier(most_frequent)",
+          "params": {},
+          "tuned_threshold_val": 0.5,
+          "val": {
+            "threshold": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.2458,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "brier_score": 0.2458,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.0,
+            "confusion_matrix": {
+              "tn": 2080,
+              "fp": 0,
+              "fn": 678,
+              "tp": 0
+            }
+          },
+          "test": {
+            "threshold": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.236,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "brier_score": 0.236,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.0,
+            "confusion_matrix": {
+              "tn": 2108,
+              "fp": 0,
+              "fn": 651,
+              "tp": 0
+            }
+          }
+        },
+        {
+          "model": "LogisticRegression",
+          "params": {
+            "C": 0.5,
+            "class_weight": "balanced"
+          },
+          "tuned_threshold_val": 0.45,
+          "val": {
+            "threshold": 0.45,
+            "roc_auc": 0.633,
+            "pr_auc": 0.4378,
+            "precision": 0.3075,
+            "recall": 0.674,
+            "f1": 0.4224,
+            "brier_score": 0.231,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.5388,
+            "confusion_matrix": {
+              "tn": 1051,
+              "fp": 1029,
+              "fn": 221,
+              "tp": 457
+            }
+          },
+          "test": {
+            "threshold": 0.45,
+            "roc_auc": 0.6386,
+            "pr_auc": 0.4436,
+            "precision": 0.2888,
+            "recall": 0.6774,
+            "f1": 0.405,
+            "brier_score": 0.2291,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.5535,
+            "confusion_matrix": {
+              "tn": 1022,
+              "fp": 1086,
+              "fn": 210,
+              "tp": 441
+            }
+          }
+        },
+        {
+          "model": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 140,
+            "max_depth": 12,
+            "min_samples_leaf": 6
+          },
+          "tuned_threshold_val": 0.42,
+          "val": {
+            "threshold": 0.42,
+            "roc_auc": 0.6052,
+            "pr_auc": 0.4321,
+            "precision": 0.2917,
+            "recall": 0.6401,
+            "f1": 0.4007,
+            "brier_score": 0.2099,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.5395,
+            "confusion_matrix": {
+              "tn": 1026,
+              "fp": 1054,
+              "fn": 244,
+              "tp": 434
+            }
+          },
+          "test": {
+            "threshold": 0.42,
+            "roc_auc": 0.6297,
+            "pr_auc": 0.4519,
+            "precision": 0.2883,
+            "recall": 0.6651,
+            "f1": 0.4022,
+            "brier_score": 0.2055,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.5444,
+            "confusion_matrix": {
+              "tn": 1039,
+              "fp": 1069,
+              "fn": 218,
+              "tp": 433
+            }
+          }
+        },
+        {
+          "model": "HistGradientBoostingClassifier",
+          "params": {
+            "max_iter": 180,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 25
+          },
+          "tuned_threshold_val": 0.16,
+          "val": {
+            "threshold": 0.16,
+            "roc_auc": 0.6089,
+            "pr_auc": 0.4337,
+            "precision": 0.2573,
+            "recall": 0.913,
+            "f1": 0.4014,
+            "brier_score": 0.1678,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.8724,
+            "confusion_matrix": {
+              "tn": 293,
+              "fp": 1787,
+              "fn": 59,
+              "tp": 619
+            }
+          },
+          "test": {
+            "threshold": 0.16,
+            "roc_auc": 0.6194,
+            "pr_auc": 0.4493,
+            "precision": 0.2457,
+            "recall": 0.9063,
+            "f1": 0.3866,
+            "brier_score": 0.1585,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.8702,
+            "confusion_matrix": {
+              "tn": 297,
+              "fp": 1811,
+              "fn": 61,
+              "tp": 590
+            }
+          }
+        },
+        {
+          "model": "HistGradientBoostingClassifier(Calibrated)",
+          "params": {
+            "max_iter": 180,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 25
+          },
+          "tuned_threshold_val": 0.19,
+          "val": {
+            "threshold": 0.19,
+            "roc_auc": 0.5956,
+            "pr_auc": 0.4288,
+            "precision": 0.2697,
+            "recall": 0.7522,
+            "f1": 0.397,
+            "brier_score": 0.1681,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.6856,
+            "confusion_matrix": {
+              "tn": 699,
+              "fp": 1381,
+              "fn": 168,
+              "tp": 510
+            }
+          },
+          "test": {
+            "threshold": 0.19,
+            "roc_auc": 0.6147,
+            "pr_auc": 0.4456,
+            "precision": 0.2627,
+            "recall": 0.7711,
+            "f1": 0.3919,
+            "brier_score": 0.1592,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.6926,
+            "confusion_matrix": {
+              "tn": 699,
+              "fp": 1409,
+              "fn": 149,
+              "tp": 502
+            }
+          }
+        }
+      ],
+      "feature_importance_val": [
+        {
+          "feature": "distance_km",
+          "importance_mean": 0.06872,
+          "importance_std": 0.00728
+        },
+        {
+          "feature": "item_count",
+          "importance_mean": 0.04318,
+          "importance_std": 0.00433
+        },
+        {
+          "feature": "traffic_multiplier",
+          "importance_mean": 0.02356,
+          "importance_std": 0.00122
+        },
+        {
+          "feature": "delivery_zone",
+          "importance_mean": 0.01257,
+          "importance_std": 0.0052
+        },
+        {
+          "feature": "unique_item_count",
+          "importance_mean": 0.01061,
+          "importance_std": 0.00158
+        },
+        {
+          "feature": "restaurant_zone",
+          "importance_mean": 0.00749,
+          "importance_std": 0.00323
+        },
+        {
+          "feature": "cuisine_primary",
+          "importance_mean": 0.00469,
+          "importance_std": 0.00397
+        },
+        {
+          "feature": "restaurant_active_orders",
+          "importance_mean": 0.00271,
+          "importance_std": 0.00121
+        },
+        {
+          "feature": "subtotal_paise",
+          "importance_mean": 0.00139,
+          "importance_std": 0.00034
+        },
+        {
+          "feature": "weather_condition",
+          "importance_mean": 0.00064,
+          "importance_std": 0.00063
+        },
+        {
+          "feature": "online_drivers_in_zone",
+          "importance_mean": 0.00054,
+          "importance_std": 0.00065
+        },
+        {
+          "feature": "rain_intensity",
+          "importance_mean": 0.00041,
+          "importance_std": 0.00015
+        },
+        {
+          "feature": "is_peak_hour",
+          "importance_mean": 0.00038,
+          "importance_std": 0.00062
+        },
+        {
+          "feature": "restaurant_rating",
+          "importance_mean": 0.00027,
+          "importance_std": 0.0001
+        },
+        {
+          "feature": "dow_sin",
+          "importance_mean": 0.00013,
+          "importance_std": 0.00013
+        },
+        {
+          "feature": "is_weekend",
+          "importance_mean": 6e-05,
+          "importance_std": 4e-05
+        },
+        {
+          "feature": "hour_sin",
+          "importance_mean": 4e-05,
+          "importance_std": 0.00015
+        },
+        {
+          "feature": "hour_cos",
+          "importance_mean": 3e-05,
+          "importance_std": 0.00012
+        },
+        {
+          "feature": "dow_cos",
+          "importance_mean": -5e-05,
+          "importance_std": 6e-05
+        }
+      ]
+    },
+    "ready_assigned_READY": {
+      "stage": "ready_assigned_READY",
+      "selected_model": "HistGradientBoostingClassifier(Calibrated)",
+      "tuned_threshold": 0.38,
+      "feature_columns": [
+        "distance_km",
+        "item_count",
+        "unique_item_count",
+        "subtotal_paise",
+        "restaurant_rating",
+        "restaurant_active_orders",
+        "online_drivers_in_zone",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "is_weekend",
+        "is_peak_hour",
+        "rain_intensity",
+        "traffic_multiplier",
+        "prep_duration_min",
+        "driver_to_restaurant_km",
+        "driver_rating",
+        "driver_active_workload",
+        "cuisine_primary",
+        "restaurant_zone",
+        "delivery_zone",
+        "weather_condition",
+        "vehicle_type"
+      ],
+      "models": [
+        {
+          "model": "DummyClassifier(most_frequent)",
+          "params": {},
+          "tuned_threshold_val": 0.5,
+          "val": {
+            "threshold": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.2458,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "brier_score": 0.2458,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.0,
+            "confusion_matrix": {
+              "tn": 2080,
+              "fp": 0,
+              "fn": 678,
+              "tp": 0
+            }
+          },
+          "test": {
+            "threshold": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.236,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "brier_score": 0.236,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.0,
+            "confusion_matrix": {
+              "tn": 2108,
+              "fp": 0,
+              "fn": 651,
+              "tp": 0
+            }
+          }
+        },
+        {
+          "model": "LogisticRegression",
+          "params": {
+            "C": 0.1,
+            "class_weight": "balanced"
+          },
+          "tuned_threshold_val": 0.65,
+          "val": {
+            "threshold": 0.65,
+            "roc_auc": 0.8881,
+            "pr_auc": 0.763,
+            "precision": 0.6756,
+            "recall": 0.7065,
+            "f1": 0.6907,
+            "brier_score": 0.1375,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.2571,
+            "confusion_matrix": {
+              "tn": 1850,
+              "fp": 230,
+              "fn": 199,
+              "tp": 479
+            }
+          },
+          "test": {
+            "threshold": 0.65,
+            "roc_auc": 0.8909,
+            "pr_auc": 0.7399,
+            "precision": 0.638,
+            "recall": 0.7066,
+            "f1": 0.6706,
+            "brier_score": 0.1392,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.2613,
+            "confusion_matrix": {
+              "tn": 1847,
+              "fp": 261,
+              "fn": 191,
+              "tp": 460
+            }
+          }
+        },
+        {
+          "model": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 180,
+            "max_depth": 18,
+            "min_samples_leaf": 4
+          },
+          "tuned_threshold_val": 0.49,
+          "val": {
+            "threshold": 0.49,
+            "roc_auc": 0.8849,
+            "pr_auc": 0.7636,
+            "precision": 0.6976,
+            "recall": 0.6976,
+            "f1": 0.6976,
+            "brier_score": 0.1192,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.2458,
+            "confusion_matrix": {
+              "tn": 1875,
+              "fp": 205,
+              "fn": 205,
+              "tp": 473
+            }
+          },
+          "test": {
+            "threshold": 0.49,
+            "roc_auc": 0.8874,
+            "pr_auc": 0.7472,
+            "precision": 0.6554,
+            "recall": 0.6866,
+            "f1": 0.6707,
+            "brier_score": 0.1181,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.2472,
+            "confusion_matrix": {
+              "tn": 1873,
+              "fp": 235,
+              "fn": 204,
+              "tp": 447
+            }
+          }
+        },
+        {
+          "model": "HistGradientBoostingClassifier",
+          "params": {
+            "max_iter": 180,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 25
+          },
+          "tuned_threshold_val": 0.4,
+          "val": {
+            "threshold": 0.4,
+            "roc_auc": 0.8982,
+            "pr_auc": 0.7914,
+            "precision": 0.7347,
+            "recall": 0.6903,
+            "f1": 0.7118,
+            "brier_score": 0.1009,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.231,
+            "confusion_matrix": {
+              "tn": 1911,
+              "fp": 169,
+              "fn": 210,
+              "tp": 468
+            }
+          },
+          "test": {
+            "threshold": 0.4,
+            "roc_auc": 0.9021,
+            "pr_auc": 0.7835,
+            "precision": 0.7,
+            "recall": 0.6774,
+            "f1": 0.6885,
+            "brier_score": 0.0987,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.2283,
+            "confusion_matrix": {
+              "tn": 1919,
+              "fp": 189,
+              "fn": 210,
+              "tp": 441
+            }
+          }
+        },
+        {
+          "model": "HistGradientBoostingClassifier(Calibrated)",
+          "params": {
+            "max_iter": 180,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 25
+          },
+          "tuned_threshold_val": 0.38,
+          "val": {
+            "threshold": 0.38,
+            "roc_auc": 0.899,
+            "pr_auc": 0.7983,
+            "precision": 0.7082,
+            "recall": 0.7124,
+            "f1": 0.7103,
+            "brier_score": 0.0997,
+            "positive_rate": 0.2458,
+            "predicted_positive_rate": 0.2473,
+            "confusion_matrix": {
+              "tn": 1881,
+              "fp": 199,
+              "fn": 195,
+              "tp": 483
+            }
+          },
+          "test": {
+            "threshold": 0.38,
+            "roc_auc": 0.9039,
+            "pr_auc": 0.7876,
+            "precision": 0.6779,
+            "recall": 0.7112,
+            "f1": 0.6942,
+            "brier_score": 0.0978,
+            "positive_rate": 0.236,
+            "predicted_positive_rate": 0.2476,
+            "confusion_matrix": {
+              "tn": 1888,
+              "fp": 220,
+              "fn": 188,
+              "tp": 463
+            }
+          }
+        }
+      ],
+      "feature_importance_val": [
+        {
+          "feature": "driver_to_restaurant_km",
+          "importance_mean": 0.19221,
+          "importance_std": 0.01
+        },
+        {
+          "feature": "prep_duration_min",
+          "importance_mean": 0.14431,
+          "importance_std": 0.00519
+        },
+        {
+          "feature": "distance_km",
+          "importance_mean": 0.07802,
+          "importance_std": 0.00292
+        },
+        {
+          "feature": "vehicle_type",
+          "importance_mean": 0.05208,
+          "importance_std": 0.00577
+        },
+        {
+          "feature": "cuisine_primary",
+          "importance_mean": 0.01118,
+          "importance_std": 0.00084
+        },
+        {
+          "feature": "traffic_multiplier",
+          "importance_mean": 0.00932,
+          "importance_std": 0.00182
+        },
+        {
+          "feature": "item_count",
+          "importance_mean": 0.00588,
+          "importance_std": 0.00086
+        },
+        {
+          "feature": "subtotal_paise",
+          "importance_mean": 0.00466,
+          "importance_std": 0.00092
+        },
+        {
+          "feature": "delivery_zone",
+          "importance_mean": 0.00402,
+          "importance_std": 0.00089
+        },
+        {
+          "feature": "restaurant_active_orders",
+          "importance_mean": 0.00332,
+          "importance_std": 0.00126
+        },
+        {
+          "feature": "driver_rating",
+          "importance_mean": 0.00057,
+          "importance_std": 0.00033
+        },
+        {
+          "feature": "is_peak_hour",
+          "importance_mean": 0.00027,
+          "importance_std": 8e-05
+        },
+        {
+          "feature": "hour_sin",
+          "importance_mean": 0.00024,
+          "importance_std": 0.00026
+        },
+        {
+          "feature": "restaurant_rating",
+          "importance_mean": 0.00023,
+          "importance_std": 0.00024
+        },
+        {
+          "feature": "hour_cos",
+          "importance_mean": 0.00021,
+          "importance_std": 0.00037
+        },
+        {
+          "feature": "dow_sin",
+          "importance_mean": 8e-05,
+          "importance_std": 0.00018
+        },
+        {
+          "feature": "unique_item_count",
+          "importance_mean": 4e-05,
+          "importance_std": 0.0003
+        },
+        {
+          "feature": "dow_cos",
+          "importance_mean": 4e-05,
+          "importance_std": 0.0002
+        },
+        {
+          "feature": "restaurant_zone",
+          "importance_mean": 4e-05,
+          "importance_std": 7e-05
+        },
+        {
+          "feature": "driver_active_workload",
+          "importance_mean": 0.0,
+          "importance_std": 0.0
+        },
+        {
+          "feature": "is_weekend",
+          "importance_mean": -3e-05,
+          "importance_std": 2e-05
+        },
+        {
+          "feature": "rain_intensity",
+          "importance_mean": -9e-05,
+          "importance_std": 0.00029
+        },
+        {
+          "feature": "online_drivers_in_zone",
+          "importance_mean": -0.00016,
+          "importance_std": 0.00043
+        },
+        {
+          "feature": "weather_condition",
+          "importance_mean": -0.00048,
+          "importance_std": 0.00014
+        }
+      ]
+    }
+  }
+}

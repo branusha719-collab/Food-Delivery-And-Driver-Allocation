@@ -14,7 +14,8 @@ logger = logging.getLogger(__name__)
 MAX_ACTIVE_ORDERS = int(os.getenv("MAX_ACTIVE_ORDERS_PER_DRIVER", "1"))
 OPEN_ASSIGNMENT = {"$in": ["PENDING", "ACCEPTED", "PICKED_UP"]}
 DRIVER_FIELDS = ("name", "email", "role", "isOnline", "isAvailable",
-                 "vehicleType", "rating", "currentWorkload")
+                 "vehicleType", "rating", "currentWorkload",
+                 "latitude", "longitude", "locationUpdatedAt")
 
 
 def driver_view(driver: dict) -> dict:
@@ -58,8 +59,26 @@ def record(db, order_id, driver_id: str, status: str, **fields):
     )
 
 
+def _safe_release_driver(db, driver_id: str, order_id) -> bool:
+    """Compensating driver release; logs CRITICAL if rollback itself fails."""
+    try:
+        release_driver(db, driver_id)
+        return True
+    except Exception:
+        logger.critical(
+            "COMPENSATION_FAILED: failed to release driver %s for order %s",
+            driver_id,
+            order_id,
+        )
+        return False
+
+
 def assign_driver(db, order_id, driver_id: str, assigned_by: str) -> dict:
-    """Claim the driver first, then the order, so neither can be double-booked."""
+    """
+    Claim the driver first, then the order, using atomic single-document updates
+    plus compensating rollbacks (safe on standalone MongoDB & mongomock without
+    multi-document replica-set transactions).
+    """
     driver_oid = object_id(driver_id, "driver ID")
     driver_id = str(driver_oid)
 
@@ -73,28 +92,67 @@ def assign_driver(db, order_id, driver_id: str, assigned_by: str) -> dict:
         raise ApiError(409, "Driver is offline, unavailable or busy", "DRIVER_UNAVAILABLE")
 
     timestamp = now()
-    order = db.orders.find_one_and_update(
-        {"_id": order_id, "status": S.READY},
-        {
-            "$set": {"status": S.DRIVER_ASSIGNED, "driverId": driver_id,
-                     "driverAssignmentStatus": "PENDING", "updatedAt": timestamp},
-            "$push": {"statusHistory": {"status": S.DRIVER_ASSIGNED,
-                                        "by": assigned_by, "at": timestamp}},
-        },
-        return_document=ReturnDocument.AFTER,
-    )
+    try:
+        order = db.orders.find_one_and_update(
+            {"_id": order_id, "status": S.READY},
+            {
+                "$set": {"status": S.DRIVER_ASSIGNED, "driverId": driver_id,
+                         "driverAssignmentStatus": "PENDING", "updatedAt": timestamp},
+                "$push": {"statusHistory": {"status": S.DRIVER_ASSIGNED,
+                                            "by": assigned_by, "at": timestamp}},
+            },
+            return_document=ReturnDocument.AFTER,
+        )
+    except Exception:
+        _safe_release_driver(db, driver_id, order_id)
+        raise
+
     if not order:
-        release_driver(db, driver_id)
+        released = _safe_release_driver(db, driver_id, order_id)
+        if not released:
+            raise ApiError(
+                500,
+                "Order could not be claimed and driver workload rollback failed",
+                "ASSIGNMENT_ROLLBACK_FAILED",
+            )
         current = db.orders.find_one({"_id": order_id})
         if not current:
             raise ApiError(404, "Order not found", "ORDER_NOT_FOUND")
         raise ApiError(409, f"Order must be READY, but is {current['status']}",
                        "DRIVER_ASSIGNMENT_INVALID")
 
-    db.driver_assignments.insert_one({
-        "orderId": order_id, "driverId": driver_id, "status": "PENDING",
-        "assignedBy": assigned_by, "assignedAt": timestamp, "updatedAt": timestamp,
-    })
+    try:
+        db.driver_assignments.insert_one({
+            "orderId": order_id, "driverId": driver_id, "status": "PENDING",
+            "assignedBy": assigned_by, "assignedAt": timestamp, "updatedAt": timestamp,
+        })
+    except Exception:
+        try:
+            db.orders.find_one_and_update(
+                {
+                    "_id": order_id,
+                    "status": S.DRIVER_ASSIGNED,
+                    "driverId": driver_id,
+                    "driverAssignmentStatus": "PENDING",
+                },
+                {
+                    "$set": {
+                        "status": S.READY,
+                        "driverId": None,
+                        "driverAssignmentStatus": None,
+                        "updatedAt": now(),
+                    },
+                    "$pop": {"statusHistory": 1},
+                },
+            )
+        except Exception:
+            logger.critical(
+                "COMPENSATION_FAILED: failed to revert order %s after assignment insert error (driver %s)",
+                order_id,
+                driver_id,
+            )
+        _safe_release_driver(db, driver_id, order_id)
+        raise
     return order
 
 
@@ -112,6 +170,10 @@ def auto_allocate(db, order_id):
     while candidates:
         chosen = allocation.select_driver(order, restaurant, list(candidates))
         if chosen is None:
+            return None
+        candidate_ids = {str(d["_id"]) for d in candidates}
+        if str(chosen) not in candidate_ids:
+            logger.warning("Allocator returned ineligible driver %s; rejecting choice.", chosen)
             return None
         try:
             return assign_driver(db, order_id, str(chosen), "auto-allocation")
@@ -210,3 +272,20 @@ def update_availability(db, driver: dict, is_online, is_available) -> dict:
 
     allocate_waiting_orders(db)
     return db.users.find_one({"_id": updated["_id"]})
+
+
+def update_location(db, driver: dict, latitude: float, longitude: float) -> dict:
+    """Persist authenticated driver's own coordinates with a server-side UTC timestamp."""
+    timestamp = now()
+    updated = db.users.find_one_and_update(
+        {"_id": driver["_id"], "role": "driver"},
+        {"$set": {
+            "latitude": float(latitude),
+            "longitude": float(longitude),
+            "locationUpdatedAt": timestamp,
+        }},
+        return_document=ReturnDocument.AFTER,
+    )
+    if not updated:
+        raise ApiError(404, "Driver not found", "DRIVER_NOT_FOUND")
+    return updated

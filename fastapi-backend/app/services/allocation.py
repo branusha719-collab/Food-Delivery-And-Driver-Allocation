@@ -1,8 +1,10 @@
 """
-INTEGRATION POINT FOR THE DRIVER-ALLOCATION TEAMMATE.
+Configurable driver allocation integration point.
 
-Replace the body of select_driver() with the real algorithm. Nothing else needs to change.
+Delegates to `app.ml.dispatch.backend_adapter.select_driver_for_backend()`,
+preserving FIFO (`drivers[0]["_id"]`) as the default and fallback behavior.
 """
+from app.ml.dispatch.backend_adapter import select_driver_for_backend
 
 
 def select_driver(order: dict, restaurant: dict, drivers: list[dict]):
@@ -14,5 +16,5 @@ def select_driver(order: dict, restaurant: dict, drivers: list[dict]):
 
     Return the `_id` of the chosen driver, or None to leave the order waiting.
     """
-    # PLACEHOLDER, not an allocation algorithm: takes the first eligible driver.
-    return drivers[0]["_id"]
+    chosen_id, _ = select_driver_for_backend(order=order, restaurant=restaurant, drivers=drivers)
+    return chosen_id

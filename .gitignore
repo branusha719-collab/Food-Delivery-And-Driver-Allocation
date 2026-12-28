@@ -157,8 +157,20 @@ env/
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
+*.pem
+*.key
 
-# Testing and coverage
+# OS metadata
+.DS_Store
+
+# Testing, lint and coverage caches
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
 .coverage
 htmlcov/
+
+# Generated intermediate ML datasets (reproducible via app.scripts.prepare_phase1_data)
+fastapi-backend/data/generated/*.parquet

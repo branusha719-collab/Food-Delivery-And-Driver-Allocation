@@ -1,0 +1,389 @@
+{
+  "task": "eta_regression",
+  "prediction_scenario": "order_placement_PLACED",
+  "data_source": "synthetic_bangalore_v1",
+  "trained_at_utc": "2026-12-28T17:25:27.376928+00:00",
+  "seed": 42,
+  "selected_model": "HistGradientBoostingRegressor",
+  "feature_columns": [
+    "distance_km",
+    "item_count",
+    "unique_item_count",
+    "subtotal_paise",
+    "restaurant_rating",
+    "restaurant_active_orders",
+    "online_drivers_in_zone",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_weekend",
+    "is_peak_hour",
+    "rain_intensity",
+    "traffic_multiplier",
+    "cuisine_primary",
+    "restaurant_zone",
+    "delivery_zone",
+    "weather_condition"
+  ],
+  "target_column": "total_delivery_min",
+  "split_sizes": {
+    "train": 12872,
+    "val": 2758,
+    "test": 2759
+  },
+  "heuristic_baseline_promised_eta": {
+    "val": {
+      "mae_min": 5.4856,
+      "rmse_min": 9.2871,
+      "r2": 0.6775,
+      "mape_pct": 10.4583,
+      "within_5min_acc": 0.6396,
+      "within_10min_acc": 0.8963
+    },
+    "test": {
+      "mae_min": 5.6183,
+      "rmse_min": 9.5551,
+      "r2": 0.6758,
+      "mape_pct": 10.5872,
+      "within_5min_acc": 0.6404,
+      "within_10min_acc": 0.8974
+    }
+  },
+  "models": [
+    {
+      "model": "DummyRegressor(median)",
+      "params": {},
+      "val": {
+        "mae_min": 11.6671,
+        "rmse_min": 16.9343,
+        "r2": -0.0722,
+        "mape_pct": 22.8905,
+        "within_5min_acc": 0.3154,
+        "within_10min_acc": 0.5903
+      },
+      "test": {
+        "mae_min": 11.862,
+        "rmse_min": 17.3536,
+        "r2": -0.0694,
+        "mape_pct": 23.063,
+        "within_5min_acc": 0.3146,
+        "within_10min_acc": 0.5861
+      }
+    },
+    {
+      "model": "Ridge",
+      "params": {
+        "alpha": 0.5
+      },
+      "val": {
+        "mae_min": 5.2753,
+        "rmse_min": 8.2569,
+        "r2": 0.7451,
+        "mape_pct": 10.8286,
+        "within_5min_acc": 0.6309,
+        "within_10min_acc": 0.9046
+      },
+      "test": {
+        "mae_min": 5.3142,
+        "rmse_min": 8.4496,
+        "r2": 0.7465,
+        "mape_pct": 10.8852,
+        "within_5min_acc": 0.6274,
+        "within_10min_acc": 0.9003
+      }
+    },
+    {
+      "model": "RandomForestRegressor",
+      "params": {
+        "n_estimators": 120,
+        "max_depth": 12,
+        "min_samples_leaf": 5
+      },
+      "val": {
+        "mae_min": 5.3059,
+        "rmse_min": 8.2264,
+        "r2": 0.747,
+        "mape_pct": 11.0152,
+        "within_5min_acc": 0.6168,
+        "within_10min_acc": 0.8934
+      },
+      "test": {
+        "mae_min": 5.423,
+        "rmse_min": 8.4638,
+        "r2": 0.7456,
+        "mape_pct": 11.2196,
+        "within_5min_acc": 0.6075,
+        "within_10min_acc": 0.8978
+      }
+    },
+    {
+      "model": "HistGradientBoostingRegressor",
+      "params": {
+        "max_iter": 200,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 25
+      },
+      "val": {
+        "mae_min": 5.1956,
+        "rmse_min": 8.1087,
+        "r2": 0.7542,
+        "mape_pct": 10.7229,
+        "within_5min_acc": 0.6309,
+        "within_10min_acc": 0.9054
+      },
+      "test": {
+        "mae_min": 5.2002,
+        "rmse_min": 8.2763,
+        "r2": 0.7568,
+        "mape_pct": 10.6716,
+        "within_5min_acc": 0.6194,
+        "within_10min_acc": 0.909
+      }
+    }
+  ],
+  "quantile_intervals": {
+    "val_interval": {
+      "coverage_80pct": 0.7727,
+      "mean_width_min": 13.2644,
+      "median_width_min": 12.796
+    },
+    "test_interval": {
+      "coverage_80pct": 0.7535,
+      "mean_width_min": 13.2576,
+      "median_width_min": 12.7662
+    },
+    "val_p50_metrics": {
+      "mae_min": 5.0566,
+      "rmse_min": 8.1261,
+      "r2": 0.7531,
+      "mape_pct": 10.1962,
+      "within_5min_acc": 0.6505,
+      "within_10min_acc": 0.9108
+    },
+    "test_p50_metrics": {
+      "mae_min": 5.1111,
+      "rmse_min": 8.3308,
+      "r2": 0.7535,
+      "mape_pct": 10.2549,
+      "within_5min_acc": 0.6466,
+      "within_10min_acc": 0.913
+    }
+  },
+  "feature_importance_val": [
+    {
+      "feature": "distance_km",
+      "importance_mean": 9.39359,
+      "importance_std": 0.16982
+    },
+    {
+      "feature": "traffic_multiplier",
+      "importance_mean": 1.97678,
+      "importance_std": 0.01898
+    },
+    {
+      "feature": "cuisine_primary",
+      "importance_mean": 0.56989,
+      "importance_std": 0.0113
+    },
+    {
+      "feature": "item_count",
+      "importance_mean": 0.39775,
+      "importance_std": 0.02997
+    },
+    {
+      "feature": "restaurant_active_orders",
+      "importance_mean": 0.0783,
+      "importance_std": 0.01044
+    },
+    {
+      "feature": "subtotal_paise",
+      "importance_mean": 0.02935,
+      "importance_std": 0.01034
+    },
+    {
+      "feature": "delivery_zone",
+      "importance_mean": 0.02409,
+      "importance_std": 0.01031
+    },
+    {
+      "feature": "unique_item_count",
+      "importance_mean": 0.00164,
+      "importance_std": 0.00319
+    },
+    {
+      "feature": "is_peak_hour",
+      "importance_mean": 0.00098,
+      "importance_std": 0.0023
+    },
+    {
+      "feature": "hour_sin",
+      "importance_mean": 0.00017,
+      "importance_std": 0.00283
+    },
+    {
+      "feature": "dow_sin",
+      "importance_mean": 5e-05,
+      "importance_std": 0.00103
+    },
+    {
+      "feature": "restaurant_zone",
+      "importance_mean": -0.00015,
+      "importance_std": 0.00103
+    },
+    {
+      "feature": "hour_cos",
+      "importance_mean": -0.0004,
+      "importance_std": 0.00433
+    },
+    {
+      "feature": "is_weekend",
+      "importance_mean": -0.00056,
+      "importance_std": 0.00031
+    },
+    {
+      "feature": "dow_cos",
+      "importance_mean": -0.00174,
+      "importance_std": 0.0017
+    },
+    {
+      "feature": "rain_intensity",
+      "importance_mean": -0.00187,
+      "importance_std": 0.00274
+    },
+    {
+      "feature": "restaurant_rating",
+      "importance_mean": -0.00336,
+      "importance_std": 0.00537
+    },
+    {
+      "feature": "weather_condition",
+      "importance_mean": -0.00349,
+      "importance_std": 0.00602
+    },
+    {
+      "feature": "online_drivers_in_zone",
+      "importance_mean": -0.00635,
+      "importance_std": 0.00316
+    }
+  ],
+  "error_slices_test": {
+    "by_weather": {
+      "CLEAR": {
+        "count": 1534,
+        "mae_min": 5.252,
+        "bias_min": 0.315,
+        "within_5min_acc": 0.6167
+      },
+      "CLOUDY": {
+        "count": 651,
+        "mae_min": 4.874,
+        "bias_min": -0.227,
+        "within_5min_acc": 0.6406
+      },
+      "HEAVY_RAIN": {
+        "count": 130,
+        "mae_min": 5.994,
+        "bias_min": 1.716,
+        "within_5min_acc": 0.5769
+      },
+      "LIGHT_RAIN": {
+        "count": 444,
+        "mae_min": 5.266,
+        "bias_min": -0.306,
+        "within_5min_acc": 0.6104
+      }
+    },
+    "by_distance_bucket": {
+      "0-2km": {
+        "count": 921,
+        "mae_min": 4.552,
+        "bias_min": -0.143,
+        "within_5min_acc": 0.671
+      },
+      "2-5km": {
+        "count": 1219,
+        "mae_min": 5.165,
+        "bias_min": 0.406,
+        "within_5min_acc": 0.6292
+      },
+      "5-10km": {
+        "count": 426,
+        "mae_min": 5.474,
+        "bias_min": -0.326,
+        "within_5min_acc": 0.5587
+      },
+      "10km+": {
+        "count": 193,
+        "mae_min": 7.91,
+        "bias_min": 1.023,
+        "within_5min_acc": 0.4456
+      }
+    },
+    "by_peak_hour": {
+      "0": {
+        "count": 1081,
+        "mae_min": 5.173,
+        "bias_min": 0.369,
+        "within_5min_acc": 0.6346
+      },
+      "1": {
+        "count": 1678,
+        "mae_min": 5.218,
+        "bias_min": 0.014,
+        "within_5min_acc": 0.6097
+      }
+    },
+    "by_delivery_zone": {
+      "BLR_BLD": {
+        "count": 319,
+        "mae_min": 5.767,
+        "bias_min": 0.973,
+        "within_5min_acc": 0.5799
+      },
+      "BLR_CBD": {
+        "count": 345,
+        "mae_min": 5.812,
+        "bias_min": 0.731,
+        "within_5min_acc": 0.5913
+      },
+      "BLR_HSR": {
+        "count": 364,
+        "mae_min": 5.12,
+        "bias_min": 0.303,
+        "within_5min_acc": 0.6786
+      },
+      "BLR_IND": {
+        "count": 369,
+        "mae_min": 4.481,
+        "bias_min": -0.202,
+        "within_5min_acc": 0.664
+      },
+      "BLR_JAY": {
+        "count": 305,
+        "mae_min": 5.084,
+        "bias_min": -0.187,
+        "within_5min_acc": 0.6033
+      },
+      "BLR_KOR": {
+        "count": 386,
+        "mae_min": 5.197,
+        "bias_min": -0.329,
+        "within_5min_acc": 0.5933
+      },
+      "BLR_MAL": {
+        "count": 309,
+        "mae_min": 5.093,
+        "bias_min": -0.044,
+        "within_5min_acc": 0.6667
+      },
+      "BLR_WHT": {
+        "count": 362,
+        "mae_min": 5.123,
+        "bias_min": 0.058,
+        "within_5min_acc": 0.5773
+      }
+    }
+  }
+}

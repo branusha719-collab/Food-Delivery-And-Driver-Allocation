@@ -17,9 +17,14 @@ from app.database.connection import (
 
 from app.routes.auth import router as auth_router
 from app.routes.drivers import router as drivers_router
+from app.routes.genai import router as genai_router
+from app.routes.ml import router as ml_router
 from app.routes.orders import router as orders_router
 from app.routes.records import router as records_router
+from app.routes.simulation import router as simulation_router
 from app.routes.users import router as users_router
+from app.ml.inference import MLInferenceService
+from app.ml.models.registry import ModelRegistry
 
 
 @asynccontextmanager
@@ -39,6 +44,10 @@ async def lifespan(app: FastAPI):
     db.driver_assignments.create_index([("driverId", 1), ("updatedAt", -1)])
 
     app.state.database = db
+
+    ml_service = MLInferenceService(ModelRegistry())
+    ml_service.preload()
+    app.state.ml_service = ml_service
 
     yield
 
@@ -103,6 +112,9 @@ app.include_router(orders_router)
 app.include_router(records_router)
 app.include_router(users_router)
 app.include_router(drivers_router)
+app.include_router(ml_router)
+app.include_router(genai_router)
+app.include_router(simulation_router)
 app.include_router(websocket_router)
 @app.get("/")
 def home():

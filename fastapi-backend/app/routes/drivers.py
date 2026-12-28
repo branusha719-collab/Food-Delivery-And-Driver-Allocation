@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from app.dependencies.auth import require_roles
 from app.routes.orders import broadcast_new_assignments, broadcast_order_update
-from app.schemas.driver import AvailabilityRequest, RejectRequest
+from app.schemas.driver import AvailabilityRequest, LocationUpdateRequest, RejectRequest
 from app.services import driver_service, order_service
 from app.utils.common import now, object_id, paginate, success
 
@@ -27,6 +27,15 @@ async def availability(data: AvailabilityRequest, request: Request,
         await broadcast_order_update(db, db.orders.find_one({"_id": order["_id"]}))
     await broadcast_new_assignments(db, since)
     return success("Availability updated", driver_service.driver_view(driver))
+
+
+@router.patch("/location")
+def update_location(data: LocationUpdateRequest, request: Request,
+                    user: dict = Depends(driver_only)):
+    """Authenticated driver updates their own current GPS coordinates."""
+    db = request.app.state.database
+    driver = driver_service.update_location(db, user, data.latitude, data.longitude)
+    return success("Driver location updated", driver_service.driver_view(driver))
 
 
 @router.get("/available")
