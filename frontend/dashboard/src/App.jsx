@@ -3,6 +3,7 @@ import Landing from "./auth/Landing.jsx";
 import Login from "./auth/Login.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import OrdersBoard from "./restaurant/OrdersBoard.jsx";
+import MenuManager from "./restaurant/MenuManager.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
 import Metrics from "./admin/Metrics.jsx";
 import Users from "./admin/Users.jsx";
@@ -18,6 +19,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/restaurant" element={<ProtectedRoute role="restaurant"><OrdersBoard /></ProtectedRoute>} />
+      <Route path="/restaurant/menu" element={<ProtectedRoute role="restaurant"><MenuManager /></ProtectedRoute>} />
       <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<Metrics />} />

@@ -1,4 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
+import { API_URL } from "../config.js";
+import { getToken } from "../api/client.js";
 import { useAsync } from "../lib/useAsync.js";
 import { listActiveRestaurantOrders, listRestaurantOrders, updateOrderStatus } from "../api/orders.js";
 import { STATUS, STATUS_LABEL } from "../lib/status.js";
@@ -9,6 +11,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import OrderTicket from "./OrderTicket.jsx";
 import RestaurantPicker from "./RestaurantPicker.jsx";
 import { useRestaurant } from "./useRestaurant.js";
+import { RESTAURANT_NAV } from "./MenuManager.jsx";
 import Shell from "../components/Shell.jsx";
 
 const COLUMNS = [
@@ -23,7 +26,7 @@ export default function OrdersBoard() {
   const switcher = restaurant && !locked ? <button className="btn btn-ghost" onClick={clear}>Switch restaurant</button> : null;
 
   return (
-    <Shell title={restaurant ? restaurant.name : "Kitchen"} right={switcher}>
+    <Shell title={restaurant ? restaurant.name : "Kitchen"} nav={RESTAURANT_NAV} right={switcher}>
       {unlinked ? (
         <div className="notice" role="note"><strong>Your account isn't linked to a restaurant yet.</strong> Ask an administrator to link it, then sign in again.</div>
       ) : restaurant ? <Board restaurant={restaurant} /> : <RestaurantPicker onSelect={select} />}
@@ -39,34 +42,16 @@ function Board({ restaurant }) {
   const orders = data ?? [];
   const grouped = useMemo(() => COLUMNS.map((c) => ({ ...c, orders: orders.filter((o) => c.statuses.includes(o.status)) })), [orders]);
 
+  // FastAPI sends an event for every order this user may see; reload this restaurant's list.
+  // The 10-second polling above still covers a dropped connection.
   useEffect(() => {
-    // Assuming backend runs on 5000 in dev
-    const socketUrl = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:5000';
-    import('socket.io-client').then(({ io }) => {
-      const socket = io(socketUrl);
-      
-      socket.on('connect', () => {
-        console.log('OrdersBoard connected to WebSockets');
-      });
-
-      socket.on('order_created', (order) => {
-        if (order.restaurantId === restaurant.id || order.restaurantId?._id === restaurant.id) {
-          console.log('New order received!', order);
-          refresh();
-        }
-      });
-
-      socket.on('order_updated', (order) => {
-        if (order.restaurantId === restaurant.id || order.restaurantId?._id === restaurant.id) {
-          console.log('Order updated:', order);
-          refresh();
-        }
-      });
-
-      return () => {
-        socket.disconnect();
-      };
-    });
+    const base = new URL(API_URL || window.location.origin, window.location.origin);
+    base.protocol = base.protocol === "https:" ? "wss:" : "ws:";
+    const socket = new WebSocket(`${base.origin}/ws/updates?token=${encodeURIComponent(getToken() ?? "")}`);
+    socket.onmessage = (e) => {
+      if (JSON.parse(e.data).event !== "connected") refresh();
+    };
+    return () => socket.close();
   }, [restaurant.id, refresh]);
 
   async function act(order, to, reason) {

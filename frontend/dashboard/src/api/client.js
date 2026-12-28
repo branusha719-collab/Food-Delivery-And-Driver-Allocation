@@ -1,9 +1,11 @@
+import axios from "axios";
 import { API_URL } from "../config.js";
 
 // Every call goes through here so the backend envelope
 // { success, message, errorCode, data } is handled in exactly one place.
 let token = null;
 export const setToken = (t) => { token = t; };
+export const getToken = () => token;
 
 // Called when the server rejects our token (expired or invalid) so the app can sign the user out.
 let onUnauthorized = null;
@@ -18,27 +20,27 @@ export class ApiError extends Error {
 }
 
 export async function request(path, { method = "GET", body, params } = {}) {
-  const url = new URL(API_URL + path, window.location.origin);
-  Object.entries(params || {}).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, v);
-  });
+  // Axios drops undefined and null params; empty strings are removed here.
+  const query = Object.fromEntries(Object.entries(params || {}).filter(([, v]) => v !== ""));
   let res;
   try {
-    res = await fetch(url, {
+    res = await axios({
+      url: API_URL + path,
       method,
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
+      params: query,
+      data: body,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      validateStatus: () => true, // HTTP errors are handled below
     });
   } catch {
     throw new ApiError("Can't reach the server. Check your connection and that the backend is running.", "NETWORK_ERROR", 0);
   }
-  let json = null;
-  try { json = await res.json(); } catch { /* non-JSON body */ }
+  const json = res.data && typeof res.data === "object" ? res.data : null;
   if (res.status === 401 && token && onUnauthorized) onUnauthorized();
-  if (!res.ok || json?.success === false) {
+  if (res.status >= 400 || json?.success === false) {
     throw new ApiError(json?.message || `The server returned an error (${res.status}).`, json?.errorCode || "UNKNOWN", res.status);
   }
-  return json && "data" in json ? json.data : json;
+  return json && "data" in json ? json.data : res.data;
 }
 
 // Backend list shape: { items, pagination: { page, limit, totalItems, totalPages } }
