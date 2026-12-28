@@ -3,10 +3,14 @@ const { hashPassword, comparePassword } = require('../utils/password');
 const { generateToken } = require('../utils/jwt');
 
 class AuthController {
+  /**
+   * POST /api/auth/register
+   */
   async register(req, res, next) {
     try {
       const { name, email, password } = req.body;
 
+      // Check whether the email is already registered
       const existingUser = await User.findOne({ email });
 
       if (existingUser) {
@@ -16,15 +20,17 @@ class AuthController {
         });
       }
 
+      // Hash password before storing it
       const passwordHash = await hashPassword(password);
 
       const user = await User.create({
         name,
         email,
         password: passwordHash,
-        role: 'customer'
+        role:'customer'
       });
 
+      // Generate JWT
       const token = generateToken(user);
 
       return res.status(201).json({
@@ -45,10 +51,14 @@ class AuthController {
     }
   }
 
+  /**
+   * POST /api/auth/login
+   */
   async login(req, res, next) {
     try {
       const { email, password } = req.body;
 
+      // Explicitly select password because User.password uses select:false
       const user = await User.findOne({ email }).select('+password');
 
       if (!user) {
@@ -80,7 +90,9 @@ class AuthController {
             id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
+            ...(user.restaurantId && { restaurantId: user.restaurantId }),
+            ...(user.driverId && { driverId: user.driverId }) // Might as well add driverId if it exists
           },
           token
         }

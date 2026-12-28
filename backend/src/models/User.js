@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const USER_ROLES = ['customer', 'driver', 'admin'];
+const USER_ROLES = ['customer', 'driver', 'admin', 'restaurant'];
 
 const UserSchema = new mongoose.Schema(
   {
@@ -38,30 +38,20 @@ const UserSchema = new mongoose.Schema(
       required: true,
       index: true
     },
-    isOnline: {
-  type: Boolean,
-  default: false,
-  index: true
-},
-
-vehicleType: {
-  type: String,
-  enum: ['BIKE', 'SCOOTER', 'CAR'],
-  default: 'BIKE'
-},
-
-rating: {
-  type: Number,
-  default: 5,
-  min: 0,
-  max: 5
-},
-
-currentWorkload: {
-  type: Number,
-  default: 0,
-  min: 0
-}
+    
+    restaurantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Restaurant',
+      default: null,
+      index: true
+    },
+    
+    driverId: {
+      type: String,
+      default: null,
+      index: true,
+      trim: true
+    }
   },
   {
     timestamps: true,

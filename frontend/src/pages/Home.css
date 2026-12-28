@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: center; /* Center horizontally */
-  padding: var(--spacing-2xl) var(--spacing-xl);
+  padding: var(--spacing-xl) var(--spacing-xl);
   background: linear-gradient(rgba(30, 34, 41, 0.7), rgba(30, 34, 41, 0.3)), url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&q=80') center/cover;
   color: white;
   text-align: center; /* Center text */
@@ -34,6 +34,8 @@
   font-size: 12px;
   font-weight: 700;
   margin-bottom: var(--spacing-md);
+  white-space: normal;
+  max-width: 100%;
 }
 
 .hero-content h1 {
@@ -98,7 +100,7 @@
 
 .category-pill.active {
   background-color: var(--primary-container);
-  color: var(--on-primary);
+  color: var(--on-primary-container);
   border-color: var(--primary-container);
   box-shadow: 0 4px 12px rgba(255, 100, 51, 0.2);
 }
@@ -197,7 +199,7 @@
 
 .custom-dropdown-item.active {
   background-color: var(--primary-container);
-  color: var(--on-primary);
+  color: var(--on-primary-container);
   font-weight: 600;
 }
 
@@ -253,7 +255,7 @@
 }
 
 .discount-badge, .time-badge {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface-container-lowest);
   backdrop-filter: blur(10px);
   padding: 4px 8px;
   border-radius: var(--rounded-sm);
@@ -339,4 +341,21 @@
   .restaurant-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.photo-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--primary-fixed);
+  color: var(--on-primary-fixed-variant);
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+}
+
+.empty-results {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-md);
 }
