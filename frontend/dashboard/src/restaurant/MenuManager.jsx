@@ -6,7 +6,7 @@ import { useAsync } from "../lib/useAsync.js";
 import { request } from "../api/client.js";
 
 const EMPTY = { name: "", price: "", description: "", dietary: "", image: "", available: true };
-export const RESTAURANT_NAV = [{ to: "/restaurant", label: "Orders", end: true }, { to: "/restaurant/menu", label: "Menu" }];
+export const RESTAURANT_NAV = [{ to: "/restaurant", label: "Orders", end: true }, { to: "/restaurant/menu", label: "Menu" }, { to: "/restaurant/analytics", label: "Analytics" }];
 
 export default function MenuManager() {
   const { restaurant, select } = useRestaurant();

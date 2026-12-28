@@ -4,6 +4,10 @@ import Login from "./auth/Login.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import OrdersBoard from "./restaurant/OrdersBoard.jsx";
 import MenuManager from "./restaurant/MenuManager.jsx";
+import Analytics from "./restaurant/Analytics.jsx";
+import Hotspots from "./admin/Hotspots.jsx";
+import Briefing from "./admin/Briefing.jsx";
+import Experiments from "./admin/Experiments.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
 import Metrics from "./admin/Metrics.jsx";
 import Users from "./admin/Users.jsx";
@@ -20,9 +24,13 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/restaurant" element={<ProtectedRoute role="restaurant"><OrdersBoard /></ProtectedRoute>} />
       <Route path="/restaurant/menu" element={<ProtectedRoute role="restaurant"><MenuManager /></ProtectedRoute>} />
+      <Route path="/restaurant/analytics" element={<ProtectedRoute role="restaurant"><Analytics /></ProtectedRoute>} />
       <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<Metrics />} />
+        <Route path="hotspots" element={<Hotspots />} />
+        <Route path="briefing" element={<Briefing />} />
+        <Route path="experiments" element={<Experiments />} />
         <Route path="reports" element={<Reports />} />
         <Route path="users" element={<Users />} />
         <Route path="drivers" element={<Drivers />} />

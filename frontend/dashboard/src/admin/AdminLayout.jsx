@@ -3,6 +3,9 @@ import Shell from "../components/Shell.jsx";
 
 const NAV = [
   { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/hotspots", label: "Hotspots" },
+  { to: "/admin/briefing", label: "AI briefing" },
+  { to: "/admin/experiments", label: "Experiments" },
   { to: "/admin/reports", label: "Reports" },
   { to: "/admin/users", label: "Users" },
   { to: "/admin/drivers", label: "Drivers" },
