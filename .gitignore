@@ -145,3 +145,20 @@ vite.config.ts.timestamp-*
 # Local MongoDB dev storage
 .dev-data/
 backend/.dev-data/
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
