@@ -8,6 +8,7 @@ import Analytics from "./restaurant/Analytics.jsx";
 import Hotspots from "./admin/Hotspots.jsx";
 import Briefing from "./admin/Briefing.jsx";
 import Experiments from "./admin/Experiments.jsx";
+import RiskCheck from "./admin/RiskCheck.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
 import Metrics from "./admin/Metrics.jsx";
 import Users from "./admin/Users.jsx";
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="hotspots" element={<Hotspots />} />
         <Route path="briefing" element={<Briefing />} />
         <Route path="experiments" element={<Experiments />} />
+        <Route path="risk" element={<RiskCheck />} />
         <Route path="reports" element={<Reports />} />
         <Route path="users" element={<Users />} />
         <Route path="drivers" element={<Drivers />} />
