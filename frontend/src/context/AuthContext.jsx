@@ -1,94 +1,54 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import * as api from '../services/api';
+import AuthModal from '../components/AuthModal';
 
 export const AuthContext = createContext();
 
 export const useAuth = () => useContext(AuthContext);
 
+const readUser = () => {
+  if (!localStorage.getItem('token')) return null;
+  try {
+    return JSON.parse(localStorage.getItem('user'));
+  } catch {
+    return null;
+  }
+};
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(readUser);
+  const [signInOpen, setSignInOpen] = useState(false);
 
-  useEffect(() => {
-    // Check if token exists in localStorage on initial load
-    const storedToken = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
-
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error("Failed to parse user from local storage");
-      }
-    }
-    setLoading(false);
-  }, []);
-
-  const login = async (email, password) => {
+  const start = async (getSession) => {
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ email, password })
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Login failed');
-      }
-
-      const { token, user } = data.data;
-      setToken(token);
-      setUser(user);
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
-
-      return { success: true };
+      const session = await getSession();
+      localStorage.setItem('token', session.token);
+      localStorage.setItem('user', JSON.stringify(session.user));
+      setUser(session.user);
+      return { success: true, user: session.user };
     } catch (error) {
       return { success: false, message: error.message };
     }
   };
 
-  const register = async (name, email, password, role = 'customer') => {
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ name, email, password, role })
-      });
+  const login = (email, password) => start(() => api.login(email, password));
+  const register = (name, email, password) => start(() => api.register(name, email, password));
 
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Registration failed');
-      }
-
-      const { token, user } = data.data;
-      setToken(token);
-      setUser(user);
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
-
-      return { success: true };
-    } catch (error) {
-      return { success: false, message: error.message };
-    }
-  };
-
-  const logout = () => {
-    setToken(null);
-    setUser(null);
+  const logout = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-  };
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('foodgy-session-expired', logout);
+    return () => window.removeEventListener('foodgy-session-expired', logout);
+  }, [logout]);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout, openSignIn: () => setSignInOpen(true) }}>
       {children}
+      {signInOpen && <AuthModal onClose={() => setSignInOpen(false)} />}
     </AuthContext.Provider>
   );
 };

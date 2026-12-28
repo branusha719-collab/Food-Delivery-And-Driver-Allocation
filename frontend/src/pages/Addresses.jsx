@@ -1,22 +1,11 @@
 import React, { useState } from 'react';
 import { MapPin, Plus, PencilSimple, Trash, House, Briefcase, MapTrifold, CheckCircle } from '@phosphor-icons/react';
+import { saveAddresses, useAddresses } from '../lib/addresses';
 import './ProfilePages.css';
 
-const MOCK_ADDRESSES = [
-  { id: 1, type: 'home', label: 'Home', address: '742 Evergreen Terrace', city: 'Springfield', zip: '62704', isDefault: true },
-  { id: 2, type: 'work', label: 'Work', address: '123 Fake Street, Suite 400', city: 'Springfield', zip: '62701', isDefault: false },
-];
-
 const Addresses = () => {
-  const [addresses, setAddresses] = useState(() => {
-    const saved = localStorage.getItem('demo_addresses');
-    if (saved) return JSON.parse(saved);
-    return MOCK_ADDRESSES;
-  });
-
-  React.useEffect(() => {
-    localStorage.setItem('demo_addresses', JSON.stringify(addresses));
-  }, [addresses]);
+  const { addresses } = useAddresses();
+  const setAddresses = (update) => saveAddresses(update(addresses));
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -36,7 +25,8 @@ const Addresses = () => {
     setShowAddForm(true);
   };
 
-  const saveAddress = () => {
+  const saveAddress = (event) => {
+    event.preventDefault();
     if (editingId) {
       setAddresses(prev => prev.map(a => a.id === editingId ? { ...a, ...formData } : a));
     } else {
@@ -82,8 +72,8 @@ const Addresses = () => {
               {!addr.isDefault && (
                 <button className="btn-set-default" onClick={() => setDefault(addr.id)}>Set Default</button>
               )}
-              <button className="btn-edit-addr" onClick={() => startEdit(addr)}><PencilSimple size={16} /></button>
-              <button className="btn-remove-addr" onClick={() => removeAddress(addr.id)}><Trash size={16} /></button>
+              <button className="btn-edit-addr" aria-label={`Edit ${addr.label}`} onClick={() => startEdit(addr)}><PencilSimple size={16} /></button>
+              <button className="btn-remove-addr" aria-label={`Remove ${addr.label}`} onClick={() => removeAddress(addr.id)}><Trash size={16} /></button>
             </div>
           </div>
         ))}
@@ -94,11 +84,11 @@ const Addresses = () => {
           <Plus size={18} /> Add New Address
         </button>
       ) : (
-        <div className="add-payment-form">
+        <form className="add-payment-form" onSubmit={saveAddress}>
           <h3>{editingId ? 'Edit Address' : 'Add New Address'}</h3>
           <div className="address-type-picker">
             {['home', 'work', 'other'].map(t => (
-              <button key={t} className={`type-btn ${formData.type === t ? 'active' : ''}`} onClick={() => setFormData({ ...formData, type: t })}>
+              <button type="button" key={t} className={`type-btn ${formData.type === t ? 'active' : ''}`} onClick={() => setFormData({ ...formData, type: t })}>
                 {t === 'home' && <House size={16} />}
                 {t === 'work' && <Briefcase size={16} />}
                 {t === 'other' && <MapTrifold size={16} />}
@@ -113,22 +103,22 @@ const Addresses = () => {
             </div>
             <div className="form-field full-width">
               <label>Full Address</label>
-              <input type="text" placeholder="Street address, apartment, etc." value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })} />
+              <input type="text" placeholder="Flat, building and street" required minLength={5} value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })} />
             </div>
             <div className="form-field">
               <label>City</label>
-              <input type="text" placeholder="City" value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} />
+              <input type="text" placeholder="City" required value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} />
             </div>
             <div className="form-field">
-              <label>ZIP Code</label>
-              <input type="text" placeholder="ZIP" value={formData.zip} onChange={e => setFormData({ ...formData, zip: e.target.value })} />
+              <label>PIN code</label>
+              <input type="text" placeholder="PIN code" required value={formData.zip} onChange={e => setFormData({ ...formData, zip: e.target.value })} />
             </div>
           </div>
           <div className="form-actions">
-            <button className="btn-save" onClick={saveAddress}>Save Address</button>
-            <button className="btn-cancel" onClick={cancelForm}>Cancel</button>
+            <button type="submit" className="btn-save">Save Address</button>
+            <button type="button" className="btn-cancel" onClick={cancelForm}>Cancel</button>
           </div>
-        </div>
+        </form>
       )}
     </div>
   );

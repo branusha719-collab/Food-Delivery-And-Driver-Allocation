@@ -1,306 +1,192 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { io } from 'socket.io-client';
-import {
-  CheckCircle,
-  CookingPot,
-  CarProfile,
-  MapPinLine
-} from '@phosphor-icons/react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Check, Star, WarningCircle } from '@phosphor-icons/react';
+import RouteStrip from '../components/RouteStrip';
+import RateOrder from '../components/RateOrder';
+import { useAuth } from '../context/AuthContext';
+import { cancelOrder, features, getOrder } from '../services/api';
+import { watchOrders } from '../services/live';
+import { STEPS, clock, dayAndTime, isFinished, isStopped, money, stepIndex } from '../lib/order';
 import './OrderTracker.css';
 
-const API_BASE_URL = '/api';
-const SOCKET_URL = 'http://localhost:5000'; // Match backend port
+const VEHICLES = { BIKE: 'Bike', SCOOTER: 'Scooter', CAR: 'Car' };
+
+const headline = (order) => {
+  const { name } = order.restaurant;
+  const driver = order.driver?.name || 'Your driver';
+  switch (order.status) {
+    case 'PLACED': return ['Waiting for the restaurant', `${name} has your order and will confirm it shortly.`];
+    case 'RESTAURANT_ACCEPTED': return ['Order accepted', `${name} will start cooking soon.`];
+    case 'PREPARING': return ['Your food is being cooked', `The kitchen at ${name} is on it.`];
+    case 'READY': return ['Ready for pickup', "Your food is packed. We're finding a driver."];
+    case 'DRIVER_ASSIGNED': return ['Driver heading to the restaurant', `${driver} is collecting your order from ${name}.`];
+    case 'PICKED_UP': return ['On the way to you', `${driver} has your food. Keep ${money(order.total)} ready.`];
+    case 'DELIVERED': return ['Delivered', `Handed over at ${clock(order.times.DELIVERED)}. Enjoy your meal.`];
+    case 'REJECTED': return ["The restaurant couldn't take this order", 'Nothing will be delivered, and you have nothing to pay.'];
+    default: return ['Order cancelled', 'Nothing will be delivered, and you have nothing to pay.'];
+  }
+};
 
 const OrderTracker = () => {
   const { id } = useParams();
+  const { user, openSignIn } = useAuth();
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState(null);
+  const [live, setLive] = useState(null); // null until the first connection result
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
-  const [statusIndex, setStatusIndex] = useState(0);
-  const [assigning, setAssigning] = useState(false);
-  const [driver, setDriver] = useState(null);
-  const [error, setError] = useState('');
-  const [cancellationReason, setCancellationReason] = useState(null);
-
-  // Map backend status strings to status indices
-  const statusMap = {
-    'PLACED': 0,
-    'RESTAURANT_ACCEPTED': 1,
-    'PREPARING': 1,
-    'READY': 1,
-    'DRIVER_ASSIGNED': 2,
-    'PICKED_UP': 3,
-    'DELIVERED': 4,
-    'REJECTED': -1
-  };
-
-  useEffect(() => {
-    // Connect to Socket.IO backend
-    const socket = io(SOCKET_URL);
-
-    // Fetch initial order state
-    const fetchOrder = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        const res = await fetch(`${API_BASE_URL}/orders/${id}`, {
-          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-        });
-        const data = await res.json();
-        if (data.success && data.data) {
-          const status = data.data.status;
-          if (statusMap[status] !== undefined) {
-            setStatusIndex(statusMap[status]);
-          }
-          if (data.data.cancellationReason) {
-            setCancellationReason(data.data.cancellationReason);
-          }
-          if (data.data.driver) {
-            setDriver(data.data.driver);
-          } else if (data.data.driverId) {
-            setDriver({ name: 'Assigned Driver', vehicleType: 'Unknown', rating: 'N/A', activeOrders: 1 });
-          }
-        }
-      } catch (err) {
-        console.error("Failed to fetch initial order state", err);
-      }
-    };
-    fetchOrder();
-
-    socket.on('connect', () => {
-      console.log('Connected to WebSocket server');
-      // Join room for this specific order
-      socket.emit('join_order', id);
-    });
-
-    // Listen for order updates
-    socket.on('order_updated', (updatedOrder) => {
-      console.log('Real-time update:', updatedOrder);
-      if (statusMap[updatedOrder.status] !== undefined) {
-        setStatusIndex(statusMap[updatedOrder.status]);
-      }
-    });
-
-    // Listen for driver assignment
-    socket.on('driver_assigned', (updatedOrder) => {
-      console.log('Driver assigned (real-time):', updatedOrder);
-      if (statusMap[updatedOrder.status] !== undefined) {
-        setStatusIndex(statusMap[updatedOrder.status]);
-      }
-      if (updatedOrder.cancellationReason) {
-        setCancellationReason(updatedOrder.cancellationReason);
-      }
-      if (updatedOrder.driver) {
-        setDriver(updatedOrder.driver);
-      } else if (updatedOrder.driverId) {
-        // Fallback if driver details aren't included but driverId is
-        setDriver({ name: 'Assigned Driver', vehicleType: 'Unknown', rating: 'N/A', activeOrders: 1 });
-      }
-    });
-
-    return () => {
-      socket.disconnect();
-    };
+  const load = useCallback(async () => {
+    try {
+      setOrder(await getOrder(id));
+      setError(null);
+    } catch (err) {
+      setError(err);
+    }
   }, [id]);
 
-  const statuses = [
-    {
-      label: 'Order Placed',
-      icon: <CheckCircle size={24} weight="fill" />,
-      time: '12:30 PM'
-    },
-    {
-      label: 'Preparing',
-      icon: <CookingPot size={24} weight="fill" />,
-      time: '12:35 PM'
-    },
-    {
-      label: 'Driver Assigned',
-      icon: <CarProfile size={24} weight="fill" />,
-      time: '12:45 PM'
-    },
-    {
-      label: 'Out for Delivery',
-      icon: <MapPinLine size={24} weight="fill" />,
-      time: '12:50 PM'
-    },
-    {
-      label: 'Delivered',
-      icon: <CheckCircle size={24} weight="fill" />,
-      time: '1:00 PM'
-    }
-  ];
+  // Reload when the person signs in, or opens a different order.
+  useEffect(() => {
+    setOrder(null);
+    load();
+  }, [load, user?.id]);
 
-  const handleAssignDriver = async () => {
+  const finished = order ? isFinished(order.status) : false;
+  const loaded = Boolean(order);
+  useEffect(() => {
+    if (!loaded || finished) return undefined;
+    return watchOrders({ orderId: id, onChange: load, onConnection: setLive });
+  }, [id, load, loaded, finished]);
+
+  if (!order) {
+    if (!error) return <div className="tracker" aria-busy="true"><p>Loading your order…</p></div>;
+    const signedOut = error.status === 401;
+    return (
+      <div className="tracker tracker-empty">
+        <h1>{signedOut ? 'Sign in to track this order' : "We couldn't open this order"}</h1>
+        {!signedOut && <p>{error.message}</p>}
+        <div className="tracker-actions">
+          {signedOut
+            ? <button className="btn-primary" onClick={openSignIn}>Sign in</button>
+            : <button className="btn-primary" onClick={load}>Try again</button>}
+          <Link to="/profile/orders" className="btn-quiet">See your orders</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const [title, detail] = headline(order);
+  const current = stepIndex(order.status);
+  const canCancel = features.cancelOrder && ['PLACED', 'RESTAURANT_ACCEPTED'].includes(order.status);
+
+  const handleCancel = async () => {
+    setCancelling(true);
+    setCancelError('');
     try {
-      setAssigning(true);
-      setError('');
-
-      const token = localStorage.getItem('token');
-      
-      const response = await fetch(
-        `${API_BASE_URL}/orders/${id}/assign-driver`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token && { 'Authorization': `Bearer ${token}` })
-          },
-          body: JSON.stringify({
-            driverId: 'AUTO'
-          })
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || 'Failed to allocate driver'
-        );
-      }
-
-      const selectedDriver = result.data?.selectedDriver;
-
-      setDriver(selectedDriver || null);
-
-      // Move the tracker to Driver Assigned.
-      setStatusIndex(2);
-
+      await cancelOrder(order.id);
     } catch (err) {
-      console.error('Driver allocation failed:', err);
-      setError(
-        err.message || 'Unable to allocate driver'
-      );
-    } finally {
-      setAssigning(false);
+      setCancelError(err.message);
     }
+    await load();
+    setCancelling(false);
+    setConfirming(false);
   };
 
   return (
-    <div className="order-tracker-page">
-      <div className="tracker-container card-level-1">
-
-        <div className="tracker-header">
-          <h2>Tracking Order #{id}</h2>
-
-          {statusIndex === -1 ? (
-            <span className="eta-badge" style={{ backgroundColor: 'var(--destructive)', color: 'white' }}>
-              Cancelled
-            </span>
-          ) : (
-            <span className="eta-badge">
-              {statusIndex >= 4 ? 'Delivered' : '15 mins'}
-            </span>
-          )}
+    <div className="tracker">
+      <section className="tracker-main">
+        <div aria-live="polite">
+          <h1>{title}</h1>
+          <p className="tracker-detail">{detail}</p>
         </div>
 
-        {statusIndex === -1 ? (
-          <div className="cancelled-state card-level-1" style={{ padding: '2rem', textAlign: 'center', margin: '2rem 0' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>❌</div>
-            <h3 style={{ marginBottom: '1rem', color: 'var(--destructive)' }}>Order Cancelled</h3>
-            <p style={{ color: 'var(--muted)', marginBottom: '1rem' }}>We're sorry, your order could not be fulfilled.</p>
-            {cancellationReason && (
-              <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--destructive)' }}>
-                <strong>Reason:</strong> {cancellationReason}
-              </div>
+        {isStopped(order.status) ? (
+          <>
+            {order.reason && (
+              <p className="notice notice-error"><WarningCircle size={20} weight="fill" /> Reason: {order.reason}</p>
             )}
-          </div>
+            <Link to="/" className="btn-primary">Find another restaurant</Link>
+          </>
         ) : (
           <>
-            <div className="map-placeholder">
-              <div className="map-overlay">
-                {statusIndex >= 3 ? (
-                  <div className="driver-marker pulse">
-                    🚗
-                  </div>
-                ) : (
-                  <div className="restaurant-marker">
-                    🍽️ Preparing your order
-                  </div>
+            <RouteStrip
+              status={order.status}
+              from={<strong>{order.restaurant.name}</strong>}
+              to={<><strong>Your address</strong>{order.address}</>}
+            />
+
+            {!finished && (error || live === false) && (
+              <p className="notice" role="status">
+                Live updates are paused. This page still checks for changes every few seconds.
+              </p>
+            )}
+
+            {order.driver && (
+              <div className="tracker-driver">
+                <span className="tracker-initial" aria-hidden="true">{order.driver.name[0]}</span>
+                <div>
+                  <strong>{order.driver.name}</strong>
+                  <span>Your driver, on a {(VEHICLES[order.driver.vehicleType] || 'vehicle').toLowerCase()}</span>
+                </div>
+                {order.driver.rating > 0 && (
+                  <span className="tracker-rating"><Star size={16} weight="fill" /> {order.driver.rating.toFixed(1)}</span>
                 )}
               </div>
-            </div>
+            )}
 
-            <div className="timeline-container">
-              {statuses.map((status, index) => {
-                const isActive = index <= statusIndex;
-                const isCurrent = index === statusIndex;
+            {order.status === 'DELIVERED' && features.reviews && <RateOrder orderId={order.id} />}
 
+            <ol className="steps">
+              {STEPS.map((step, index) => {
+                const state = index < current || finished ? 'done' : index === current ? 'now' : 'next';
                 return (
-                  <div
-                    key={index}
-                    className={`timeline-step ${
-                      isActive ? 'active' : ''
-                    } ${isCurrent ? 'current' : ''}`}
-                  >
-                    <div className="step-icon-wrapper">
-                      {status.icon}
-
-                      {index < statuses.length - 1 && (
-                        <div className="step-line"></div>
-                      )}
-                    </div>
-
-                    <div className="step-content">
-                      <h4>{status.label}</h4>
-
-                      {isActive && (
-                        <span className="step-time">
-                          {status.time}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                  <li key={step.status} className={`step step-${state}`} aria-current={state === 'now' ? 'step' : undefined}>
+                    <span className="step-mark">{state === 'done' && <Check size={12} weight="bold" />}</span>
+                    <span className="step-label">{step.label}</span>
+                    {index <= current && order.times[step.status] && (
+                      <time dateTime={order.times[step.status].toISOString()}>{clock(order.times[step.status])}</time>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </>
         )}
 
-        {/* Selected Driver */}
-        {driver && (
-          <div className="driver-info card-level-1">
-
-            <div className="driver-avatar">
-              <User size={32} weight="fill" />
-            </div>
-
-            <div className="driver-details">
-              <h4>{driver.name}</h4>
-
-              <p>
-                Vehicle: {driver.vehicleType}
-              </p>
-
-              <p>
-                Active Orders: {driver.activeOrders}
-              </p>
-
-              <span className="driver-rating">
-                ⭐ {driver.rating}
-              </span>
-            </div>
-
-            <span className="driver-assigned-badge">
-              DRIVER ASSIGNED
-            </span>
-
+        {cancelError && <p className="notice notice-error" role="alert"><WarningCircle size={20} weight="fill" /> {cancelError}</p>}
+        {canCancel && (confirming ? (
+          <div className="tracker-actions">
+            <button className="btn-danger" onClick={handleCancel} disabled={cancelling}>
+              {cancelling ? 'Cancelling…' : 'Yes, cancel order'}
+            </button>
+            <button className="btn-quiet" onClick={() => setConfirming(false)} disabled={cancelling}>Keep order</button>
           </div>
-        )}
-      </div>
+        ) : (
+          <button className="btn-quiet" onClick={() => setConfirming(true)}>Cancel order</button>
+        ))}
+      </section>
+
+      <aside className="docket">
+        <h2>Order {order.code}</h2>
+        <p className="docket-meta">{order.restaurant.name}<br />{dayAndTime(order.placedAt)}</p>
+        <ul>
+          {order.items.map((item) => (
+            <li key={item.id}>
+              <span className="docket-qty">{item.quantity}</span>
+              <span>{item.name}</span>
+              <span className="docket-price">{money(item.total)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl>
+          <div><dt>Items</dt><dd>{money(order.subtotal)}</dd></div>
+          <div><dt>Delivery</dt><dd>{money(order.deliveryFee)}</dd></div>
+          <div className="docket-total"><dt>Total</dt><dd>{money(order.total)}</dd></div>
+        </dl>
+      </aside>
     </div>
   );
 };
-
-// Driver avatar icon
-const User = ({ size, weight }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 256 256"
-    fill="currentColor"
-  >
-    <path d="M128,120a56,56,0,1,0-56-56A56.06,56.06,0,0,0,128,120Zm0-96a40,40,0,1,1-40,40A40,40,0,0,1,128,24ZM212.8,206.4a85.24,85.24,0,0,0-57.94-55.51,8,8,0,0,0-4,15.49A69.3,69.3,0,0,1,198,212.8a8,8,0,0,0,11.31-11.31Z"></path>
-  </svg>
-);
 
 export default OrderTracker;

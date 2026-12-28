@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { X } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import './AuthModal.css';
 
 const AuthModal = ({ onClose }) => {
   const { login, register } = useAuth();
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,6 +28,7 @@ const AuthModal = ({ onClose }) => {
 
     if (result.success) {
       onClose();
+      if (result.user.role === 'driver') navigate('/driver/dashboard');
     } else {
       setError(result.message);
       setLoading(false);
@@ -34,20 +37,20 @@ const AuthModal = ({ onClose }) => {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={e => e.stopPropagation()}>
-        <button className="close-btn" onClick={onClose}>
+      <div className="modal-content" role="dialog" aria-modal="true" aria-label={isLogin ? 'Sign in' : 'Create account'} onClick={e => e.stopPropagation()}>
+        <button className="close-btn" aria-label="Close" onClick={onClose}>
           <X size={24} weight="bold" />
         </button>
         
         <h2>{isLogin ? 'Sign In' : 'Create Account'}</h2>
         
-        {error && <div className="auth-error">{error}</div>}
+        {error && <div className="auth-error" role="alert">{error}</div>}
         
         <form className="auth-form" onSubmit={handleSubmit}>
           {!isLogin && (
             <div className="form-group">
-              <label>Name</label>
-              <input 
+              <label htmlFor="auth-name">Name</label>
+              <input id="auth-name" autoComplete="name" minLength={2}
                 type="text" 
                 value={name} 
                 onChange={(e) => setName(e.target.value)}
@@ -57,8 +60,8 @@ const AuthModal = ({ onClose }) => {
           )}
           
           <div className="form-group">
-            <label>Email</label>
-            <input 
+            <label htmlFor="auth-email">Email</label>
+            <input id="auth-email" autoComplete="email" autoFocus
               type="email" 
               value={email} 
               onChange={(e) => setEmail(e.target.value)}
@@ -67,8 +70,8 @@ const AuthModal = ({ onClose }) => {
           </div>
           
           <div className="form-group">
-            <label>Password</label>
-            <input 
+            <label htmlFor="auth-password">Password{!isLogin && ' (at least 8 characters)'}</label>
+            <input id="auth-password" autoComplete={isLogin ? 'current-password' : 'new-password'} minLength={isLogin ? undefined : 8}
               type="password" 
               value={password} 
               onChange={(e) => setPassword(e.target.value)}
@@ -90,6 +93,7 @@ const AuthModal = ({ onClose }) => {
             {isLogin ? 'Sign Up' : 'Sign In'}
           </button>
         </div>
+        <p className="toggle-auth"><Link to="/driver/login" onClick={onClose}>Delivering for Foodgy? Driver sign in</Link></p>
       </div>
     </div>
   );

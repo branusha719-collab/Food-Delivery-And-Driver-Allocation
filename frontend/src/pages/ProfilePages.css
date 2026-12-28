@@ -120,22 +120,23 @@
 }
 
 .order-status {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   padding: 3px 10px;
   border-radius: var(--rounded-full);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  background: var(--primary-fixed);
+  color: var(--on-primary-fixed);
 }
 
 .order-status.delivered {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--tertiary-fixed);
+  color: var(--on-tertiary-fixed);
 }
 
-.order-status.cancelled {
-  background: #fee2e2;
-  color: #991b1b;
+.order-status.cancelled,
+.order-status.rejected {
+  background: var(--surface-container-highest);
+  color: var(--on-surface);
 }
 
 .order-date {
@@ -182,33 +183,42 @@
   gap: 8px;
 }
 
-.btn-rate, .btn-reorder {
-  padding: 8px 16px;
-  border-radius: var(--rounded-full);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: all 0.2s;
+.order-actions .btn-primary,
+.order-actions .btn-quiet {
+  padding: 9px 16px;
+  font-size: 14px;
 }
 
-.btn-rate {
-  background: transparent;
-  border: 1px solid var(--outline-variant);
-  color: var(--on-surface);
+.orders-error {
+  margin-bottom: 16px;
 }
 
-.btn-rate:hover {
-  background: var(--surface-container-low);
+.orders-empty {
+  padding: 24px 0;
 }
 
-.btn-reorder {
-  background: var(--on-surface);
-  color: var(--surface-container-lowest);
+.orders-empty p {
+  margin: 4px 0 20px;
+  color: var(--on-surface-variant);
 }
 
-.btn-reorder:hover {
-  opacity: 0.85;
+@media (max-width: 600px) {
+  .order-card-top {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .order-card-bottom {
+    flex-wrap: wrap;
+  }
+
+  .order-actions {
+    width: 100%;
+  }
+
+  .order-actions > * {
+    flex: 1;
+  }
 }
 
 /* ===== Favorites Page ===== */
