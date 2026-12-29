@@ -1,15 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Minus, Plus, WarningCircle } from '@phosphor-icons/react';
+import { Clock, Minus, Plus, WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { DELIVERY_FEE, placeOrder } from '../services/api';
-import { addAddress, addressLine, pickAddress, useAddresses } from '../lib/addresses';
+import AreaSelect from '../components/AreaSelect';
+import { DELIVERY_FEE, features, getEstimate, placeOrder } from '../services/api';
+import { addAddress, addressLine, pickAddress, setAddressArea, useAddresses } from '../lib/addresses';
+import { areaForOrder } from '../lib/areas';
 import { money } from '../lib/order';
 import './Checkout.css';
 
 const AddressForm = ({ onDone }) => {
-  const [fields, setFields] = useState({ address: '', city: '', zip: '' });
+  const [fields, setFields] = useState({ address: '', area: '', city: '', zip: '' });
   const bind = (name) => ({
     value: fields[name],
     onChange: (e) => setFields({ ...fields, [name]: e.target.value }),
@@ -21,6 +23,12 @@ const AddressForm = ({ onDone }) => {
         Flat, building and street
         <input required minLength={5} autoComplete="street-address" {...bind('address')} />
       </label>
+      {features.areas && (
+        <label className="field wide">
+          Area
+          <AreaSelect required {...bind('area')} />
+        </label>
+      )}
       <label className="field">
         City
         <input required autoComplete="address-level2" {...bind('city')} />
@@ -35,6 +43,24 @@ const AddressForm = ({ onDone }) => {
   );
 };
 
+/** The estimated arrival for the current cart and area. Null while there is nothing to show. */
+const useEstimate = ({ restaurantId, area, items, signedIn }) => {
+  const [estimate, setEstimate] = useState(null);
+  const cartKey = items.map((item) => `${item.id}:${item.quantity}`).join();
+
+  useEffect(() => {
+    setEstimate(null);
+    if (!features.areas || !signedIn || !area || !cartKey) return undefined;
+    let current = true;
+    getEstimate({ restaurantId, area, items })
+      .then((result) => current && setEstimate(result))
+      .catch(() => {}); // ordering works without it
+    return () => { current = false; };
+    // cartKey stands for items, which is a new array on every render.
+  }, [restaurantId, area, cartKey, signedIn]);
+  return estimate;
+};
+
 const Checkout = () => {
   const navigate = useNavigate();
   const { user, openSignIn } = useAuth();
@@ -43,6 +69,11 @@ const Checkout = () => {
   const [adding, setAdding] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const area = areaForOrder(selected);
+  const needsArea = features.areas && selected && !selected.area;
+  const estimate = useEstimate({
+    restaurantId: cart.restaurant?.id, area, items: cart.items, signedIn: user?.role === 'customer',
+  });
 
   const handlePlaceOrder = async () => {
     setLoading(true);
@@ -51,6 +82,7 @@ const Checkout = () => {
       const order = await placeOrder({
         restaurantId: cart.restaurant.id,
         address: addressLine(selected),
+        area,
         items: cart.items,
       });
       navigate(`/order/${order.id}`, { replace: true });
@@ -88,6 +120,12 @@ const Checkout = () => {
                 <span><strong>{address.label || 'Address'}</strong>{addressLine(address)}</span>
               </label>
             ))}
+            {needsArea && (
+              <label className="field area-question">
+                Which area is {selected.label || 'this address'} in?
+                <AreaSelect value="" onChange={(e) => setAddressArea(selected.id, e.target.value)} />
+              </label>
+            )}
             {adding || addresses.length === 0
               ? <AddressForm onDone={() => setAdding(false)} />
               : <button className="link-button" onClick={() => setAdding(true)}>Add another address</button>}
@@ -127,6 +165,14 @@ const Checkout = () => {
           </div>
           <div className="summary-total"><span>Total</span><span>{money(total)}</span></div>
 
+          <div aria-live="polite">
+            {estimate && (
+              <p className="notice"><Clock size={20} weight="fill" />
+                <span>Estimated arrival in <strong>{Math.round(estimate.lowMinutes)} to {Math.round(estimate.highMinutes)} minutes</strong></span>
+              </p>
+            )}
+          </div>
+
           {error && (
             <p className="notice notice-error" role="alert"><WarningCircle size={20} weight="fill" /> {error}</p>
           )}
@@ -135,8 +181,8 @@ const Checkout = () => {
           ) : !user ? (
             <button className="btn-primary place-order-btn" onClick={openSignIn}>Sign in to order</button>
           ) : (
-            <button className="btn-primary place-order-btn" onClick={handlePlaceOrder} disabled={loading || !selected}>
-              {loading ? 'Placing order…' : selected ? 'Place order' : 'Add an address to order'}
+            <button className="btn-primary place-order-btn" onClick={handlePlaceOrder} disabled={loading || !selected || needsArea}>
+              {loading ? 'Placing order…' : !selected ? 'Add an address to order' : needsArea ? 'Choose your area to order' : 'Place order'}
             </button>
           )}
         </section>

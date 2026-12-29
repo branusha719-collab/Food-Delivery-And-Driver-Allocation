@@ -34,6 +34,15 @@ export function sourceLabel(providerUsed) {
   return name.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 }
 
+/** 0.2888 -> "29%" */
+export const percent = (share) => `${Math.round(share * 100)}%`;
+
+/** 5.4 -> "5.4 min later", -3 -> "3 min earlier", against the predicted time. */
+export const difference = (minutes) => {
+  const size = Math.abs(minutes).toFixed(1).replace(/\.0$/, "");
+  return size === "0" ? "On time" : `${size} min ${minutes > 0 ? "later" : "earlier"}`;
+};
+
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 export const fileSize = (bytes) =>
   bytes < 1024 ? plural(bytes, "byte") : bytes < 1048576 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;

@@ -214,7 +214,7 @@ the database password in AWS Secrets Manager instead of an environment variable.
 | Creating an order no longer checks that the item belongs to the restaurant (the check is commented out) | Wrong orders can be saved; rule ORD015 catches them | Node |
 | Orders keep no status history | No preparation-time analysis | Node |
 | The dashboard's driver screen connects to port 5000 (Node) while the dashboard forwards API calls to 8000 (FastAPI) by default | Live driver updates can break | Frontend |
-| Seed restaurants have no coordinates and orders store no delivery coordinates | The AI/ML data extractor gives every order the minimum distance, 0.4 km | FastAPI |
+| Orders placed before 29 Dec 2026, or without a delivery area, have no delivery coordinates | The AI/ML data extractor gives those orders the minimum distance, 0.4 km | FastAPI |
 | Menu prices are 10.99 to 34.99 and the delivery fee is 3.50, shown as rupees | They look like dollar prices | FastAPI |
 | The same menu item ID appears in more than one restaurant | Join on `restaurant_id` **and** `menu_item_id` | FastAPI |
 

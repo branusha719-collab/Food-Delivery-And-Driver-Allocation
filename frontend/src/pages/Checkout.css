@@ -66,6 +66,10 @@
   margin-top: 16px;
 }
 
+.area-question {
+  margin-top: 16px;
+}
+
 .address-form {
   display: grid;
   grid-template-columns: 1fr 1fr;

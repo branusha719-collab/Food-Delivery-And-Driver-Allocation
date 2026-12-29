@@ -32,9 +32,9 @@ async def availability(data: AvailabilityRequest, request: Request,
 @router.patch("/location")
 def update_location(data: LocationUpdateRequest, request: Request,
                     user: dict = Depends(driver_only)):
-    """Authenticated driver updates their own current GPS coordinates."""
+    """Authenticated driver updates their own position (device coordinates or a chosen area)."""
     db = request.app.state.database
-    driver = driver_service.update_location(db, user, data.latitude, data.longitude)
+    driver = driver_service.update_location(db, user, data.latitude, data.longitude, data.area)
     return success("Driver location updated", driver_service.driver_view(driver))
 
 
@@ -68,4 +68,6 @@ def history(request: Request, page: int = Query(1, ge=1), limit: int = Query(10,
             user: dict = Depends(driver_only)):
     items, pagination = paginate(request.app.state.database.driver_assignments,
                                  {"driverId": str(user["_id"])}, page, limit, "updatedAt", "desc")
+    for item in items:
+        item.pop("decision", None)      # names and scores of other drivers: for admins only
     return success("Delivery history retrieved", {"items": items, "pagination": pagination})

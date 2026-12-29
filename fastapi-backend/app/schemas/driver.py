@@ -2,6 +2,8 @@ import math
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
+from app.schemas.ml import BengaluruZone
+
 
 class AvailabilityRequest(BaseModel):
     isOnline: StrictBool | None = None      # logged in for work
@@ -19,12 +21,20 @@ class RejectRequest(BaseModel):
 
 
 class LocationUpdateRequest(BaseModel):
-    """Driver GPS coordinate update payload (forbids extra fields like driverId)."""
+    """Device coordinates, or an area the driver chose (forbids extra fields like driverId)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    latitude: float = Field(ge=-90.0, le=90.0)
-    longitude: float = Field(ge=-180.0, le=180.0)
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+    area: BengaluruZone | None = None
+
+    @model_validator(mode="after")
+    def coordinates_or_area(self):
+        given = [self.latitude is not None, self.longitude is not None]
+        if any(given) if self.area else not all(given):
+            raise ValueError("Provide latitude and longitude, or an area")
+        return self
 
     @field_validator("latitude", "longitude", mode="before")
     @classmethod

@@ -28,8 +28,8 @@ from app.routes.records import router as records_router
 from app.routes.reports import router as reports_router
 from app.routes.simulation import router as simulation_router
 from app.routes.users import router as users_router
-from app.ml.inference import MLInferenceService
-from app.ml.models.registry import ModelRegistry
+from app.ml.dispatch.backend_adapter import get_cached_ml_service
+from app.services import weather
 
 
 @asynccontextmanager
@@ -56,9 +56,11 @@ async def lifespan(app: FastAPI):
 
     app.state.database = db
 
-    ml_service = MLInferenceService(ModelRegistry())
+    # One shared copy, so the first order doesn't wait for the model files.
+    ml_service = get_cached_ml_service()
     ml_service.preload()
     app.state.ml_service = ml_service
+    weather.refresh_if_old()        # so the first order doesn't wait for it
 
     yield
 

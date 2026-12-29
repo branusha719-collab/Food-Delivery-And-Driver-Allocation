@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Check, Star, WarningCircle } from '@phosphor-icons/react';
+import { Check, Clock, Star, WarningCircle } from '@phosphor-icons/react';
 import RouteStrip from '../components/RouteStrip';
 import RateOrder from '../components/RateOrder';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +26,20 @@ const headline = (order) => {
     case 'REJECTED': return ["The restaurant couldn't take this order", 'Nothing will be delivered, and you have nothing to pay.'];
     default: return ['Order cancelled', 'Nothing will be delivered, and you have nothing to pay.'];
   }
+};
+
+/** Says "estimated", because it is: the range comes from a model, not from the driver's position. */
+const Arrival = ({ order }) => {
+  if (!order.arrival) return null;
+  const range = `${clock(order.arrival.from)} and ${clock(order.arrival.to)}`;
+  if (order.status === 'DELIVERED') {
+    const minutes = Math.max(1, Math.round((order.times.DELIVERED - order.placedAt) / 60000));
+    return <p className="tracker-detail">It took {minutes} {minutes === 1 ? 'minute' : 'minutes'}. We estimated between {range}.</p>;
+  }
+  // The page reloads the order every few seconds, so this appears by itself.
+  return Date.now() > order.arrival.to
+    ? <p className="notice"><Clock size={20} weight="fill" /> Sorry, your order is running late. We estimated it would arrive by {clock(order.arrival.to)}.</p>
+    : <p className="notice"><Clock size={20} weight="fill" /> <span>Estimated arrival between <strong>{range}</strong></span></p>;
 };
 
 const OrderTracker = () => {
@@ -104,6 +118,8 @@ const OrderTracker = () => {
             <p className="tracker-detail">{detail}</p>
           </motion.div>
         </div>
+
+        {!isStopped(order.status) && <Arrival order={order} />}
 
         {isStopped(order.status) ? (
           <>

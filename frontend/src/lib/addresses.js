@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { areaName } from './areas';
 
 // Saved delivery addresses, shared by the header, checkout and address book.
 const LIST_KEY = 'demo_addresses';
@@ -50,4 +51,11 @@ export const addAddress = (fields) => {
   pickAddress(address.id);
 };
 
-export const addressLine = (a) => [a.address, a.city, a.zip].filter(Boolean).join(', ');
+export const setAddressArea = (id, area) =>
+  saveAddresses(state.addresses.map((a) => (a.id === id ? { ...a, area } : a)));
+
+export const addressLine = (a) => {
+  const area = areaName(a.area);
+  const known = area && a.address.toLowerCase().includes(area.toLowerCase());
+  return [a.address, !known && area, a.city, a.zip].filter(Boolean).join(', ');
+};

@@ -1,6 +1,7 @@
 import PageHead, { readable } from "../components/PageHead.jsx";
 import { useState } from "react";
 import { request } from "../api/client.js";
+import Accuracy from "./Accuracy.jsx";
 import { useAsync } from "../lib/useAsync.js";
 
 const START = {
@@ -63,7 +64,8 @@ export default function ModelStatus() {
 
   return (
     <>
-      <PageHead title="Model status" text="Health of the prediction models and a manual anomaly check." />
+      <PageHead title="Model status" text="How well the prediction models work, their health, and a manual anomaly check." />
+      <Accuracy />
       {health.error && <div className="alert" role="alert">{health.error.message}</div>}
       {health.data && <Health data={health.data} />}
 

@@ -25,5 +25,9 @@ export const declineDelivery = (orderId) =>
 
 export const getDriverProfile = () => request('/api/drivers/profile');
 
+/** `place` is { latitude, longitude } or { area }. */
+export const shareDriverLocation = (place) =>
+  request('/api/drivers/location', { method: 'PATCH', body: place });
+
 export const updateDriverAvailability = (isOnline) =>
   request('/api/drivers/availability', { method: 'PATCH', body: { isOnline } });

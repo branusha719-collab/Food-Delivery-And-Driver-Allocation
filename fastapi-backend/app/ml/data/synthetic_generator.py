@@ -41,6 +41,10 @@ CUISINE_PREP_BASE_MIN = {
 WEATHER_CONDITIONS = ("CLEAR", "CLOUDY", "LIGHT_RAIN", "HEAVY_RAIN")
 
 
+# Roads are 1.25 to 1.40 times longer than the straight line. This is the average.
+ROAD_FACTOR = 1.325
+
+
 def _extract_cuisine_primary(categories: str) -> str:
     if not categories:
         return "Other"
@@ -58,7 +62,7 @@ def _diurnal_hour_probabilities() -> np.ndarray:
     return weights / weights.sum()
 
 
-def _traffic_multiplier_for_hour(ist_hour: int, is_weekend: int, zone_base: float) -> float:
+def traffic_multiplier_for_hour(ist_hour: int, is_weekend: int, zone_base: float) -> float:
     """Bangalore peak congestion curve (morning office 9-11h, evening 18-21h)."""
     if 18 <= ist_hour <= 21:
         peak = 1.45 if not is_weekend else 1.32
@@ -71,6 +75,28 @@ def _traffic_multiplier_for_hour(ist_hour: int, is_weekend: int, zone_base: floa
     else:
         peak = 1.05
     return zone_base * peak
+
+
+def promised_eta_minutes(cuisine: str, item_count: int, active_orders: int,
+                         traffic_multiplier: float, distance_km: float) -> float:
+    """
+    ETA by simple rule, from placement-time observables only (no assigned driver info;
+    assumes fleet-average speed ~22.0 km/h & 1.5 km pickup). The baseline for the ETA model,
+    and the promise that "late" is measured against.
+    """
+    base_prep_est = (
+        1.75
+        + CUISINE_PREP_BASE_MIN.get(cuisine, 12.0)
+        + 1.30 * item_count
+        + 1.40 * active_orders
+    )
+    fleet_expected_speed = 22.0 / max(0.85, traffic_multiplier)
+    expected_dispatch_pickup = 2.2 + (1.50 / fleet_expected_speed) * 60.0 + 2.0
+    expected_last_mile = (distance_km / fleet_expected_speed) * 60.0 + 2.75
+    return round(
+        float(np.clip(base_prep_est + expected_dispatch_pickup + expected_last_mile, 18.0, 75.0)),
+        1,
+    )
 
 
 def _build_driver_fleet(rng: np.random.Generator, n_drivers: int = 120) -> list[dict]:
@@ -227,7 +253,7 @@ def generate_synthetic_dataset(
             rain_intensity = 0.0
 
         traffic_multiplier = round(
-            _traffic_multiplier_for_hour(ist_hour, is_weekend, rest_zone.traffic_base)
+            traffic_multiplier_for_hour(ist_hour, is_weekend, rest_zone.traffic_base)
             * (1.0 + 0.28 * rain_intensity)
             * float(rng.uniform(0.93, 1.08)),
             3,
@@ -268,21 +294,8 @@ def generate_synthetic_dataset(
             )
             driver_to_rest_km = round(float(rng.uniform(2.5, 6.0)), 3)
 
-        # Promised ETA quoted at placement: strictly uses placement-time observables
-        # (no future assigned driver info; assumes fleet-average speed ~22.0 km/h & 1.5 km pickup).
-        base_prep_est = (
-            1.75
-            + CUISINE_PREP_BASE_MIN.get(cuisine, 12.0)
-            + 1.30 * item_count
-            + 1.40 * restaurant_active_orders
-        )
-        fleet_expected_speed = 22.0 / max(0.85, traffic_multiplier)
-        expected_dispatch_pickup = 2.2 + (1.50 / fleet_expected_speed) * 60.0 + 2.0
-        expected_last_mile = (distance_km / fleet_expected_speed) * 60.0 + 2.75
-        promised_eta_min = round(
-            float(np.clip(base_prep_est + expected_dispatch_pickup + expected_last_mile, 18.0, 75.0)),
-            1,
-        )
+        promised_eta_min = promised_eta_minutes(
+            cuisine, item_count, restaurant_active_orders, traffic_multiplier, distance_km)
 
         # Determine non-delivered outcomes (~8%: REJECTED or CANCELLED)
         outcome_roll = rng.random()

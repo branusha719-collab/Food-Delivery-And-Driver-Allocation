@@ -121,6 +121,14 @@ describe("generated text", () => {
   });
 });
 
+import { difference, percent } from "../src/lib/insights.js";
+describe("model accuracy", () => {
+  test("puts shares and differences in words", () => {
+    expect(percent(0.2888)).toBe("29%");
+    expect([5.4, -3, 0, 0.04].map(difference)).toEqual(["5.4 min later", "3 min earlier", "On time", "On time"]);
+  });
+});
+
 describe("audit rows", () => {
   test("reads action codes as words", () => {
     expect(actionLabel("MENU_ITEM_UPDATED")).toBe("Menu item updated");

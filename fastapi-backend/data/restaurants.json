@@ -10,6 +10,9 @@
     "distance": "4.7 km",
     "featured": "Must try: Chilli prawn linguine",
     "badge": "Free Delivery",
+    "latitude": 12.972177,
+    "longitude": 77.64177,
+    "zone_id": "BLR_IND",
     "menu": [
       {
         "id": "52839",
@@ -120,6 +123,9 @@
     "distance": "5.2 km",
     "featured": "Must try: Garides Saganaki",
     "badge": null,
+    "latitude": 12.927356,
+    "longitude": 77.632466,
+    "zone_id": "BLR_KOR",
     "menu": [
       {
         "id": "52764",
@@ -230,6 +236,9 @@
     "distance": "0.6 km",
     "featured": "Must try: Chicken and Potato Roti",
     "badge": null,
+    "latitude": 12.98209,
+    "longitude": 77.616525,
+    "zone_id": "BLR_CBD",
     "menu": [
       {
         "id": "53459",
@@ -340,6 +349,9 @@
     "distance": "5.3 km",
     "featured": "Must try: Vegan banh mi",
     "badge": null,
+    "latitude": 12.901922,
+    "longitude": 77.645333,
+    "zone_id": "BLR_HSR",
     "menu": [
       {
         "id": "53250",
@@ -410,6 +422,9 @@
     "distance": "3.4 km",
     "featured": "Must try: Matambre a la Pizza",
     "badge": "Free Delivery",
+    "latitude": 12.93253,
+    "longitude": 77.680776,
+    "zone_id": "BLR_BLD",
     "menu": [
       {
         "id": "53140",
@@ -520,6 +535,9 @@
     "distance": "0.9 km",
     "featured": "Must try: Chocolate Coconut Squares",
     "badge": "Top Rated",
+    "latitude": 12.933552,
+    "longitude": 77.585462,
+    "zone_id": "BLR_JAY",
     "menu": [
       {
         "id": "53101",
@@ -630,6 +648,9 @@
     "distance": "1.2 km",
     "featured": "Must try: Boxty Breakfast",
     "badge": null,
+    "latitude": 12.961458,
+    "longitude": 77.743151,
+    "zone_id": "BLR_WHT",
     "menu": [
       {
         "id": "53036",
@@ -740,6 +761,9 @@
     "distance": "2.1 km",
     "featured": "Must try: Flija Layered Pancake / Crepe",
     "badge": null,
+    "latitude": 13.004843,
+    "longitude": 77.567182,
+    "zone_id": "BLR_MAL",
     "menu": [
       {
         "id": "53413",
@@ -850,6 +874,9 @@
     "distance": "4.8 km",
     "featured": "Must try: Singapore Noodles with Shrimp",
     "badge": "Free Delivery",
+    "latitude": 12.977704,
+    "longitude": 77.638796,
+    "zone_id": "BLR_IND",
     "menu": [
       {
         "id": "53368",
@@ -960,6 +987,9 @@
     "distance": "0.7 km",
     "featured": "Must try: Venetian Duck Ragu",
     "badge": null,
+    "latitude": 12.927022,
+    "longitude": 77.630577,
+    "zone_id": "BLR_KOR",
     "menu": [
       {
         "id": "52838",
@@ -1070,6 +1100,9 @@
     "distance": "1.5 km",
     "featured": "Must try: kabse",
     "badge": "Top Rated",
+    "latitude": 12.970518,
+    "longitude": 77.606866,
+    "zone_id": "BLR_CBD",
     "menu": [
       {
         "id": "53220",
@@ -1180,6 +1213,9 @@
     "distance": "3.3 km",
     "featured": "Must try: Red onion pickle",
     "badge": null,
+    "latitude": 12.910011,
+    "longitude": 77.656128,
+    "zone_id": "BLR_HSR",
     "menu": [
       {
         "id": "53115",
@@ -1250,6 +1286,9 @@
     "distance": "5.1 km",
     "featured": "Must try: Drunken noodles (pad kee mao)",
     "badge": "Free Delivery",
+    "latitude": 12.924413,
+    "longitude": 77.676846,
+    "zone_id": "BLR_BLD",
     "menu": [
       {
         "id": "53193",
@@ -1360,6 +1399,9 @@
     "distance": "2.1 km",
     "featured": "Must try: Raspberry mousse",
     "badge": null,
+    "latitude": 12.925383,
+    "longitude": 77.591945,
+    "zone_id": "BLR_JAY",
     "menu": [
       {
         "id": "53303",
@@ -1470,6 +1512,9 @@
     "distance": "4.7 km",
     "featured": "Must try: Vietnamese Grilled Pork (bun-thit-nuong)",
     "badge": null,
+    "latitude": 12.977257,
+    "longitude": 77.755159,
+    "zone_id": "BLR_WHT",
     "menu": [
       {
         "id": "52828",
@@ -1580,6 +1625,9 @@
     "distance": "3.7 km",
     "featured": "Must try: Smoked Haddock Kedgeree",
     "badge": "Top Rated",
+    "latitude": 12.991478,
+    "longitude": 77.570493,
+    "zone_id": "BLR_MAL",
     "menu": [
       {
         "id": "52964",
@@ -1690,6 +1738,9 @@
     "distance": "0.6 km",
     "featured": "Must try: Fettucine alfredo",
     "badge": "Free Delivery",
+    "latitude": 12.983308,
+    "longitude": 77.638197,
+    "zone_id": "BLR_IND",
     "menu": [
       {
         "id": "52835",
@@ -1800,6 +1851,9 @@
     "distance": "4.4 km",
     "featured": "Must try: Salmon noodle soup",
     "badge": null,
+    "latitude": 12.935163,
+    "longitude": 77.622983,
+    "zone_id": "BLR_KOR",
     "menu": [
       {
         "id": "53234",
@@ -1910,6 +1964,9 @@
     "distance": "0.5 km",
     "featured": "Must try: 15-minute chicken & halloumi burgers",
     "badge": null,
+    "latitude": 12.980238,
+    "longitude": 77.611081,
+    "zone_id": "BLR_CBD",
     "menu": [
       {
         "id": "53085",
@@ -2020,6 +2077,9 @@
     "distance": "2.8 km",
     "featured": "Must try: Padron peppers",
     "badge": null,
+    "latitude": 12.920901,
+    "longitude": 77.645922,
+    "zone_id": "BLR_HSR",
     "menu": [
       {
         "id": "53150",
@@ -2090,6 +2150,9 @@
     "distance": "0.9 km",
     "featured": "Must try: Lakra me Mish Cabbage and Meat Stew",
     "badge": "Free Delivery",
+    "latitude": 12.932027,
+    "longitude": 77.666022,
+    "zone_id": "BLR_BLD",
     "menu": [
       {
         "id": "53412",
@@ -2200,6 +2263,9 @@
     "distance": "4.4 km",
     "featured": "Must try: Baghlaw-e-Khanagi",
     "badge": null,
+    "latitude": 12.920367,
+    "longitude": 77.592262,
+    "zone_id": "BLR_JAY",
     "menu": [
       {
         "id": "53396",
@@ -2310,6 +2376,9 @@
     "distance": "4.2 km",
     "featured": "Must try:  Bubble & Squeak",
     "badge": null,
+    "latitude": 12.960746,
+    "longitude": 77.755189,
+    "zone_id": "BLR_WHT",
     "menu": [
       {
         "id": "52885",
@@ -2420,6 +2489,9 @@
     "distance": "1.6 km",
     "featured": "Must try: Ugali – Kenyan cornmeal",
     "badge": null,
+    "latitude": 13.006445,
+    "longitude": 77.567357,
+    "zone_id": "BLR_MAL",
     "menu": [
       {
         "id": "53114",
