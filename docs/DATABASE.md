@@ -122,6 +122,7 @@ MongoDB does not enforce these links. The backend checks them.
 | `restaurants` | One restaurant with its menu | `image`, `address`, `latitude`, `longitude`, `zone_id`, `deliveryTime`, `distance`, `badge`. Each dish: `id`, `name`, `price`, `description`, `image`, `dietary`, `available` |
 | `orders` | One order | `deliveryAddress`, `driverAssignmentStatus`, `updatedAt`, `cancellationReason`, `cancelledBy`. Each item: `menuItemId`, `itemNameSnapshot`, `unitPrice`, `quantity`, `subtotal`. Each history entry: `status`, `by`, `at` |
 | `driver_assignments` | One offer of an order to a driver | `assignedBy`, `decision` (scores and reason of the automatic choice), `reason`, `pickedUpAt`, `deliveredAt`, `updatedAt` |
+| `dispatch_questions` | One question from a driver about a decision (at most one for each decision and driver) | `assignmentId`, `orderId`, `driverId`, `topic`, `note`, `status` (`OPEN`, `ANSWERED`), `reply`, `askedAt`, `repliedAt` |
 | `reviews` | One review of a delivered order | `createdAt` |
 | `reports` | One saved report | `title`, `periodStart`, `periodEnd`, `generatedAt`, `highlights`, `problems`, `recommendations` |
 | `uploads` | One uploaded file and its result | `rowsTotal`, `duplicatesRemoved`, `createdAt` |

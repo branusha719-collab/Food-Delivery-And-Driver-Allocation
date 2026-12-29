@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { CheckCircle, SignOut, WarningCircle } from '@phosphor-icons/react';
 import DriverLocation from '../components/DriverLocation';
+import FairDispatch, { useDriverLanguage } from '../components/FairDispatch';
 import DriverOrderCard from '../components/DriverOrderCard';
 import { useAuth } from '../context/AuthContext';
 import {
-  acceptDelivery, declineDelivery, driverIdOf, getAssignedOrders,
+  acceptDelivery, declineDelivery, driverIdOf, getAssignedOrders, getDecisions,
   getDriverProfile, updateDriverAvailability, updateOrderStatus,
 } from '../services/driverApi';
 import { features } from '../services/api';
@@ -23,6 +24,8 @@ const Dashboard = ({ user, logout }) => {
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState(null); // { text, isError }
   const [loadError, setLoadError] = useState('');
+  const [decisions, setDecisions] = useState(null);
+  const [language, setLanguage] = useDriverLanguage();
   const knownIds = useRef(null);
 
   const say = (text) => setMessage({ text, isError: false });
@@ -32,7 +35,12 @@ const Dashboard = ({ user, logout }) => {
   const delivering = (orders || []).some((o) => ['DRIVER_ASSIGNED', 'PICKED_UP'].includes(o.status));
   const location = useDriverLocation(user.id, features.areas && online, { delivering, paused: Boolean(ride.riding) });
 
+  // Extra information: the deliveries stay usable when it can't be loaded.
+  const loadDecisions = useCallback(() => (features.fairDispatch
+    ? getDecisions().then(setDecisions).catch(() => {}) : undefined), []);
+
   const load = useCallback(async () => {
+    loadDecisions();
     try {
       const latest = await getAssignedOrders(user);
       const assigned = latest.filter((o) => o.status === 'DRIVER_ASSIGNED');
@@ -44,7 +52,7 @@ const Dashboard = ({ user, logout }) => {
     } catch (err) {
       setLoadError(err.message);
     }
-  }, [user]);
+  }, [user, loadDecisions]);
 
   useEffect(() => {
     getDriverProfile()
@@ -168,6 +176,8 @@ const Dashboard = ({ user, logout }) => {
             key={`${order.id}-${order.status}`}
             order={order}
             busy={busyId === order.id}
+            language={language}
+            decision={decisions?.items.find((d) => d.orderId === order.id)}
             ride={features.areas && order.destination ? ride : null}
             onAccept={(o) => act(o, acceptDelivery, `Accepted. Head to ${o.restaurant.name}.`)}
             onDecline={(o) => act(o, declineDelivery, "Declined. We'll offer it to another driver.")}
@@ -175,6 +185,10 @@ const Dashboard = ({ user, logout }) => {
             onDelivered={(o) => act(o, (id) => updateOrderStatus(id, 'DELIVERED'), `Order ${o.code} delivered.`)}
           />
         ))}
+
+        {decisions && (
+          <FairDispatch data={decisions} language={language} onLanguage={setLanguage} onAsked={loadDecisions} />
+        )}
 
         {deliveredToday.length > 0 && (
           <section className="driver-done">

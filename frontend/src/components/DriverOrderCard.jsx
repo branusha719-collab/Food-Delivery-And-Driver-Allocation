@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { NavigationArrow } from '@phosphor-icons/react';
 import RouteStrip from './RouteStrip';
+import { WhyThisOrder } from './FairDispatch';
 import { features } from '../services/api';
 import { money } from '../lib/order';
 
 const directionsTo = (place) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
 
-const DriverOrderCard = ({ order, busy, ride, onAccept, onDecline, onPickedUp, onDelivered }) => {
+const DriverOrderCard = ({ order, busy, ride, decision, language, onAccept, onDecline, onPickedUp, onDelivered }) => {
   const [confirming, setConfirming] = useState(false);
   const collected = order.status === 'PICKED_UP';
   const needsAnswer = features.acceptDelivery && !collected && !order.accepted;
@@ -47,6 +48,8 @@ const DriverOrderCard = ({ order, busy, ride, onAccept, onDecline, onPickedUp, o
           <p className="job-amount">{money(order.total)}</p>
         </div>
       </div>
+
+      {!collected && <WhyThisOrder decision={decision} language={language} />}
 
       <div className="job-actions">
         {needsAnswer && (

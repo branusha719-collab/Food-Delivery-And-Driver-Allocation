@@ -14,6 +14,7 @@ import AdminLayout from "./admin/AdminLayout.jsx";
 import Metrics from "./admin/Metrics.jsx";
 import Users from "./admin/Users.jsx";
 import Drivers from "./admin/Drivers.jsx";
+import Questions from "./admin/Questions.jsx";
 import AuditLogs from "./admin/AuditLogs.jsx";
 import OrderExport from "./admin/OrderExport.jsx";
 import DataUpload from "./admin/DataUpload.jsx";
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="export" element={<OrderExport />} />
         <Route path="users" element={<Users />} />
         <Route path="drivers" element={<Drivers />} />
+        <Route path="questions" element={<Questions />} />
         <Route path="audit" element={<AuditLogs />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

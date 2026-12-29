@@ -1,0 +1,194 @@
+/* Why a driver did or didn't get an order. Aubergine, so it reads apart from the job itself. */
+.fair {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border-radius: var(--rounded-lg);
+  background: var(--surface-container-low);
+}
+
+.fair > header,
+.fair-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.fair > header { justify-content: space-between; }
+.fair h2 { font-size: 22px; line-height: 1.3; }
+.fair ul { list-style: none; }
+.fair p { line-height: 1.6; }
+
+.fair-language {
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-container-high);
+}
+
+.fair-language button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--on-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fair-language [aria-pressed='true'] { background: #3a0d28; color: #fff; }
+
+/* Filled: what they got. The line: an even split. */
+.fair-bar {
+  position: relative;
+  height: 14px;
+  margin: 4px 0 12px;
+  border-radius: 7px;
+  background: var(--surface-container-highest);
+}
+
+.fair-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: #2f9e5b;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fair-bar i {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 22px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--on-surface);
+}
+
+.fair li { border-top: 1px solid var(--surface-container-highest); }
+.fair details > :not(summary) { margin: 0 0 14px 36px; }
+
+.fair summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fair summary::-webkit-details-marker { display: none; }
+.fair summary svg { flex: none; }
+.fair summary span { flex: 1; min-width: 0; font-size: 15px; }
+.fair summary strong { display: block; font-size: 17px; }
+.fair summary time { flex: none; font-size: 14px; color: var(--on-surface-variant); }
+.fair-got { color: #2f9e5b; }
+.fair-missed { color: var(--on-surface-variant); }
+.fair-main { font-size: 18px; font-weight: 700; }
+
+.fair-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+  color: var(--on-surface-variant);
+}
+
+.fair-places > span { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.fair-places i {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--surface-container-highest);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.fair-places .me { background: #ffc42e; color: #3a0d28; font-weight: 700; }
+
+.fair-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: var(--on-surface);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.fair-form { display: flex; flex: 1 1 100%; flex-direction: column; gap: 14px; }
+.fair-form fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: none; }
+.fair-form legend { margin-bottom: 8px; font-weight: 700; }
+
+.fair-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--outline);
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+.fair-form fieldset .on { border-color: var(--primary); background: var(--primary-fixed); color: var(--on-primary-fixed); }
+.fair-form input { accent-color: var(--primary); }
+.fair-note { font-size: 15px; }
+
+.fair-note textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--rounded-base);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font: inherit;
+}
+
+.fair-answer {
+  flex: 1 1 100%;
+  padding: 12px 16px;
+  border-radius: var(--rounded-base);
+  background: var(--surface-container-high);
+}
+
+.fair dl { display: grid; gap: 12px; font-size: 15px; line-height: 1.6; }
+.fair dt { font-weight: 700; }
+.fair dd { color: var(--on-surface-variant); }
+
+/* On the delivery card */
+.fair-why {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--rounded-base);
+  background: var(--surface-container-low);
+  line-height: 1.6;
+}
+
+.fair-why h3 { font-size: 17px; }
+
+@media (max-width: 480px) {
+  .fair { padding: 20px 16px; }
+  .fair details > :not(summary) { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fair-bar span { transition: none; }
+}

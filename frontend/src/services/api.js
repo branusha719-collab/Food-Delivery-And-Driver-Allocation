@@ -18,6 +18,8 @@ export const features = {
   assistant: IS_FASTAPI,
   /** Orders with a delivery area get an estimated arrival, and drivers share where they are. */
   areas: IS_FASTAPI,
+  /** Drivers see why they did or didn't get an order, and can question it. */
+  fairDispatch: IS_FASTAPI,
 };
 
 export const DELIVERY_FEE = Number(import.meta.env.VITE_DELIVERY_FEE ?? 40);
