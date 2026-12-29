@@ -37,7 +37,7 @@ export default function Experiments() {
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="mean" fill="#e8590c" />
+              <Bar dataKey="mean" fill="#1d4ed8" />
             </BarChart>
           </ResponsiveContainer>
           <p className="muted">{data.syntheticSimulationNotice}</p>

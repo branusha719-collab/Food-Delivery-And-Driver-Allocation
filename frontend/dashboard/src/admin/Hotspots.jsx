@@ -27,7 +27,7 @@ function Plot({ title, rows }) {
           <YAxis type="number" dataKey="centroid_lat" name="Latitude" domain={["auto", "auto"]} />
           <ZAxis type="number" dataKey="density_orders_per_km2" name="Orders per km²" range={[80, 600]} />
           <Tooltip />
-          <Scatter data={rows} fill="#e8590c" fillOpacity={0.7} />
+          <Scatter data={rows} fill="#1d4ed8" fillOpacity={0.7} />
         </ScatterChart>
       </ResponsiveContainer>
     </section>
