@@ -163,7 +163,9 @@ server.
 
 ## 6. What is not tested
 
-- Real phones, Safari and Firefox.
+- Real phones and a real Safari. The complete order journey and nine admin steps passed on the live site in
+  Firefox, Edge, Chrome with an Android screen, and the WebKit engine (used by Safari) with desktop and iPhone
+  screens. Headings looked thinner in WebKit on Windows.
 - Heavy load on the live server.
 - The quality of Gemini's wording.
 - Model accuracy on real deliveries, because we have none.

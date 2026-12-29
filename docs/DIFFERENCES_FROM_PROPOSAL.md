@@ -1,6 +1,7 @@
-# What changed from the proposal
+# What changed from the first proposal
 
-Our proposal (version 1.0, November 2026) was a plan. This page lists what we built differently, and what
+The first version of our proposal (1.0, November 2026) was a plan. Version 2.0 (December 2026) already includes
+these changes. This page lists what we built differently, and what
 we did not build. Each point was checked against the code.
 
 ## 1. Changed on purpose
