@@ -1,3 +1,4 @@
+import PageHead, { Cards } from "../components/PageHead.jsx";
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { request } from "../api/client.js";
 import { useAsync } from "../lib/useAsync.js";
@@ -8,8 +9,11 @@ export default function Hotspots() {
   if (loading && !data) return <p className="muted">Loading hotspots…</p>;
   return (
     <>
-      <h1>Demand hotspots</h1>
-      <p className="muted">{data?.syntheticModelNotice}</p>
+      <PageHead title="Demand hotspots" text={data?.syntheticModelNotice} />
+      <Cards items={[
+        ["Delivery clusters", data?.deliveryHotspots?.clusters?.length ?? 0],
+        ["Pickup clusters", data?.pickupHotspots?.clusters?.length ?? 0],
+      ]} />
       <Plot title="Delivery" rows={data?.deliveryHotspots?.clusters ?? []} />
       <Plot title="Pickup" rows={data?.pickupHotspots?.clusters ?? []} />
     </>

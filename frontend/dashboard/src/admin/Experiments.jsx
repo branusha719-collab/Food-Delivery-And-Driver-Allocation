@@ -1,3 +1,4 @@
+import PageHead from "../components/PageHead.jsx";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { request } from "../api/client.js";
@@ -23,8 +24,9 @@ export default function Experiments() {
 
   return (
     <>
-      <h1>Dispatch experiment</h1>
+      <PageHead title="Dispatch experiment" text="Compare driver dispatch strategies on simulated orders.">
       <button className="btn btn-primary" onClick={run} disabled={busy}>{busy ? "Running…" : "Compare strategies"}</button>
+      </PageHead>
       {error && <div className="alert" role="alert">{error}</div>}
       {data && (
         <section>

@@ -1,3 +1,4 @@
+import PageHead from "../components/PageHead.jsx";
 import { useState } from "react";
 import { request } from "../api/client.js";
 
@@ -15,13 +16,16 @@ export default function Briefing() {
 
   return (
     <>
-      <h1>AI operations briefing</h1>
+      <PageHead title="AI operations briefing" text="A summary of current operations with suggested actions.">
       <button className="btn btn-primary" onClick={generate} disabled={busy}>{busy ? "Generating…" : "Generate briefing"}</button>
+      </PageHead>
       {error && <div className="alert" role="alert">{error}</div>}
       {data && (
         <section>
+          <h2>Summary</h2>
           <p>{data.summary}</p>
-          <ul>{data.recommendations.map((r) => <li key={r}>{r}</li>)}</ul>
+          <h2>Recommended actions</h2>
+          <ol className="steps">{data.recommendations.map((r) => <li key={r}>{r}</li>)}</ol>
           <p className="muted">Source: {data.providerUsed}. {data.syntheticModelNotice}</p>
         </section>
       )}

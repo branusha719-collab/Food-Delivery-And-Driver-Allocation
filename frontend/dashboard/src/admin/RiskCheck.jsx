@@ -1,3 +1,4 @@
+import PageHead, { Cards, readable } from "../components/PageHead.jsx";
 import { useState } from "react";
 import { request } from "../api/client.js";
 
@@ -37,11 +38,10 @@ export default function RiskCheck() {
 
   return (
     <>
-      <h1>Late-risk check</h1>
-      <p className="muted">What-if prediction from the values below, not a live order. Day 0 is Monday. Rain intensity must be 0 unless it is raining.</p>
+      <PageHead title="Late-risk check" text="What-if prediction from the values below, not a live order. Day 0 is Monday. Rain intensity must be 0 unless it is raining." />
       <form className="filters" onSubmit={check}>
         {Object.keys(START).map((k) => (
-          <label key={k}>{k}
+          <label key={k}>{readable(k)}
             {CHOICES[k] ? (
               <select value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}>
                 {CHOICES[k].map((c) => <option key={c}>{c}</option>)}
@@ -55,10 +55,14 @@ export default function RiskCheck() {
       </form>
       {error && <div className="alert" role="alert">{error}</div>}
       {result && (
-        <div className={result.risk.isHighRisk ? "alert" : "toast"} role="status">
-          ETA {result.eta.etaMinutes} min. Late risk {Math.round(result.risk.lateRiskProbability * 100)}% ({result.risk.riskTier}).
-          <br />{result.risk.syntheticModelNotice}
-        </div>
+        <>
+          <Cards items={[
+            ["Estimated time", `${result.eta.etaMinutes} min`],
+            ["Late risk", `${Math.round(result.risk.lateRiskProbability * 100)}%`],
+            ["Risk level", result.risk.riskTier],
+          ]} />
+          <p className="muted">{result.risk.syntheticModelNotice}</p>
+        </>
       )}
     </>
   );
