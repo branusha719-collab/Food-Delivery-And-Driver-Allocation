@@ -15,13 +15,11 @@ It is the main group project of team **404 Error Found**.
 
 | For | What it does |
 |---|---|
-| Customers | Browse, search, order, follow the order live, cancel early, rate, ask the assistant |
+| Customers | Browse, search, order with an estimated arrival time, follow the order live, cancel early, rate, ask the assistant |
 | Restaurants | Order board, menu management, sales and busy hours, AI dish descriptions and review summaries, reports with PDF |
-| Drivers | Go online, accept or decline, pick up, deliver, open directions |
+| Drivers | Go online, share a location or area, accept or decline, pick up, deliver, open directions |
 | Administrators | Overview, users, drivers, CSV and Excel upload, order export, reports, AI briefing, audit log |
-| Data and ML | Delivery time, late risk, demand hotspots, unusual deliveries, a simulator that compares four dispatch rules |
-
-<!-- LIVE-ML:README -->
+| Data and ML | Delivery time, late risk, demand hotspots, unusual deliveries, a simulator that compares four dispatch rules, a page with the models' accuracy |
 
 ## Screenshots
 
@@ -78,6 +76,8 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and G
    docker compose run --rm seed
    docker compose run --rm seed python -m app.scripts.seed_demo
    ```
+
+   Run the second command only on a new database: it resets the menus of the sample restaurants.
 
 4. Make the accounts you need. Customers register in the app. Choose your own emails and passwords:
 

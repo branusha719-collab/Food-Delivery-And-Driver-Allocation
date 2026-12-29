@@ -52,7 +52,10 @@ in the [final report](FINAL_REPORT.md#7-machine-learning-results).
 
 | Planned | Now | Missing |
 |---|---|---|
-| Hotspot heatmap | A chart of cluster centres by latitude and longitude | A real map |
+| Exact distance for each order | Distance to the centre of one of eight areas | Looking up the real address |
+| Live traffic | An estimate from the hour, weekday, zone and rain | A traffic service |
+| Table `ml_predictions` to watch accuracy | Prediction and real time are saved on each order in MongoDB and compared on the model accuracy page | The PostgreSQL table; automatic warnings |
+| Hotspot heatmap | A chart of named areas by latitude and longitude | A real map |
 | Live driver map | Driver opens Google Maps directions; the customer sees a progress line | A map inside the app |
 | Trip history and earnings | List of today's deliveries; the API has the history | Earnings |
 | Review themes | Review summary for the restaurant | The customer screen sends stars without a comment |
@@ -60,26 +63,25 @@ in the [final report](FINAL_REPORT.md#7-machine-learning-results).
 | CloudWatch alarms for dispatch, pipeline and late risk | Alarms for server errors and server failure | The other three |
 | Cost cap for the AI key | Request limit per user | A cap in our code |
 
-<!-- LIVE-ML:DIFF -->
-
 ## 5. Not built
 
 - **Hungarian batch assignment.** The proposal called this the stretch goal. We compared a
   workload-balancing rule instead.
 - **Comparing three prompt versions on 30 questions.**
-- **A load test.**
-- **Dish customisation** (extra toppings and so on) and the **simulated payment screen**. Customers pay on
-  delivery. The "Payment methods" and "Settings" pages in the customer app are design samples and save
-  nothing on the server.
-- **Tables `dim_zone`, `dim_time`, `agg_hourly_demand` and `ml_predictions`** in PostgreSQL. Hourly demand
-  is answered by an SQL query.
+- **Dish customisation** (extra toppings and so on) and the **simulated payment screen**. Customers pay
+  cash on delivery.
+- **Tables `dim_zone`, `dim_time` and `agg_hourly_demand`** in PostgreSQL. Hourly demand is answered by an
+  SQL query.
 
 ## 6. Built in addition
 
 - Audit log of logins, order changes, menu changes and account changes.
 - Admin operations briefing.
+- Limit on login attempts.
+- End-to-end API test with 1,754 checks, including a small load test.
 - Dispatch simulator that can be run from the dashboard.
-- ETA range (P10 to P90), not only one number.
+- A likely range for the arrival time, not only one number.
+- An explanation of every automatic driver choice.
 - Quality rules with a quarantine for bad records, and Excel or CSV as a second input.
 - Automatic comparison of row counts between MongoDB and PostgreSQL.
 - Alarm emails and access to the server without SSH.

@@ -62,7 +62,11 @@ the backend. A pipeline copies clean data to PostgreSQL and S3. Diagrams are in
 | Generative AI | Facts first, wording second. Built-in answers when Gemini fails. |
 | Cloud | One server described in a template, no SSH, secrets outside the code. |
 
-<!-- LIVE-ML:REPORT -->
+**How the models work in the live application.** When a customer chooses a delivery area, the order gets an
+estimated arrival time, a likely range and a late risk. The inputs are partly measured (weather, kitchen
+load, drivers nearby) and partly estimated (distance, traffic). At delivery the real time is saved next to
+the estimate, and an admin page compares them. Dispatch scores every driver who shared a location. See
+[ARCHITECTURE.md, section 3](ARCHITECTURE.md#predicting-the-arrival-time).
 
 ## 6. Screenshots
 
@@ -121,6 +125,9 @@ at this moment nobody knows the cooking time or the driver yet.
 
 Confusion matrix on test data: 441 late orders found, 210 missed, 1,086 false warnings, 1,022 correctly
 on time.
+
+The model gives a **score, not a probability**. We trained it to treat late and on-time orders as equally
+important, which raises all scores. A score of 40 does not mean that 40 of 100 such orders are late.
 
 **When the food is ready and a driver is known,** a second model does much better: ROC-AUC 0.904,
 precision 0.68, recall 0.71, accuracy 85%. We do **not** use it to choose drivers. It has only seen the
@@ -184,7 +191,14 @@ and uses less fuel.
 
 The simulated drivers never decline and roads never close.
 
-### 7.6 pandas or Spark?
+### 7.6 Accuracy in the application
+
+The model accuracy page keeps two groups apart: orders placed in the app, and generated demo orders. The
+demo orders are simulated with the same rules as the training data, so the models **must** look good on
+them. That is not evidence about real deliveries. Orders placed during our own tests are few and are
+delivered in seconds, so their errors are not meaningful either.
+
+### 7.7 pandas or Spark?
 
 On 4.4 million taxi trips, pandas needed about 1.1 seconds and Spark about 3.2. One month fits in memory,
 so Spark's extra coordination does not pay off. Spark is useful when data does not fit on one computer. We
@@ -212,8 +226,9 @@ small server because it is cheap and easy to explain. It is also a single point 
 Automated tests cover the backend, models, pipeline and dashboard logic, and GitHub runs them on every pull
 request. Counts, commands and results are in [TESTING.md](TESTING.md).
 
-<!-- TODO-RESULTS: one or two sentences with the final result of the QA round -->
-*TODO-RESULTS: summary of the final QA round.*
+In the final round, 168 backend tests, 26 dashboard tests and 1,754 end-to-end API checks passed. About 370
+browser cases on the dashboard found no accessibility violations and no console errors. The errors found on
+the way were fixed first. Open problems are listed in [TESTING.md](TESTING.md#known-open-problems).
 
 ## 12. Team
 
@@ -231,10 +246,10 @@ These are the roles in our proposal. The Git history shows who committed which f
 ## 13. Limitations and next steps
 
 1. Collect real deliveries, then train and test again. This matters more than a better algorithm.
-2. Compare predicted and actual times in live use, per zone.
+2. Use exact addresses and live traffic instead of area centres and estimates.
 3. Add managed backups and a second server before any real use.
 4. Compare prompt versions on a fixed set of questions.
-5. Add a load test and automated tests for the customer app.
+5. Add automated tests for the customer app, and test on real phones, Safari and Firefox.
 
 ## 14. Conclusion
 

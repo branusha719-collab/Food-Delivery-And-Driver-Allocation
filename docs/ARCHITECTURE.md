@@ -14,6 +14,7 @@ flowchart TB
     NG["Nginx<br/>serves both apps, forwards API calls"]
     API["FastAPI backend<br/>orders, users, dispatch, analytics, reports"]
     ML["Saved scikit-learn models<br/>loaded inside the backend"]
+    WE["Open-Meteo<br/>weather, no key"]
     MG[("MongoDB<br/>live data")]
     GM["Google Gemini<br/>optional"]
     ETL["ETL pipeline<br/>pandas"]
@@ -26,6 +27,7 @@ flowchart TB
     API --> ML
     API --> MG
     API -->|"masked facts only"| GM
+    API --> WE
     MG --> ETL
     ETL --> PG
     ETL -->|"nightly snapshot"| S3
@@ -85,7 +87,8 @@ sequenceDiagram
     participant M as MongoDB
     C->>A: Place order (dish IDs, quantities, address)
     A->>M: Read menu prices
-    A->>M: Save order as PLACED
+    Note over A: Estimate arrival time and late risk
+    A->>M: Save order as PLACED with the estimate
     A-->>R: Live event
     R->>A: Accept, start preparing, mark ready
     A->>M: Save each status with its time
@@ -123,10 +126,40 @@ Three details matter:
 | `ml_dispatch` | Lowest cost, using estimated travel time, late risk, workload, distance to a demand hub and rating |
 
 All except `fifo` prefer a recent driver location (at most 5 minutes old) and the restaurant's
-coordinates. If something needed is missing, or a model cannot be loaded, `ml_dispatch` and `nearest`
+coordinates. If nobody shared a location, or something else needed is missing, or a model cannot be loaded, `ml_dispatch` and `nearest`
 use `fifo`, so an order is never stuck because of machine learning.
 
-<!-- LIVE-ML:ARCH -->
+For `ml_dispatch`, the score of every driver considered and a short explanation are saved with the offer.
+The explanation also appears in the audit log, for example "Best score of 3: ... 1.2 km (5 min) from the
+restaurant".
+
+A driver shares a location from the device, or chooses one of the eight delivery areas. A chosen area
+counts as its centre point.
+
+### Predicting the arrival time
+
+```mermaid
+flowchart LR
+    O["Order with a<br/>delivery area"] --> F["Collect inputs"]
+    W["Open-Meteo<br/>current weather"] --> F
+    K["Kitchen load and<br/>online drivers"] --> F
+    F --> P["ETA and late-risk<br/>models"]
+    P --> S["Saved on the order"]
+    S --> D["At delivery: save the<br/>real time and the error"]
+    D --> A["Model accuracy page"]
+```
+
+| Input | Where it comes from |
+|---|---|
+| Distance | **Estimated:** straight line from the restaurant to the centre of the area, times 1.325 for roads |
+| Weather | **Measured** by Open-Meteo, kept for 10 minutes. If it does not answer in time (0.3 seconds for an order, 1.5 for the checkout estimate), clear weather is **assumed**, and the order says so. |
+| Traffic | **Estimated** from the hour, weekday, zone and rain. We have no live traffic data. |
+| Kitchen load | **Measured:** orders at this restaurant in the last 25 minutes |
+| Drivers nearby | **Measured:** online drivers with a recent location in the restaurant's zone |
+
+The order stores which inputs were measured, estimated or assumed. Only fixed area centres are sent to
+Open-Meteo, never anything about a customer. If no area is chosen or a model fails, the order is accepted
+without an estimate.
 
 ## 4. Live updates
 
@@ -190,7 +223,7 @@ flowchart TB
         CW --> SNS["SNS<br/>alarm email"]
         BG["AWS Budgets<br/>monthly alert"]
     end
-    API -->|"HTTPS"| GM["Google Gemini"]
+    API -->|"HTTPS"| GM["Google Gemini and<br/>Open-Meteo weather"]
 ```
 
 | Service | What we use it for |
@@ -221,10 +254,18 @@ images to GitHub's container registry. The live server does **not** use those im
 `sudo foodgy-deploy <branch>` on the server, which downloads the code, reads the secrets and builds
 there. Deployment is therefore a deliberate manual step.
 
+### Protection against guessing passwords
+
+Nginx allows 10 login or sign-up attempts a minute from one address, after a first burst of 10. More
+attempts get HTTP 429 with a clear message.
+
 ## 7. Known limits
 
 - One server: if it stops, the site stops.
 - Both databases are on that server's disk. The S3 snapshot leaves out personal data, so it is
   **not** a full backup.
+- When the database stops, the API needs about 29 seconds to report it.
+- Sending the same new order twice through the API makes two orders.
+- PDF reports show letters outside the Latin alphabet as `?`.
 - Login tokens cannot be cancelled one by one. Blocking the account works immediately.
 - The WebSocket address contains the login token, so Nginx and Uvicorn are set not to log it.

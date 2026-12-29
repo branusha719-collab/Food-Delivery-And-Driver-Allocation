@@ -118,10 +118,10 @@ MongoDB does not enforce these links. The backend checks them.
 
 | Collection | One document is | Other fields |
 |---|---|---|
-| `users` | One account of any role | `createdAt`. Drivers: `isAvailable`, `vehicleType`, `rating`, `latitude`, `longitude`, `locationUpdatedAt` |
-| `restaurants` | One restaurant with its menu | `image`, `address`, `deliveryTime`, `distance`, `badge`. Each dish: `id`, `name`, `price`, `description`, `image`, `dietary`, `available` |
+| `users` | One account of any role | `createdAt`. Drivers: `isAvailable`, `vehicleType`, `rating`, `latitude`, `longitude`, `locationUpdatedAt`, `locationSource` (`gps` or `area`), `locationArea` |
+| `restaurants` | One restaurant with its menu | `image`, `address`, `latitude`, `longitude`, `zone_id`, `deliveryTime`, `distance`, `badge`. Each dish: `id`, `name`, `price`, `description`, `image`, `dietary`, `available` |
 | `orders` | One order | `deliveryAddress`, `driverAssignmentStatus`, `updatedAt`, `cancellationReason`, `cancelledBy`. Each item: `menuItemId`, `itemNameSnapshot`, `unitPrice`, `quantity`, `subtotal`. Each history entry: `status`, `by`, `at` |
-| `driver_assignments` | One offer of an order to a driver | `assignedBy`, `reason`, `pickedUpAt`, `deliveredAt`, `updatedAt` |
+| `driver_assignments` | One offer of an order to a driver | `assignedBy`, `decision` (scores and reason of the automatic choice), `reason`, `pickedUpAt`, `deliveredAt`, `updatedAt` |
 | `reviews` | One review of a delivered order | `createdAt` |
 | `reports` | One saved report | `title`, `periodStart`, `periodEnd`, `generatedAt`, `highlights`, `problems`, `recommendations` |
 | `uploads` | One uploaded file and its result | `rowsTotal`, `duplicatesRemoved`, `createdAt` |
@@ -131,7 +131,17 @@ MongoDB does not enforce these links. The backend checks them.
 Generated demo documents in `users`, `orders`, `driver_assignments` and `reviews` also have
 `demo: true`, so they can be removed safely.
 
-<!-- LIVE-ML:DB -->
+### Prediction fields on an order
+
+| Field | Meaning |
+|---|---|
+| `deliveryZone`, `deliveryLatitude`, `deliveryLongitude` | The area the customer chose, and its centre. Not the exact address. |
+| `distanceKm`, `weatherCondition`, `rainIntensity`, `trafficMultiplier`, `restaurantActiveOrders`, `onlineDriversInZone` | The inputs of the models when the order was placed |
+| `promisedEtaMinutes` | Time from the simple rule. "Late" means more than this plus 5 minutes. |
+| `prediction` | Estimate, low and high value, late risk and level, model names, time, and `inputSources` (measured, estimated or assumed) |
+| `actualMinutes`, `prediction.errorMinutes` | Filled in at delivery |
+
+These fields are empty when no area was chosen.
 
 ### Why some data is embedded
 
