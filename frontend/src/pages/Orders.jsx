@@ -56,8 +56,8 @@ const OrderCard = ({ order, busy, onReorder }) => {
   return (
     <article className="past-order">
       <Link to={`/order/${order.id}`} className={`past-photos past-photos-${photos.length || 1}`} tabIndex={-1} aria-hidden="true">
-        {photos.length ? photos.map((item) => <Photo key={item.id} src={item.image.replace(/\/preview$/, '')} fallback={item.image} name={item.name} className="past-photo" />)
-          : <Photo src={order.restaurant.image} name={order.restaurant.name} className="past-photo" />}
+        {photos.length ? photos.map((item) => <Photo key={item.id} src={item.image.replace(/\/preview$/, '')} fallback={item.image} className="past-photo" />)
+          : <Photo src={order.restaurant.image} className="past-photo" />}
       </Link>
       <div className="past-body">
         <div className="past-head">

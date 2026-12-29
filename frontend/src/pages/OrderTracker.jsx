@@ -127,7 +127,7 @@ const Docket = ({ order }) => {
       <ul>
         {order.items.map((item) => (
           <li key={item.id}>
-            <Photo src={item.image} name={item.name} className="docket-photo" />
+            <Photo src={item.image} className="docket-photo" />
             <span className="docket-dish">
               <strong><DietMark item={item} /> {item.name}</strong>
               <span>{item.quantity} × {money(item.price)}</span>

@@ -119,7 +119,7 @@ const Restaurant = () => {
               <motion.div key={item.id} className={`kitchen-plate kitchen-plate-${index}`}
                 initial={{ x: 260, rotate: 120 }} animate={{ x: 0, rotate: 0 }}
                 transition={{ delay: index * 0.09, type: 'spring', stiffness: 70, damping: 14 }}>
-                <Photo src={item.image.replace(/\/preview$/, '')} fallback={item.image} name={item.name} className="kitchen-photo" />
+                <Photo src={item.image.replace(/\/preview$/, '')} fallback={item.image} className="kitchen-photo" />
               </motion.div>
             ))}
           </div>
@@ -166,7 +166,7 @@ const Restaurant = () => {
             return (
               <article key={item.id} className={`menu-item-card ${item.available ? '' : 'sold-out'}`}>
                 <button className="dish-open" onClick={() => setOpen(item)}>
-                  <Photo src={(item.image || '').replace(/\/preview$/, '')} fallback={item.image} name={item.name} className="menu-photo" />
+                  <Photo src={(item.image || '').replace(/\/preview$/, '')} fallback={item.image} className="menu-photo" />
                   <h3><DietMark item={item} /> {item.name}</h3>
                 </button>
                 <p className="item-desc">{item.description}</p>

@@ -635,9 +635,12 @@
   place-items: center;
   background: var(--primary-fixed);
   color: var(--on-primary-fixed-variant);
-  font-family: var(--font-display);
-  font-size: 64px;
-  font-weight: 700;
+}
+
+.photo-fallback svg {
+  width: 42%;
+  max-width: 72px;
+  height: auto;
 }
 
 .empty-results {
