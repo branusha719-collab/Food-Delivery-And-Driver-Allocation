@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from app.routes.fairness import router as fairness_router
 from app.routes.role_test import router as role_test_router
 from app.routes.restaurants import router as restaurants_router
 from app.routes.websocket import router as websocket_router
@@ -47,6 +48,8 @@ async def lifespan(app: FastAPI):
     db.orders.create_index([("driverId", 1), ("status", 1)])
     db.driver_assignments.create_index([("orderId", 1), ("status", 1)])
     db.driver_assignments.create_index([("driverId", 1), ("updatedAt", -1)])
+    db.driver_assignments.create_index([("decision.candidates.driverId", 1), ("assignedAt", -1)])
+    db.dispatch_questions.create_index([("status", 1), ("askedAt", -1)])
 
     db.orders.create_index("createdAt")
     db.audit_logs.create_index("at")
@@ -134,6 +137,7 @@ app.include_router(analytics_router)
 app.include_router(data_router)
 app.include_router(reports_router)
 app.include_router(audit_router)
+app.include_router(fairness_router)
 
 
 @app.get("/")

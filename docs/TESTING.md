@@ -47,7 +47,7 @@ document was written for.
 | | `test_against_node.py` | 3 | Same, for the old Node backend |
 | | `test_tlc.py` | 2 | Taxi data job (needs PySpark, Java, and Linux or Mac) |
 | **Data total** | `data-engineering/tests/` | **28** | |
-| Dashboard | `logic.test.js` | 27 | Money, status buttons, dates, CSV safety, roles, accuracy wording |
+| Dashboard | `logic.test.js` | 28 | Money, status buttons, dates, CSV safety, roles, accuracy wording |
 | End to end | `scripts/api_test.py` | 1,754 checks | A running system over HTTP and WebSocket: permissions, simultaneous requests, load, restart |
 | Smoke test | `scripts/smoke-test.sh` | 7 checks | Pages load, protected routes ask for login |
 

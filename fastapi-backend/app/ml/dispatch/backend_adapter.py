@@ -385,23 +385,31 @@ def select_driver_for_backend(
             workload = float(d.get("currentWorkload", 0))
             rating_bonus = max(0.0, (float(d.get("rating", 5.0)) - 4.0) * 0.3)
 
-            cost = (
-                weights.w_sim_completion_min * sim_pickup_travel_min
-                + weights.w_urgency_pickup_km * urgency * sim_pickup_km
-                + weights.w_workload_balance * workload
-                + weights.w_hub_positioning * rest_hub_dist * (0.5 if vtype == "BIKE" else 1.0)
-                - rating_bonus
-            )
-            scored_ml.append((cost, str(d["_id"]), d, sim_pickup_km, sim_pickup_travel_min))
+            # Kept with the decision, so a driver can be told exactly what counted.
+            parts = {
+                "travel": weights.w_sim_completion_min * sim_pickup_travel_min,
+                "urgency": weights.w_urgency_pickup_km * urgency * sim_pickup_km,
+                "workload": weights.w_workload_balance * workload,
+                "position": weights.w_hub_positioning * rest_hub_dist * (0.5 if vtype == "BIKE" else 1.0),
+                "rating": -rating_bonus,
+            }
+            cost = sum(parts.values())
+            cost_per_km = (weights.w_sim_completion_min * 60.0 / eff_speed
+                           + weights.w_urgency_pickup_km * urgency)
+            scored_ml.append((cost, str(d["_id"]), d, sim_pickup_km, sim_pickup_travel_min,
+                              parts, cost_per_km))
 
         scored_ml.sort(key=lambda x: (x[0], x[1]))
-        _, _, chosen, chosen_km, chosen_min = scored_ml[0]
+        _, _, chosen, chosen_km, chosen_min, _, _ = scored_ml[0]
         candidates = [
             {"driverId": driver_id, "name": d.get("name", "Driver"), "score": round(cost, 2),
              "pickupKm": round(km, 2), "pickupMinutes": round(minutes, 1),
-             "locationSource": d.get("locationSource", "gps")}
-            for cost, driver_id, d, km, minutes in scored_ml
+             "locationSource": d.get("locationSource", "gps"),
+             "parts": {name: round(value, 2) for name, value in parts.items()},
+             "costPerKm": round(per_km, 4)}
+            for cost, driver_id, d, km, minutes, parts, per_km in scored_ml
         ]
+        compared = {c["driverId"] for c in candidates}
         assert str(chosen["_id"]) in eligible_ids
         logger.info(
             "Dispatch strategy=ml_dispatch selected driver; fresh=%d/%d order_ml=%s sim_pickup_km=%.2f",
@@ -417,6 +425,7 @@ def select_driver_for_backend(
             "reason": "ml_assisted_fresh_gps",
             "summary": _explain_choice(candidates, order_ml and order_ml["lateRiskProbability"]),
             "candidates": candidates,   # lowest score first
+            "notCompared": [i for i in eligible_ids if i not in compared],  # no recent location
             "eligibleCount": len(drivers),
             "freshGpsCount": len(fresh_drivers),
             "orderLevelMlUsed": order_ml is not None,

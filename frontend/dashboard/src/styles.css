@@ -437,3 +437,20 @@ body { overflow-wrap: break-word; } .ticket > *, .dish-text { min-width: 0; }
 .btn:active:not(:disabled), .ask-button:active, .ask-button[aria-expanded="true"] { transform: translateY(3px); box-shadow: 0 0 0 var(--edge); }
 .btn:disabled { box-shadow: none; }
 .ask-head > div { flex: 1; } .ask-face { height: 48px; } .ask-face-big { height: 100px; margin-bottom: .75rem; }
+
+/* Driver questions: how each driver scored */
+.page section.question { display: grid; gap: 1rem; margin: 1rem 0; padding: 1.25rem; }
+.question > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+.question h2 { margin: 0; font-size: 1.2rem; } .question p { margin: 0; }
+.question .muted { color: var(--muted); font-size: .9rem; }
+.question blockquote { margin: 0; padding: .7rem 1rem; border-radius: var(--radius); background: var(--off-bg); }
+.question form { display: grid; gap: .75rem; justify-items: start; } .question form label { width: 100%; }
+.question textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font: inherit; }
+.scores { display: grid; gap: .6rem; }
+.score-row { display: grid; grid-template-columns: 9rem 1fr 13.5rem 3rem; align-items: center; gap: 1rem; }
+.score-row small { display: block; min-height: 1.2em; color: var(--muted); } .score-row b { text-align: right; }
+.score-bar { display: flex; gap: 2px; height: 20px; } .score-bar i { border-radius: 4px; min-width: 2px; }
+.score-key { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; color: var(--muted); font-size: .88rem; }
+.score-key i { display: inline-block; width: 11px; height: 11px; margin-right: .4rem; border-radius: 3px; }
+.part-travel { background: #d4420c; } .part-urgency { background: #ffc42e; } .part-workload { background: #5b2a86; } .part-position { background: #2f9e5b; }
+@media (max-width: 720px) { .score-row { grid-template-columns: 1fr 3rem; gap: .3rem 1rem; } .score-bar { grid-column: 1 / -1; grid-row: 2; } .score-row > :nth-child(3) { grid-row: 3; grid-column: 1 / -1; } }

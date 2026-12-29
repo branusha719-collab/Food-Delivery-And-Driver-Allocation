@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import { Brain, ClipboardText, FileText, Flask, Gauge, MapPinArea, Megaphone, Moped, Table, Timer, UploadSimple, Users } from "@phosphor-icons/react";
+import { Brain, ChatCircleText, ClipboardText, FileText, Flask, Gauge, MapPinArea, Megaphone, Moped, Table, Timer, UploadSimple, Users } from "@phosphor-icons/react";
 import Shell from "../components/Shell.jsx";
 
 const NAV = [
@@ -21,6 +21,7 @@ const NAV = [
   { title: "People", items: [
     { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/drivers", label: "Drivers", icon: Moped },
+    { to: "/admin/questions", label: "Driver questions", icon: ChatCircleText },
     { to: "/admin/audit", label: "Audit log", icon: ClipboardText },
   ] },
 ];

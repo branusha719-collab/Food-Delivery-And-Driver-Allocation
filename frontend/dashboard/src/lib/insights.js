@@ -84,7 +84,7 @@ export const tidyBriefing = (text) => tidyAnswer(String(text || "")
   .replace(/peak IST hours \[([\d, ]+)\]/, (_, hours) => `busiest at ${hours.split(",").map((h) => hourLabel(Number(h))).join(", ")}`));
 
 export const AUDIT_ACTIONS = [
-  "LOGIN_SUCCESS", "LOGIN_FAILED", "ORDER_STATUS_CHANGED", "ORDER_CANCELLED", "DRIVER_ASSIGNED",
+  "LOGIN_SUCCESS", "LOGIN_FAILED", "ORDER_STATUS_CHANGED", "ORDER_CANCELLED", "DRIVER_ASSIGNED", "DISPATCH_QUESTIONED", "DISPATCH_ANSWERED",
   "USER_UPDATED", "USER_BLOCKED", "USER_UNBLOCKED", "USER_DELETED",
   "MENU_ITEM_CREATED", "MENU_ITEM_UPDATED", "MENU_ITEM_DELETED", "DATA_UPLOADED", "REPORT_CREATED",
 ];

@@ -31,3 +31,9 @@ export const shareDriverLocation = (place) =>
 
 export const updateDriverAvailability = (isOnline) =>
   request('/api/drivers/availability', { method: 'PATCH', body: { isOnline } });
+
+/** Why this driver did or didn't get their latest orders: { items, share }. */
+export const getDecisions = () => request('/api/drivers/decisions?limit=10');
+
+export const questionDecision = (decisionId, topic, note) =>
+  request(`/api/drivers/decisions/${decisionId}/question`, { method: 'POST', body: { topic, note: note || null } });

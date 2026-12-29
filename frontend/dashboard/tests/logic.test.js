@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { money, toCsv, startOfDayIso, endOfDayIso } from "../src/lib/format.js";
 import { RESTAURANT_ACTIONS, STATUS } from "../src/lib/status.js";
 import { normalizeOrder } from "../src/api/orders.js";
+import { scoreParts } from "../src/lib/fairness.js";
 import { toPage, emptyPage, listParams } from "../src/api/client.js";
 
 describe("money (paise -> rupees)", () => {
@@ -187,4 +188,10 @@ test("the assistant gets the last three finished questions and answers", () => {
   const chat = [1, 2, 3, 4].flatMap((n) => [{ from: "user", text: `q${n}` }, { from: "reply", text: `a${n}` }]);
   expect(recentTurns([...chat, { from: "user", text: "open" }])).toEqual([
     { question: "q2", answer: "a2" }, { question: "q3", answer: "a3" }, { question: "q4", answer: "a4" }]);
+});
+
+test("a driver's score shows its parts, and one bar when they were not saved", () => {
+  const parts = { travel: 26, urgency: 4, workload: 0, position: 0.4, rating: -0.3 };
+  expect(scoreParts({ score: 30.1, parts }).map((p) => p.name)).toEqual(["travel", "urgency", "position"]);
+  expect(scoreParts({ score: 30.1 })).toEqual([{ name: "travel", value: 30.1 }]);
 });

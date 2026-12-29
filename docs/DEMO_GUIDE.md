@@ -1,6 +1,6 @@
 # Demo guide
 
-A plan for a live demonstration of 10 to 12 minutes, a backup plan, and practice questions.
+A plan for a live demonstration of about 10 minutes, **run by one person**, a backup plan, and practice questions.
 It follows the live demo checklist in the course guide.
 
 **Never show a password, an email inbox, the `.env` file or the AWS account number.** Sign in before the
@@ -10,12 +10,13 @@ demo starts, and hide the browser's bookmarks bar.
 
 ### One day before
 
-- [ ] Every member has run through their part twice, once with the backup plan.
-- [ ] Four accounts work: customer, restaurant (La Trattoria), driver, admin. Share passwords privately,
+- [ ] Sunil has run the whole demo twice, once with the backup plan. One other member can take over.
+- [ ] Every member can say one sentence about their own part and answer the questions in section 5.
+- [ ] Five accounts work: customer, restaurant (La Trattoria), **two drivers**, admin. Share passwords privately,
       not in the repository.
 - [ ] The Spark image is built and the taxi files are downloaded
       ([instructions](../data-engineering/docs/PUBLIC_DATASET.md)).
-- [ ] Sample ETL works on the data engineer's laptop: first `python sample/make_sample_data.py` (once), then
+- [ ] Sample ETL works on the demo laptop: first `python sample/make_sample_data.py` (once), then
       `python -m pipeline.run --source sample`.
 - [ ] The whole project runs on one laptop as a backup (see [README](../README.md#quick-start)).
 - [ ] Screenshots and one PDF report are saved on that laptop.
@@ -50,8 +51,9 @@ demo starts, and hide the browser's bookmarks bar.
 | A | Customer | Home page, delivery address already saved, area **Indiranagar** |
 | B | Restaurant | Dashboard, Orders |
 | C | Driver, on a phone or in a narrow window | `/driver/login` of the **customer** site, choose **Indiranagar** under **Where you are** first, **then** go online. Keep this page open. |
+| G | Second driver, in a narrow window | The same, but choose **Whitefield**, then go online. This driver is too far away and will *not* get the order. |
 | D | Admin | Dashboard, Overview |
-| E | Data engineer's laptop | Terminal in `data-engineering` |
+| E | Terminal | `data-engineering`, with the ETL and the Spark job already finished |
 | F | AWS console | The three tabs above |
 
 Use separate browser profiles or private windows. Two accounts in one profile sign each other out.
@@ -76,12 +78,11 @@ The live site can also start empty, so that every order in the demo is a real on
 
 ### What makes Foodgy different
 
-> "Most delivery projects stop when the order arrives. Foodgy explains its decisions and checks its own
-> predictions."
+> "Most delivery apps tell a driver what to do. Foodgy has to explain itself, and the driver can object."
 
 | Claim | Show it |
 |---|---|
-| **It explains its choice.** Every automatic driver choice is stored with its reason. | **Audit log**, line **Driver assigned**: distance, minutes and predicted late risk |
+| **It answers to the driver.** Each driver sees why they did or didn't get an order, in English or Kannada, what would have changed it, and can question it. | Driver page, **How orders are shared**; admin, **Driver questions** |
 | **It checks itself.** The prediction is saved when the order is placed and compared with the real time after delivery. | **Models**, "How accurate are the models?" |
 | **It tests its own idea.** Four ways of choosing a driver get exactly the same orders, traffic and weather. | **Experiments**, **Compare strategies** |
 | **The AI does not make up numbers.** Figures come from the database; the AI only writes the sentences. | **Ask Foodgy**, **Reports** |
@@ -90,27 +91,29 @@ Do not claim that the machine learning beats every rule. It clearly beats first 
 about equal to choosing the nearest driver. Saying so is a strength: we measured it.
 
 
-| Time | Who | Do this | Say this |
-|---|---|---|---|
-| 0:00 | Sunil | Show the architecture diagram in [ARCHITECTURE.md](ARCHITECTURE.md). | "Foodgy takes food orders and chooses drivers. React in front, FastAPI behind, MongoDB for live data. All people and past orders you see are generated." |
-| 0:45 | Arpitha | **A:** press **Veg** on the home page, then **All**. Open **La Trattoria**, press **Add** on a dish, **Checkout**. Point at the estimated arrival, then **Place order**. | "The arrival range comes from our model. The weather is measured now; distance and traffic are estimates. The server decides the price." |
-| 1:30 | Abhishek | **B:** the order appears under **New**. Press **Accept order**, **Start preparing**, **Mark ready**. Point at window A. | "The customer's page changes by itself, through a WebSocket." |
-| 2:15 | Arpitha | **C:** **Accept delivery**, **Start a practice ride**, **I've picked it up**. In A, the driver moves along the road on the map. Then in C **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system scored the drivers who shared a location, and offered the order to the best one. If the driver declines, it asks another. On a phone the map follows the real GPS; at this desk we simulate the ride, and the page says so." |
-| 3:00 | Nandana | **B:** **Menu**. Type the name `Paneer Tikka`, price `249`, press **Write description**. Read it, press **Add item**. Then **Edit** the price, **Save changes**, and **Delete** the dish. | "This is create, read, update and delete. The AI writes a draft; a person decides to save it." |
-| 3:45 | Nandana | **B:** put `/admin` at the end of the address and press Enter. The page says "You don't have access to this area". | "The page is blocked here, and the server also checks the role on every request." |
-| 4:15 | Abhishek | **D:** **Overview**. Point at sales, busy hours and stages. Then **Audit log**: the line **Driver assigned** explains why this driver was chosen. | "Late means more than 5 minutes over the promised time. The log shows the reason for each automatic choice." |
-| 5:00 | Srivallaba | **D:** **Data upload**, **Menu items**, choose [`menu-upload-demo.csv`](demo/menu-upload-demo.csv), **Upload file**. | "Five rows: two saved, two rejected with a reason, one duplicate removed. pandas does the checking." |
-| 5:30 | Srivallaba | **E:** `python -m pipeline.run --source sample`, then open `output/quality/report.md`. | "We planted 6 mistakes in this sample. The 6 bad orders go to quarantine with a rule number. The same code fills PostgreSQL." |
-| 6:15 | Srivallaba | **E:** show the result of the Spark job, started before the demo (command below). | "4.4 million real taxi trips. pandas was faster, because one month fits in memory. Spark is for data that does not." |
-| 6:45 | Anusha | **D:** **Late risk**, press **Predict**. Change **Distance (km)** to `12`, press **Predict** again. | "A longer distance gives a longer time and a higher risk score. The score ranks orders; it is not a probability. The models learned from simulated data, and the page says so." |
-| 7:30 | Anusha | **D:** **Models**: "How accurate are the models?", then the block **Generated demo orders**. | "Average error 5.2 minutes, against 5.6 for a simple formula. That is better, but not by much. Demo orders follow the training rules, so they prove the method, not real accuracy." |
-| 8:15 | Anusha | **D:** **Experiments**, **Compare strategies**. | "Same orders, four rules. ML-assisted and nearest driver are about equal. We did not hide that." |
-| 8:45 | Abhishek | **D:** **Ask Foodgy**: `How many orders are in progress?` Then **Reports**, **Write weekly report**, **Download PDF**. | "The numbers come from the database. The AI only writes the sentences, and we check its numbers." |
-| 9:45 | Sunil | **F:** EC2 instance, S3 `raw/` and `processed/`, CloudWatch dashboard and alarms. | "One small server. No open database port and no SSH. Every night a snapshot goes to S3 and starts a Lambda function." |
-| 10:45 | Sunil | GitHub: the Actions tab with a green run. Each member says one sentence about their part. | "Every pull request is tested before it is merged." |
-| 11:30 | All | Questions. | |
+One person clicks and speaks from start to end, so nothing has to be handed over. The others join for one
+sentence each at the end, and for the questions.
 
-**If time is short,** skip in this order: Spark, the PDF download, the audit log, editing the dish.
+| Time | Do this | Say this |
+|---|---|---|
+| 0:00 | **A:** the home page. Let the hero change once. | The opening words. |
+| 0:30 | **A:** press **Veg**, then **All**. Open **La Trattoria**, **Add** a dish, **Checkout**. Point at the arrival time, then **Place order**. | "The arrival range comes from our model. The server sets the price, so nobody can change it in the browser." |
+| 1:15 | **B:** **Accept order**, **Start preparing**, **Mark ready**. Point at A. | "The customer's page changes by itself." |
+| 1:45 | **C**, the near driver: point at **Why this order?** | "Two drivers were free. The app tells this one why they got it." |
+| 2:15 | **G**, the far driver: open the order under **How orders are shared**. Press **ಕನ್ನಡ**, then **English**. | "Most apps never mention the order you didn't get. Ours says who was closer, without the name, and how much closer this driver had to be. That number is calculated from the real score, not written by AI." **Pause.** |
+| 3:00 | **G:** **Question this decision**, **I was closer**, **Send to an admin**. | "And the driver can object." |
+| 3:15 | **D:** **Driver questions**. Point at the two bars. Type a short reply, **Send reply**. Show the reply in G. | "The admin sees every score behind the decision. A person answers, not a program." **Pause.** |
+| 4:00 | **C:** **Accept delivery**, **Start a practice ride**, **I've picked it up**. Show the map in A. Then **Mark as delivered**, **Yes, it's delivered**. | "On a phone the map follows the real GPS. At this desk we simulate the ride, and the page says so." |
+| 4:50 | **B:** **Menu**. Name `Paneer Tikka`, price `249`, **Write description**, **Add item**. **Edit** the price, **Save changes**, **Delete**. Then type `/admin` after the address. | "Create, read, update, delete. The AI writes a draft, a person decides. And the kitchen can't open the admin pages." |
+| 5:40 | **D:** **Data upload**, **Menu items**, file `docs/demo/menu-upload-demo.csv`, **Upload file**. Then **E:** the finished ETL report and Spark output. | "Two rows saved, one duplicate removed, two rejected with the reason. The same idea cleans all our orders. Spark read 4.4 million real taxi trips." |
+| 6:30 | **D:** **Late risk**, **Predict**. Change **Distance (km)** to 12, **Predict**. Then **Models**. | "Longer distance, higher risk. The score ranks orders; it is not a percentage. The average error is 5.2 minutes on simulated test data." |
+| 7:15 | **D:** **Experiments**, **Compare strategies**. | "Same orders, four rules. Ours is about equal to the nearest driver, and we did not hide that." **Pause.** |
+| 7:50 | **D:** **Ask Foodgy**: "How many orders were delivered?" Then **Reports**, **Write weekly report**. | "The numbers come from the database. The AI only writes the sentences." |
+| 8:30 | **F:** EC2, S3, CloudWatch. GitHub, **Actions**, a green run. | "One small server, no open database port. Every change is tested before it is merged." |
+| 9:00 | Back to the home page. | The closing words. Then each member says one sentence about their own part, from where they stand. |
+
+**If time is short,** skip in this order: Spark, the report, editing the dish, the data upload. Never skip the
+two drivers or the experiment.
 
 ### Commands for window E
 
@@ -144,19 +147,16 @@ Spice Route.
 
 | Course guide asks for | Time |
 |---|---|
-| Login; role-based access | Accounts signed in; 3:45 |
-| CRUD | 3:00 |
-| React dashboard | 4:15 |
-| CSV upload | 5:00 |
-| ETL and pandas cleaning | 5:00 and 5:30 |
-| PySpark | 6:15 |
-| Trained model, live prediction | 6:45 |
-| Evaluation metrics | 7:30 |
-| AI chat, AI report | 8:45 |
-| AI content | 3:00 |
-| AWS, S3, CloudWatch | 9:45 |
-| Architecture | 0:00 |
-| Each member's contribution | 10:45 |
+| Login; role-based access | Accounts signed in; 4:50 |
+| CRUD | 4:50 |
+| React dashboard | 3:15 |
+| CSV upload, ETL, pandas, PySpark | 5:40 |
+| Trained model, live prediction, metrics | 6:30 |
+| AI chat, AI report | 7:50 |
+| AI content | 4:50 |
+| AWS, S3, CloudWatch | 8:30 |
+| Architecture | Slide before the demo, [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Each member's contribution | 9:00 |
 
 If the evaluators want to see a login, sign out of window D and in again.
 
@@ -171,6 +171,7 @@ If the evaluators want to see a login, sign out of window D and in again.
 | "Too many attempts" at login | Wait one minute. Everybody on the same Wi-Fi shares one address, so sign in well before the demo. |
 | No driver gets the order | Check that the driver is **online** and has no unfinished delivery. Switch offline and online: waiting orders are offered again. |
 | The driver has an old delivery | Finish it, then continue. |
+| The second driver sees no decision | They were offline, or their location was older than 5 minutes. Choose the area again and place another order. |
 | No estimated arrival is shown | Choose one of the eight areas for the address. Continue: ordering works without it. |
 | Signed out in the middle | A login lasts 60 minutes. Sign in again. |
 | The ETL fails | Open the report saved the day before. |
@@ -192,6 +193,10 @@ Answer in your own words. "We did not do that" is a good answer when it is true.
 | What was the hardest result to accept? | ML-assisted dispatch did not clearly beat the nearest-driver rule. |
 | Why two backends in the repository? | `backend/` is our old mini project in Node.js. Only `fastapi-backend/` runs. |
 | What would you do next? | Collect real delivery times and test the models on them. |
+| What is unique here? | The dispatch has to answer to the driver: why, what would have changed it, and a way to object. |
+| How do you know "9.4 km closer" is right? | We solve it from the saved score. An automatic test moves the driver by that distance, runs the real scoring again and checks that they now win. |
+| Can a driver see who got the order? | No. They see only their own distance, place and what counted against them. |
+| Does this fulfil the Karnataka gig worker law? | We don't claim that. Section 13 of Act 72 of 2025 is about informing workers on automated decisions, and it gave us the idea. |
 
 ### Arpitha S Patil – customer app
 
