@@ -94,52 +94,64 @@
   outline-color: #3a0d28;
 }
 
-/* The plate and the ingredients around it */
+/* The film. Its background is the same yellow, and the edges are already flat yellow. */
 .stage {
   position: absolute;
   top: 50%;
-  right: 4%;
-  width: min(48%, 74vh, 860px);
-  min-width: 380px;
-  aspect-ratio: 1;
+  right: 3%;
+  width: min(47%, 68vh, 800px);
+  min-width: 360px;
+  aspect-ratio: 5 / 6;
   transform: translateY(-50%);
-  container-type: inline-size;
 }
 
-.stage-plate {
-  position: absolute;
-  inset: 17%;
-}
-
-.plate {
-  position: relative;
+.film {
+  display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 62%, #eadfd6 63.5%, #fff 66% 92%, #efe4da 100%);
-  box-shadow: 0 6cqw 8cqw -4cqw rgba(90, 40, 0, 0.7);
+  cursor: pointer;
+  mask-image: radial-gradient(closest-side, #000 94%, transparent 100%);
 }
 
-.plate-food {
+/* What is inside, beside each layer while the burger is apart */
+.layer {
   position: absolute;
-  inset: 5%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.25vw, 20px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, translate 0.2s;
 }
 
-.plate-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
+.layer::before {
+  content: '';
+  width: clamp(14px, 2.6vw, 44px);
+  height: 2px;
+  background: currentColor;
 }
 
-.ingredient {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  max-width: none;
-  object-fit: contain;
-  filter: drop-shadow(0 1.8cqw 1.4cqw rgba(90, 40, 0, 0.35));
-  will-change: transform;
+.layer-right {
+  left: 73%;
+  translate: -14px -50%;
+}
+
+.layer-left {
+  right: 73%;
+  flex-direction: row-reverse;
+  translate: 14px -50%;
+}
+
+.stage-open .layer {
+  opacity: 1;
+  translate: 0 -50%;
+  transition: opacity 0.3s, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--order) * 60ms);
 }
 
 @media (max-width: 1024px) {
@@ -180,7 +192,7 @@
     right: 0;
     width: min(100%, 420px);
     min-width: 0;
-    margin: 34px auto 0;
+    margin: 8px auto 0;
     transform: none;
   }
 }
