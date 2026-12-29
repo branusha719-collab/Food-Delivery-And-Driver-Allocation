@@ -39,10 +39,10 @@ def login_failed(db, user: dict | None, reason: str):
 
 
 @never_fails
-def driver_assigned(db, order: dict, actor: dict | None = None):
+def driver_assigned(db, order: dict, actor: dict | None = None, reason: str = ""):
     driver = db.users.find_one({"_id": object_id(order["driverId"])}) or {}
     record(db, "DRIVER_ASSIGNED", actor, f"Order {order['_id']}",
-           f"Driver {driver.get('name', order['driverId'])}")
+           f"Driver {driver.get('name', order['driverId'])}" + (f". {reason}" if reason else ""))
 
 
 @never_fails

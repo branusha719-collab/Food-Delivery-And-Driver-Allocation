@@ -112,6 +112,26 @@ def _extract_restaurant_coords(restaurant: dict | None) -> tuple[float, float] |
     return float(lat), float(lon)
 
 
+FALLBACK_REASONS = {
+    "missing_restaurant_coordinates": "The restaurant has no location",
+    "no_drivers_with_fresh_gps": "No available driver has shared a location recently",
+}
+
+
+def _explain_choice(ranked: list[dict], late_risk: float | None) -> str:
+    """One or two sentences for the admin about why the first of the ranked drivers was chosen."""
+    def distance(row):
+        return f"{row['pickupKm']:.1f} km ({row['pickupMinutes']:.0f} min) from the restaurant"
+
+    best = ranked[0]
+    text = f"Best score of {len(ranked)}: {best['name']}, {distance(best)}."
+    if len(ranked) > 1:
+        text += f" Next: {ranked[1]['name']}, {distance(ranked[1])}."
+    if late_risk is not None:
+        text += f" Predicted late risk {late_risk:.0%}."
+    return text
+
+
 def _try_order_level_ml_signals(
     order: dict,
     restaurant: dict,
@@ -214,6 +234,8 @@ def select_driver_for_backend(
             "requestedStrategy": strategy,
             "fallbackUsed": True,
             "reason": reason,
+            "summary": FALLBACK_REASONS.get(reason, "Scoring was not possible")
+                       + ", so the first available driver was chosen.",
             "eligibleCount": len(drivers),
         }
 
@@ -372,7 +394,14 @@ def select_driver_for_backend(
             )
             scored_ml.append((cost, str(d["_id"]), d, sim_pickup_km, sim_pickup_travel_min))
 
-        _, _, chosen, chosen_km, chosen_min = min(scored_ml, key=lambda x: (x[0], x[1]))
+        scored_ml.sort(key=lambda x: (x[0], x[1]))
+        _, _, chosen, chosen_km, chosen_min = scored_ml[0]
+        candidates = [
+            {"driverId": driver_id, "name": d.get("name", "Driver"), "score": round(cost, 2),
+             "pickupKm": round(km, 2), "pickupMinutes": round(minutes, 1),
+             "locationSource": d.get("locationSource", "gps")}
+            for cost, driver_id, d, km, minutes in scored_ml
+        ]
         assert str(chosen["_id"]) in eligible_ids
         logger.info(
             "Dispatch strategy=ml_dispatch selected driver; fresh=%d/%d order_ml=%s sim_pickup_km=%.2f",
@@ -386,6 +415,8 @@ def select_driver_for_backend(
             "requestedStrategy": "ml_dispatch",
             "fallbackUsed": False,
             "reason": "ml_assisted_fresh_gps",
+            "summary": _explain_choice(candidates, order_ml and order_ml["lateRiskProbability"]),
+            "candidates": candidates,   # lowest score first
             "eligibleCount": len(drivers),
             "freshGpsCount": len(fresh_drivers),
             "orderLevelMlUsed": order_ml is not None,

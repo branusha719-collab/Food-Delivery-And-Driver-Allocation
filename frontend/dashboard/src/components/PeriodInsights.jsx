@@ -40,7 +40,7 @@ export function Totals({ totals: t }) {
     ["Orders", t.orders],
     ["Delivered", t.delivered],
     ["Cancelled or rejected", t.cancelled + t.rejected],
-    ["Average delivery", t.avgDeliveryMin == null ? "No data" : `${Math.round(t.avgDeliveryMin)} min`, t.latePct == null ? null : `${Math.round(t.latePct)}% took over 45 min`],
+    ["Average delivery", t.avgDeliveryMin == null ? "No data" : `${Math.round(t.avgDeliveryMin)} min`, t.latePct == null ? null : `${Math.round(t.latePct)}% were late`],
   ];
   return (
     <dl className="stats">

@@ -499,7 +499,8 @@
   color: var(--on-surface-variant);
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
   padding: 12px 14px;
   border: 1px solid var(--outline-variant);
   border-radius: var(--rounded-md);
@@ -510,7 +511,8 @@
   transition: border-color 0.2s;
 }
 
-.form-field input:focus {
+.form-field input:focus,
+.form-field select:focus {
   outline: none;
   border-color: var(--primary);
 }

@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { MapPin, Plus, PencilSimple, Trash, House, Briefcase, MapTrifold, CheckCircle } from '@phosphor-icons/react';
+import AreaSelect from '../components/AreaSelect';
 import { saveAddresses, useAddresses } from '../lib/addresses';
+import { areaName } from '../lib/areas';
+import { features } from '../services/api';
 import './ProfilePages.css';
+
+const EMPTY = { type: 'home', label: '', address: '', area: '', city: '', zip: '' };
 
 const Addresses = () => {
   const { addresses } = useAddresses();
@@ -9,7 +14,7 @@ const Addresses = () => {
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [formData, setFormData] = useState({ type: 'home', label: '', address: '', city: '', zip: '' });
+  const [formData, setFormData] = useState(EMPTY);
 
   const setDefault = (id) => {
     setAddresses(prev => prev.map(a => ({ ...a, isDefault: a.id === id })));
@@ -21,7 +26,7 @@ const Addresses = () => {
 
   const startEdit = (addr) => {
     setEditingId(addr.id);
-    setFormData({ type: addr.type, label: addr.label, address: addr.address, city: addr.city, zip: addr.zip });
+    setFormData({ type: addr.type, label: addr.label, address: addr.address, area: addr.area || '', city: addr.city, zip: addr.zip });
     setShowAddForm(true);
   };
 
@@ -34,13 +39,13 @@ const Addresses = () => {
     }
     setShowAddForm(false);
     setEditingId(null);
-    setFormData({ type: 'home', label: '', address: '', city: '', zip: '' });
+    setFormData(EMPTY);
   };
 
   const cancelForm = () => {
     setShowAddForm(false);
     setEditingId(null);
-    setFormData({ type: 'home', label: '', address: '', city: '', zip: '' });
+    setFormData(EMPTY);
   };
 
   const getIcon = (type) => {
@@ -66,7 +71,7 @@ const Addresses = () => {
                 {addr.isDefault && <span className="address-default-tag"><CheckCircle size={14} weight="fill" /> Default</span>}
               </div>
               <span className="address-full">{addr.address}</span>
-              <span className="address-city">{addr.city}, {addr.zip}</span>
+              <span className="address-city">{areaName(addr.area) && `${areaName(addr.area)}, `}{addr.city}, {addr.zip}</span>
             </div>
             <div className="address-actions">
               {!addr.isDefault && (
@@ -80,7 +85,7 @@ const Addresses = () => {
       </div>
 
       {!showAddForm ? (
-        <button className="btn-add-payment" onClick={() => { setEditingId(null); setFormData({ type: 'home', label: '', address: '', city: '', zip: '' }); setShowAddForm(true); }}>
+        <button className="btn-add-payment" onClick={() => { setEditingId(null); setFormData(EMPTY); setShowAddForm(true); }}>
           <Plus size={18} /> Add New Address
         </button>
       ) : (
@@ -105,6 +110,12 @@ const Addresses = () => {
               <label>Full Address</label>
               <input type="text" placeholder="Flat, building and street" required minLength={5} value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })} />
             </div>
+            {features.areas && (
+              <div className="form-field full-width">
+                <label htmlFor="address-area">Area</label>
+                <AreaSelect id="address-area" required value={formData.area} onChange={e => setFormData({ ...formData, area: e.target.value })} />
+              </div>
+            )}
             <div className="form-field">
               <label>City</label>
               <input type="text" placeholder="City" required value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} />

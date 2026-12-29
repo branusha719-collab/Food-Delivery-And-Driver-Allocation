@@ -1,9 +1,10 @@
 """Order business rules: pricing, access control and the order lifecycle."""
 import os
 
+from bson import ObjectId
 from pymongo import ReturnDocument
 
-from app.services import audit_service, driver_service
+from app.services import audit_service, driver_service, prediction_service, weather
 from app.utils import order_status as S
 from app.utils.common import now, object_id
 from app.utils.errors import ApiError
@@ -129,6 +130,7 @@ def create_order(db, data, user: dict) -> dict:
     restaurant_id = restaurant["_id"]
     timestamp = now()
     order = {
+        "_id": ObjectId(),
         "customerId": customer_id,
         "restaurantId": restaurant_id,
         "driverId": None,
@@ -140,8 +142,21 @@ def create_order(db, data, user: dict) -> dict:
         "updatedAt": timestamp,
         **price_items(db, restaurant_id, data.items),
     }
-    order["_id"] = db.orders.insert_one(order).inserted_id
+    order.update(prediction_service.for_order(db, restaurant, order, data.deliveryArea))
+    db.orders.insert_one(order)
     return order
+
+
+def estimate(db, data) -> dict | None:
+    """The estimated arrival an order would get if it were placed now. Saves nothing."""
+    restaurant = find_restaurant(db, data.restaurantId)
+    if not restaurant:
+        raise ApiError(404, "Restaurant not found", "RESTAURANT_NOT_FOUND")
+    order = {"_id": ObjectId(), "restaurantId": restaurant["_id"], "createdAt": now(),
+             "status": S.PLACED, **price_items(db, restaurant["_id"], data.items)}
+    prediction = prediction_service.for_order(
+        db, restaurant, order, data.deliveryArea, weather.ESTIMATE_WAIT_SEC)["prediction"]
+    return prediction and {k: prediction[k] for k in ("etaMinutes", "lowMinutes", "highMinutes")}
 
 
 def update_order(db, order_id: str, data, user: dict) -> dict:
@@ -151,6 +166,11 @@ def update_order(db, order_id: str, data, user: dict) -> dict:
         changes["deliveryAddress"] = data.deliveryAddress
     if order["status"] == S.PLACED and data.items is not None:
         changes.update(price_items(db, order["restaurantId"], data.items))
+    if order["status"] == S.PLACED:
+        # A new address without an area could be anywhere, so the old area no longer counts.
+        area = data.deliveryArea or (None if data.deliveryAddress else order.get("deliveryZone"))
+        restaurant = db.restaurants.find_one({"_id": order["restaurantId"]}) or {}
+        changes.update(prediction_service.for_order(db, restaurant, {**order, **changes}, area))
 
     updated = db.orders.find_one_and_update(
         {"_id": order["_id"], "status": S.PLACED},
@@ -210,6 +230,8 @@ def update_status(db, order_id: str, target: str, user: dict) -> dict:
     changes = {"status": target, "updatedAt": timestamp}
     if target == S.PICKED_UP:
         changes["driverAssignmentStatus"] = "ACCEPTED"
+    elif target == S.DELIVERED:
+        changes.update(prediction_service.outcome(order, timestamp))
 
     updated = db.orders.find_one_and_update(
         condition,

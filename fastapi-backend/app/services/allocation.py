@@ -15,6 +15,9 @@ def select_driver(order: dict, restaurant: dict, drivers: list[dict]):
                  has not rejected this order). Never empty.
 
     Return the `_id` of the chosen driver, or None to leave the order waiting.
+    The reason and the scores are left in order["dispatchDecision"], for the assignment record.
     """
-    chosen_id, _ = select_driver_for_backend(order=order, restaurant=restaurant, drivers=drivers)
+    chosen_id, decision = select_driver_for_backend(
+        order=order, restaurant=restaurant, drivers=drivers)
+    order["dispatchDecision"] = decision
     return chosen_id

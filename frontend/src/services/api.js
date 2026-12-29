@@ -15,6 +15,8 @@ export const features = {
   acceptDelivery: IS_FASTAPI,
   /** Questions answered from the person's own orders and the menus. */
   assistant: IS_FASTAPI,
+  /** Orders with a delivery area get an estimated arrival, and drivers share where they are. */
+  areas: IS_FASTAPI,
 };
 
 export const DELIVERY_FEE = Number(import.meta.env.VITE_DELIVERY_FEE ?? (IS_FASTAPI ? 3.5 : 40));
@@ -161,16 +163,28 @@ export async function getMyOrders() {
   return items.map(normalizeOrder);
 }
 
-export async function placeOrder({ restaurantId, address, items }) {
+export async function placeOrder({ restaurantId, address, area, items }) {
   return normalizeOrder(await request('/api/orders', {
     method: 'POST',
     body: {
       restaurantId,
       deliveryAddress: address,
+      ...(features.areas && area && { deliveryArea: area }),
       items: items.map((item) => ({ menuItemId: item.id, quantity: item.quantity })),
     },
   }));
 }
+
+/** { etaMinutes, lowMinutes, highMinutes } if ordered now, or null when it can't be estimated. */
+export const getEstimate = ({ restaurantId, area, items }) =>
+  request('/api/orders/estimate', {
+    method: 'POST',
+    body: {
+      restaurantId,
+      deliveryArea: area,
+      items: items.map((item) => ({ menuItemId: item.id, quantity: item.quantity })),
+    },
+  });
 
 export const cancelOrder = (id) =>
   request(`/api/orders/${id}/cancel`, { method: 'PATCH', body: { reason: 'Cancelled by customer' } });

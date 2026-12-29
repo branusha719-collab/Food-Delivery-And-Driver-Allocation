@@ -49,10 +49,22 @@ def test_passes_every_quality_check(db, data):
         db[name].insert_many(rows)
     raw = extract.from_database(db)
     report = quality.run_checks(raw, now=NOW)
-    # The app itself stores no coordinates, so those two warnings are expected.
-    assert {i["rule"] for i in report.issues} == {"ORD104", "RST101"}
+    assert report.issues == []
     hours = process(raw)[0]["fact_orders"]["order_hour_ist"].value_counts()
     assert hours[13] > 2 * hours[16] and hours[20] > 2 * hours[16]
+
+
+def test_predictions_come_from_the_models_and_are_marked_as_simulated(data):
+    assert all(o["prediction"]["inputSources"]["weather"] == "simulated" for o in data["orders"])
+    done = [o for o in data["orders"] if o["status"] == "DELIVERED"]
+    for order in done:
+        took = (order["updatedAt"] - order["createdAt"]).total_seconds() / 60
+        assert order["actualMinutes"] == pytest.approx(took, abs=0.1)
+        assert order["prediction"]["errorMinutes"] == pytest.approx(
+            order["actualMinutes"] - order["prediction"]["etaMinutes"], abs=0.11)
+    # Realistic: neither perfect nor useless.
+    average_miss = sum(abs(o["prediction"]["errorMinutes"]) for o in done) / len(done)
+    assert 2 < average_miss < 9
 
 
 def test_times_and_drivers_make_sense(data):

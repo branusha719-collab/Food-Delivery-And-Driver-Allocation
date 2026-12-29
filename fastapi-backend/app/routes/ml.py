@@ -11,7 +11,7 @@ from app.ml.inference import (
 )
 from app.ml.models.registry import ModelRegistry
 from app.schemas.ml import AnomalyScoreRequest, PlacementFeaturesRequest
-from app.services import order_service
+from app.services import accuracy_service, order_service
 from app.utils.common import success
 from app.utils.errors import ApiError
 
@@ -47,6 +47,23 @@ def ml_health(
     ml_service: MLInferenceService = Depends(get_ml_service),
 ):
     return success("ML service health retrieved", ml_service.health_summary())
+
+
+@router.get("/accuracy")
+def ml_accuracy(
+    request: Request,
+    user: dict = Depends(admin_only),
+    ml_service: MLInferenceService = Depends(get_ml_service),
+):
+    try:
+        tests = accuracy_service.test_results(ml_service.registry)
+    except FileNotFoundError as exc:
+        raise ApiError(503, "The models' test results are missing", "ML_ARTIFACT_UNAVAILABLE") from exc
+    return success("Model accuracy retrieved", {
+        "trainedOnSimulatedData": True,
+        "testResults": tests,
+        "deliveredOrders": accuracy_service.delivered_orders(request.app.state.database),
+    })
 
 
 @router.post("/predict/eta")

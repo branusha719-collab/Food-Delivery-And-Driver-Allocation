@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from pymongo import MongoClient
 
 from main import app
+from app.services import weather
 from app.services.auth_service import create_access_token
 
 
@@ -85,6 +86,15 @@ class World:
 
     def workload(self, driver):
         return self.db.users.find_one({"_id": ObjectId(driver["id"])})["currentWorkload"]
+
+
+@pytest.fixture(autouse=True)
+def no_real_weather(monkeypatch):
+    """Tests never call the weather service. By default it is "down"."""
+    def down():
+        raise ConnectionError("no network in tests")
+    weather.reset()
+    monkeypatch.setattr(weather, "_fetch", down)
 
 
 @pytest.fixture

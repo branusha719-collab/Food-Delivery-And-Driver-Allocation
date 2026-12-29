@@ -2,10 +2,11 @@ from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from app.websockets.manager import manager
 from app.dependencies.auth import require_roles
 from app.schemas.order import (AssignDriverRequest, CancelRequest, CreateOrderRequest,
-                               StatusRequest, UpdateOrderRequest)
+                               EstimateRequest, StatusRequest, UpdateOrderRequest)
 from app.services import audit_service, driver_service, order_service
 from app.utils.common import now, object_id, paginate, success
 from app.utils.errors import ApiError
@@ -74,9 +75,17 @@ def _one(db, message, order):
 async def create_order(data: CreateOrderRequest, request: Request,
                  user: dict = Depends(require_roles("customer", "admin"))):
     db = request.app.state.database
-    order = order_service.create_order(db, data, user)
+    # In a thread: the prediction may wait for the weather, and other requests should not.
+    order = await run_in_threadpool(order_service.create_order, db, data, user)
     await broadcast_order_update(db, order)
     return _one(db, "Order created successfully", order)
+
+
+@router.post("/orders/estimate")
+def estimate_order(data: EstimateRequest, request: Request,
+                   user: dict = Depends(require_roles("customer", "admin"))):
+    """Estimated arrival for the checkout page. `data` is null when no estimate is possible."""
+    return success("Estimate calculated", order_service.estimate(request.app.state.database, data))
 
 
 def _filters(customerId: str | None = None, restaurantId: str | None = None,
@@ -140,7 +149,7 @@ def get_order(order_id: str, request: Request, user: dict = Depends(any_role)):
 async def update_order(order_id: str, data: UpdateOrderRequest, request: Request,
                  user: dict = Depends(require_roles("customer", "admin"))):
     db = request.app.state.database
-    order = order_service.update_order(db, order_id, data, user)
+    order = await run_in_threadpool(order_service.update_order, db, order_id, data, user)
     await broadcast_order_update(db, order)
     return _one(db, "Order updated successfully", order)
 
