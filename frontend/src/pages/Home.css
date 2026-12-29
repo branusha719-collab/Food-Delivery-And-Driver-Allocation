@@ -9,9 +9,10 @@
 }
 
 .hero {
-  background: #d4420c;
+  background: #c93d0a;
   color: #fff;
   overflow: hidden;
+  transition: background-color 0.45s ease-out;
 }
 
 .hero-inner {
@@ -19,8 +20,9 @@
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
   max-width: 1880px;
-  min-height: clamp(520px, 68vh, 820px);
+  min-height: clamp(520px, 68vh, 860px);
   margin: 0 auto;
+  padding-block: 28px;
 }
 
 .hero-copy {
@@ -61,7 +63,7 @@
 
 .hero-search svg {
   flex: none;
-  color: #d4420c;
+  color: #c93d0a;
 }
 
 .hero-search input {
@@ -135,39 +137,16 @@
   outline-color: #fff;
 }
 
-.hero-plates {
-  position: relative;
-  align-self: stretch;
+.hero-line {
+  display: block;
+  overflow: hidden;
+  margin-bottom: -0.12em;
+  padding-bottom: 0.14em; /* room for the tails of g and y */
 }
 
-.plate {
-  position: absolute;
-  aspect-ratio: 1;
-}
-
-.plate-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border: 8px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 30px 50px -20px rgba(60, 15, 0, 0.65);
-  animation: float 7s ease-in-out infinite;
-}
-
-.plate-1 { width: 66%; top: 17%; left: 16%; z-index: 2; }
-.plate-2 { width: 32%; top: -3%; left: 0; }
-.plate-3 { width: 36%; top: -6%; right: -3%; }
-.plate-4 { width: 30%; bottom: -5%; left: 1%; }
-.plate-5 { width: 35%; bottom: -7%; right: -1%; z-index: 3; }
-.plate-2 .plate-photo { animation-delay: -1.5s; }
-.plate-3 .plate-photo { animation-delay: -3s; }
-.plate-4 .plate-photo { animation-delay: -4.5s; }
-.plate-5 .plate-photo { animation-delay: -6s; }
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-12px) rotate(4deg); }
+.hero-line > span {
+  display: inline-block;
+  transform-origin: 0 100%;
 }
 
 /* Dishes from the menus, passing by */
@@ -709,15 +688,11 @@
     margin-top: 24px;
   }
 
-  .hero-plates {
-    height: 270px;
+  .hero-inner .stage {
+    width: min(100%, 400px);
+    margin: 0 auto 20px;
   }
 
-  .plate-1 { width: 220px; top: 22px; left: calc(50% - 110px); }
-  .plate-2 { width: 115px; top: 8px; left: -20px; }
-  .plate-3 { width: 120px; top: 8px; right: -22px; }
-  .plate-4 { width: 105px; bottom: -18px; left: 14px; }
-  .plate-5 { width: 110px; bottom: -22px; right: 10px; }
 
   .pick {
     flex-basis: 240px;

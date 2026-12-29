@@ -5,6 +5,7 @@ import {
   ArrowRight, Bell, Clock, CookingPot, ForkKnife, HouseLine, MagnifyingGlass, Moped, Plus, Star, WarningCircle
 } from '@phosphor-icons/react';
 import { cn } from "@/lib/utils";
+import HeroStage from '../components/HeroStage';
 import Photo from '../components/Photo';
 import { useCart } from '../context/CartContext';
 import { AREAS } from '../lib/areas';
@@ -34,16 +35,28 @@ const picksFrom = (restaurants) => [...restaurants]
   .filter((pick, index, all) => pick.dish && all.findIndex((p) => p.dish?.name === pick.dish.name) === index)
   .slice(0, 8);
 
-/** Plates from the real menus, floating beside the headline. */
-const Hero = ({ dishes, restaurants, onStart, onSearch }) => {
+/** The headline and search, beside dishes from the real menus. */
+// The background follows the dish. White text is readable on all of them.
+const HERO_COLORS = ['#c93d0a', '#1f6b45', '#a3213a', '#0f5f6b', '#8a4708', '#5b2a86'];
+
+const Hero = ({ picks, restaurants, onStart, onSearch }) => {
   const [text, setText] = useState('');
+  const [active, setActive] = useState(0);
+  const stagePicks = useMemo(() => picks.slice(0, 6), [picks]);
   const dishCount = restaurants.reduce((sum, r) => sum + r.menu.length, 0);
   return (
-    <section className="hero bleed">
+    <section className="hero bleed" style={{ backgroundColor: HERO_COLORS[active] }}>
       <div className="hero-inner">
         <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE }}>
-          <h1>Hungry?<br />It's already<br />on the way.</h1>
+          <h1>
+            {['Hungry?', "It's already", 'on the way.'].map((line, index) => (
+              <span key={line} className="hero-line">
+                <motion.span initial={{ y: '110%', rotate: 6 }} animate={{ y: 0, rotate: 0 }}
+                  transition={{ delay: 0.1 + index * 0.13, type: 'spring', stiffness: 130, damping: 15 }}>{line}</motion.span>{' '}
+              </span>
+            ))}
+          </h1>
           <p>Order from kitchens near you and follow every step, from the stove to your door.</p>
           <form className="hero-search" role="search"
             onSubmit={(e) => { e.preventDefault(); if (text.trim()) onSearch(text.trim()); else onStart(); }}>
@@ -60,15 +73,7 @@ const Hero = ({ dishes, restaurants, onStart, onSearch }) => {
             </ul>
           )}
         </motion.div>
-        <div className="hero-plates" aria-hidden="true">
-          {dishes.map((src, index) => (
-            <motion.div key={src} className={`plate plate-${index + 1}`}
-              initial={{ opacity: 0, scale: 0.5, rotate: -60 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ delay: 0.15 + index * 0.12, duration: 0.9, ease: EASE }}>
-              <Photo src={large(src)} fallback={src} name=" " className="plate-photo" />
-            </motion.div>
-          ))}
-        </div>
+        <HeroStage picks={stagePicks} active={active} onChange={setActive} />
       </div>
       <div className="ticker" aria-hidden="true">
         {[0, 1].map((copy) => (
@@ -162,7 +167,6 @@ const Home = () => {
     () => [...new Set((restaurants || []).map((r) => r.cuisine).filter(Boolean))].sort(),
     [restaurants]
   );
-  const heroDishes = cuisines.slice(0, 5).map((name) => dishOf(all.find((r) => r.cuisine === name))).filter(Boolean);
   const picks = useMemo(() => picksFrom(restaurants || []), [restaurants]);
   const showList = () => listRef.current.scrollIntoView({ behavior: scrollStyle() });
   const filters = FILTERS.filter((f) => all.some(f.has));
@@ -186,7 +190,7 @@ const Home = () => {
   return (
     <div className="home-page">
       {!query && (
-        <Hero dishes={heroDishes} restaurants={all} onStart={showList}
+        <Hero picks={picks} restaurants={all} onStart={showList}
           onSearch={(text) => { setParams({ q: text }); window.scrollTo(0, 0); }} />
       )}
 
