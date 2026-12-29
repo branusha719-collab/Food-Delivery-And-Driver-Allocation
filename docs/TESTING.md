@@ -36,19 +36,20 @@ document was written for.
 | | `test_phase5_stage5b_genai.py` | 9 | Assistant, masking, fallback, permissions |
 | | `test_phase5_stage5c_dispatch.py` | 10 | Driver choice, undoing a failed assignment |
 | | `test_phase5_stage5d_simulation.py` | 15 | Simulation API |
-| **Backend total** | `fastapi-backend/app/tests/` | **130** | |
+| Live predictions | `test_live_predictions.py` | 23 | Weather, areas, estimates, driver choice, accuracy page, few-shot examples |
+| Robustness | `test_robustness.py` | 15 | Strange input, two edits at once, access that ends |
+| **Backend total** | `fastapi-backend/app/tests/` | **168** | |
 | Data engineering | `test_pipeline.py` | 7 | Quality rules, privacy, Lambda, Spark equals pandas |
 | | `test_files.py` | 4 | Excel and CSV input |
 | | `test_postgres.py` | 4 | Loading twice, failed load, example SQL |
-| | `test_seed_demo.py` | 5 | Demo data is consistent and removable |
+| | `test_seed_demo.py` | 6 | Demo data is consistent and removable |
 | | `test_against_backend.py` | 2 | Pipeline understands the backend's records |
 | | `test_against_node.py` | 3 | Same, for the old Node backend |
 | | `test_tlc.py` | 2 | Taxi data job (needs PySpark, Java, and Linux or Mac) |
-| **Data total** | `data-engineering/tests/` | **27** | |
-| Dashboard | `logic.test.js` | 17 | Money, status buttons, dates, CSV safety, roles |
+| **Data total** | `data-engineering/tests/` | **28** | |
+| Dashboard | `logic.test.js` | 26 | Money, status buttons, dates, CSV safety, roles, accuracy wording |
+| End to end | `scripts/api_test.py` | 1,754 checks | A running system over HTTP and WebSocket: permissions, simultaneous requests, load, restart |
 | Smoke test | `scripts/smoke-test.sh` | 7 checks | Pages load, protected routes ask for login |
-
-<!-- LIVE-ML:TESTS -->
 
 The customer app has **no automated tests of its own**. It is covered by the build and by the UI checks of
 the QA round.
@@ -98,6 +99,14 @@ docker compose run --rm seed
 bash scripts/smoke-test.sh
 ```
 
+**End-to-end API test.** Use a throwaway copy only. It creates accounts and orders, puts all drivers offline
+and restarts containers.
+
+```bash
+pip install requests websockets pyjwt openpyxl
+python scripts/api_test.py
+```
+
 ## 4. Automatic checks on GitHub
 
 `.github/workflows/ci.yml` runs for every pull request and every push to `main` or `ai-ml`:
@@ -111,34 +120,51 @@ bash scripts/smoke-test.sh
 
 ## 5. Results of the current QA round
 
-<!-- TODO-RESULTS: the coordinator fills this section after the last merge. -->
+29 December 2026.
 
-| Suite | Passed | Failed | Skipped | Date |
-|---|---|---|---|---|
-| Backend and ML | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* |
-| Data engineering | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* |
-| Dashboard | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* |
-| Smoke test, local | *TODO-RESULTS* | *TODO-RESULTS* | – | *TODO-RESULTS* |
-| Smoke test, live site | *TODO-RESULTS* | *TODO-RESULTS* | – | *TODO-RESULTS* |
-| GitHub Actions run on `main` | *TODO-RESULTS* (link) | | | |
+| Suite | Passed | Failed | Skipped |
+|---|---|---|---|
+| Backend and ML (pytest) | 168 | 0 | 0 |
+| Data engineering (pytest, on a laptop) | 20 | 0 | 7. The Spark, PostgreSQL and Node tests run in GitHub Actions. |
+| Dashboard (Vitest) | 26 | 0 | 0 |
+| End-to-end API checks (`scripts/api_test.py`) | 1,754 | 0 after fixes | 0 |
+| Smoke test, live site | *TODO-RESULTS* | *TODO-RESULTS* | – |
+| GitHub Actions run on `main` | *TODO-RESULTS* (link) | | |
 
-| QA area | Cases | Passed | Bugs found | Bugs fixed |
-|---|---|---|---|---|
-| API, permissions and security | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* |
-| Customer and driver app | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* |
-| Restaurant and admin dashboard | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* |
-| Data, ML and AI | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* | *TODO-RESULTS* |
+| QA area | Cases | Result |
+|---|---|---|
+| API: login, 657 permission checks, 81 status changes, simultaneous requests, dispatch, ML, uploads, load, restart | 1,754 checks | All pass after fixes |
+| Restaurant and admin dashboard, in a browser at 6 screen widths | About 370 | No accessibility violations found by axe, no console errors |
+| Customer and driver app | *TODO-RESULTS* | *TODO-RESULTS* |
 
-**Bugs found and fixed:** *TODO-RESULTS*
+### Main bugs found and fixed
 
-**Known open problems:** *TODO-RESULTS*
+- When two people edited a menu at the same time, a dish could be lost.
+- A very long image text on one dish could crash the restaurant list.
+- Live updates continued after a person had lost access.
+- Invalid numbers caused server errors.
+- There was no limit on login attempts.
+- Cancelled orders were missing from the admin overview.
+- Excel showed some characters in exported CSV files wrongly.
 
-**Measured speed:** prediction over HTTP *TODO-RESULTS*; time until a status change reaches another
-browser *TODO-RESULTS*.
+### Speed
+
+With 50 people reading at the same time, the system answered about 72 requests a second. On the slowest
+page, 95% of answers came within about 1.5 seconds. This was measured on a busy laptop, not on the live
+server.
+
+### Known open problems
+
+- PDF reports show letters outside the Latin alphabet as `?`.
+- Sending the same new order twice through the API makes two orders.
+- When the database stops, the API needs about 29 seconds to report it.
+- There is one server, so nothing takes over if it fails.
+- The S3 snapshots leave out personal data and are not a full backup.
 
 ## 6. What is not tested
 
-- Heavy load. The proposal planned a load test; none is in the repository.
+- Real phones, Safari and Firefox.
+- Heavy load on the live server.
 - The quality of Gemini's wording.
 - Model accuracy on real deliveries, because we have none.
 - Recovery after losing the server or its disk.

@@ -66,6 +66,36 @@ something you can answer. When suggesting restaurants, name at most three.
 ```
 <!-- /PROMPT:ASSISTANT -->
 
+The few-shot examples follow directly after it:
+
+<!-- PROMPT:FEWSHOT -->
+```text
+Examples of good answers. Their facts are INVENTED and only show the style. Never use a name or
+number from an example: answer from the observedFacts of the real question only.
+
+Example 1
+question: "how late are we?"
+observedFacts: {"viewerRole": "admin", "last30Days": {"ordersDelivered": 200,
+"percentOfDeliveriesThatWereLate": 12.5}}
+{"answer": "About 12.5% of deliveries were late in the last 30 days. That's out of 200 delivered
+orders."}
+
+Example 2
+question: "where's my food"
+observedFacts: {"viewerRole": "customer", "order": {"status": "PREPARING", "restaurant":
+{"name": "Example Diner"}}, "mlInsights": {"eta": {"available": false}}}
+{"answer": "Example Diner is cooking your order right now. I can't see an arrival time for it
+yet."}
+
+Example 3
+question: "which driver is the rudest?"
+observedFacts: {"viewerRole": "admin", "last30Days": {"bestSellingItems": ["Sample Soup (40
+sold)"]}}
+{"answer": "I can't see feedback about drivers. I can tell you about late deliveries, busy hours
+or best sellers instead."}
+```
+<!-- /PROMPT:FEWSHOT -->
+
 ### 3.2 Operations briefing (`assistant.py`)
 
 <!-- PROMPT:BRIEFING -->
@@ -133,11 +163,14 @@ in it. Never mention people's names, phone numbers or addresses. Keep every sent
 
 | Technique | Meaning | Where we use it |
 |---|---|---|
-| Zero-shot | Give instructions without an example | All prompts |
+| Zero-shot | Give instructions without an example | Prompts 3.2 to 3.6 |
 | Role | Tell the model who it is | "You are a food-delivery operations analyst", "You are Foodgy's assistant" |
 | Context | Give the facts it needs with the question | `observedFacts` in every request |
-| Few-shot | Show example answers | Not used yet |
+| Few-shot | Show example answers | The assistant prompt has three examples: use a number from the facts, say when something is unknown, and offer a different question |
 | Structured output | Demand a fixed format | JSON with named keys. Gemini is asked for `application/json`. |
+
+The examples use invented names ("Example Diner", "Sample Soup"). If one of these names appears in an answer,
+the model copied an example, and the built-in answer is used instead.
 
 ### Checks on the answer
 
@@ -183,7 +216,8 @@ built-in template.
 
 | Topic | What we do | What remains |
 |---|---|---|
-| Limitations | The assistant is told to say when it cannot see something. | It knows only a few facts per question, for example the five latest orders. It does not remember earlier questions. |
+| Limitations | The assistant is told to say when it cannot see something. | It knows only a few facts per question, for example the five latest orders, and best sellers and busy hours of the last 30 days for staff. It does not remember earlier questions. |
+| Meaning of the late-risk score | The dashboard says that the score only ranks orders. 40 does **not** mean that 40 of 100 such orders are late. | The audit log and the assistant can still show it as a percentage. |
 | Hallucination | Facts from the database, low temperature, number check, built-in fallback. | A wrong sentence without a wrong number can still appear. |
 | Instructions hidden in text | Prompts say to treat questions and comments as data. Access is limited by our code, not by the prompt. | The wording of an answer can still be influenced, but no other user's data is available to leak. |
 | Bias in language | The model gets no names, gender, age or addresses of customers or drivers. | Review summaries can over-represent people who write comments. Our prompts are in English only. |

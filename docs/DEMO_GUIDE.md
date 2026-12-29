@@ -27,12 +27,18 @@ demo starts, and hide the browser's bookmarks bar.
 
   ```bash
   cd /opt/foodgy
+  sudo docker compose run --rm seed python -m app.scripts.seed_restaurants --locations-only
   sudo docker compose run --rm seed python -m app.scripts.seed_demo
   sudo docker compose run --rm etl
   ```
 
+  The first command is needed only once. It adds locations to the restaurants. **Never run the plain
+  `docker compose run --rm seed` on the live server:** it resets the menus.
+
 - [ ] Ask the assistant one question, to check that Gemini answers.
-- [ ] Place and deliver one test order, so every screen is known to work.
+- [ ] Place and deliver one test order, so every screen is known to work. A rehearsal order is delivered in
+      seconds, but the model predicts a real delivery. Under **Orders placed in the app** the error therefore
+      looks huge. In the demo, show the figures for **Generated demo orders** and say why.
 - [ ] In AWS, open three tabs: EC2 instance, S3 bucket (`processed/`), CloudWatch dashboard `foodgy`.
 - [ ] Laptops on power, notifications off, browser zoom around 110%.
 
@@ -40,39 +46,42 @@ demo starts, and hide the browser's bookmarks bar.
 
 | Window | Signed in as | Page |
 |---|---|---|
-| A | Customer | Home page, delivery address already saved |
+| A | Customer | Home page, delivery address already saved, area **Indiranagar** |
 | B | Restaurant | Dashboard, Orders |
-| C | Driver, on a phone or in a narrow window | `/driver/login` of the **customer** site, then **online** |
+| C | Driver, on a phone or in a narrow window | `/driver/login` of the **customer** site, choose **Indiranagar** under **Where you are** first, **then** go online. Keep this page open. |
 | D | Admin | Dashboard, Overview |
 | E | Data engineer's laptop | Terminal in `data-engineering` |
 | F | AWS console | The three tabs above |
 
 Use separate browser profiles or private windows. Two accounts in one profile sign each other out.
-Drivers must use the customer site: the driver page inside the dashboard belongs to the old backend.
+Drivers must use the customer site; the dashboard sends them there.
+
+**Driver first, then online.** The driver chooses an area *before* going online, because waiting orders are
+given out at that moment. A location expires after 5 minutes. The driver page renews it every 2 minutes, so
+leave it open and keep the phone awake. Without a recent location the system takes the first available
+driver, and the audit log says so.
 
 ## 2. The demo
 
 | Time | Who | Do this | Say this |
 |---|---|---|---|
 | 0:00 | Sunil | Show the architecture diagram in [ARCHITECTURE.md](ARCHITECTURE.md). | "Foodgy takes food orders and chooses drivers. React in front, FastAPI behind, MongoDB for live data. All people and past orders you see are generated." |
-| 0:45 | Arpitha | **A:** open **La Trattoria**, press **Add** on a dish, **Checkout**, **Place order**. | "The browser sends only the dish and the quantity. The server decides the price." |
+| 0:45 | Arpitha | **A:** open **La Trattoria**, press **Add** on a dish, **Checkout**. Point at the estimated arrival, then **Place order**. | "The arrival range comes from our model. The weather is measured now; distance and traffic are estimates. The server decides the price." |
 | 1:30 | Abhishek | **B:** the order appears under **New**. Press **Accept order**, **Start preparing**, **Mark ready**. Point at window A. | "The customer's page changes by itself, through a WebSocket." |
-| 2:15 | Arpitha | **C:** **Accept delivery**, **I've picked it up**, **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system chose this driver as soon as the food was ready. If the driver declines, it asks another one." |
+| 2:15 | Arpitha | **C:** **Accept delivery**, **I've picked it up**, **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system scored the drivers who shared a location, and offered the order to the best one. If the driver declines, it asks another." |
 | 3:00 | Nandana | **B:** **Menu**. Type the name `Paneer Tikka`, price `12.99`, press **Write description**. Read it, press **Add item**. Then **Edit** the price, **Save changes**, and **Delete** the dish. | "This is create, read, update and delete. The AI writes a draft; a person decides to save it." |
 | 3:45 | Nandana | **B:** put `/admin` at the end of the address and press Enter. The page says "You don't have access to this area". | "The page is blocked here, and the server also checks the role on every request." |
-| 4:15 | Abhishek | **D:** **Overview**. Point at sales, busy hours and stages. Then **Audit log**: the order from a minute ago is there. | "Late means over 45 minutes: 40 promised plus 5 extra." |
+| 4:15 | Abhishek | **D:** **Overview**. Point at sales, busy hours and stages. Then **Audit log**: the line **Driver assigned** explains why this driver was chosen. | "Late means more than 5 minutes over the promised time. The log shows the reason for each automatic choice." |
 | 5:00 | Srivallaba | **D:** **Data upload**, **Menu items**, choose [`menu-upload-demo.csv`](demo/menu-upload-demo.csv), **Upload file**. | "Five rows: two saved, two rejected with a reason, one duplicate removed. pandas does the checking." |
 | 5:30 | Srivallaba | **E:** `python -m pipeline.run --source sample`, then open `output/quality/report.md`. | "We planted 6 mistakes in this sample. The 6 bad orders go to quarantine with a rule number. The same code fills PostgreSQL." |
 | 6:15 | Srivallaba | **E:** show the result of the Spark job, started before the demo (command below). | "4.4 million real taxi trips. pandas was faster, because one month fits in memory. Spark is for data that does not." |
-| 6:45 | Anusha | **D:** **Late risk**, press **Predict**. Change **Distance km** to `12`, press **Predict** again. | "A longer distance gives a longer time and a higher risk. The models learned from simulated data, and the page says so." |
-| 7:30 | Anusha | **D:** **Models**, then the tables in [FINAL_REPORT.md, section 7](FINAL_REPORT.md#7-machine-learning-results). | "Average error 5.2 minutes, against 5.6 for a simple formula. That is better, but not by much." |
+| 6:45 | Anusha | **D:** **Late risk**, press **Predict**. Change **Distance (km)** to `12`, press **Predict** again. | "A longer distance gives a longer time and a higher risk score. The score ranks orders; it is not a probability. The models learned from simulated data, and the page says so." |
+| 7:30 | Anusha | **D:** **Models**: "How accurate are the models?", then the block **Generated demo orders**. | "Average error 5.2 minutes, against 5.6 for a simple formula. That is better, but not by much. Demo orders follow the training rules, so they prove the method, not real accuracy." |
 | 8:15 | Anusha | **D:** **Experiments**, **Compare strategies**. | "Same orders, four rules. ML-assisted and nearest driver are about equal. We did not hide that." |
 | 8:45 | Abhishek | **D:** **Ask Foodgy**: `How many orders are in progress?` Then **Reports**, **Write weekly report**, **Download PDF**. | "The numbers come from the database. The AI only writes the sentences, and we check its numbers." |
 | 9:45 | Sunil | **F:** EC2 instance, S3 `raw/` and `processed/`, CloudWatch dashboard and alarms. | "One small server. No open database port and no SSH. Every night a snapshot goes to S3 and starts a Lambda function." |
 | 10:45 | Sunil | GitHub: the Actions tab with a green run. Each member says one sentence about their part. | "Every pull request is tested before it is merged." |
 | 11:30 | All | Questions. | |
-
-<!-- LIVE-ML:DEMO -->
 
 **If time is short,** skip in this order: Spark, the PDF download, the audit log, editing the dish.
 
@@ -92,9 +101,9 @@ docker run --rm --memory 3g -v C:/path/to/tlc-data:/data food-delivery-spark tlc
 
 | Step | You should see |
 |---|---|
-| Upload | "2 of 5 rows saved"; row 5: price must be from 0.01 to 10000; row 6: no active restaurant has this name |
-| Predict, starting values | 55.8 min, risk 38%, MEDIUM <!-- LIVE-ML:CHECK --> |
-| Predict, distance 12 | 78.35 min, risk 61%, HIGH |
+| Upload | "2 of 5 rows saved"; row 5: must be a number from 0.01 to 10,000; row 6: no active restaurant has this name |
+| Predict, starting values | 55.8 min, risk score 38 / 100, Medium |
+| Predict, distance 12 | 78.35 min, risk score 61 / 100, High |
 | Compare strategies | Average delivery: nearest 37.3, balanced 37.4, ML-assisted 37.9, first come first served 67.8. Late: ML-assisted 3.1%, nearest 4.3%. |
 
 The experiment page uses three simulated shifts. The report uses ten, so the numbers differ a little.
@@ -132,8 +141,10 @@ If the evaluators want to see a login, sign out of window D and in again.
 | The live site is down | Use the local copy. Sunil looks at CloudWatch while the others continue. |
 | Gemini fails | Nothing to do. The built-in text appears after at most 10 seconds. Say: "This is the fallback we designed." |
 | A live update does not appear | Wait 15 seconds, or reload the page. |
+| "Too many attempts" at login | Wait one minute. Everybody on the same Wi-Fi shares one address, so sign in well before the demo. |
 | No driver gets the order | Check that the driver is **online** and has no unfinished delivery. Switch offline and online: waiting orders are offered again. |
 | The driver has an old delivery | Finish it, then continue. |
+| No estimated arrival is shown | Choose one of the eight areas for the address. Continue: ordering works without it. |
 | Signed out in the middle | A login lasts 60 minutes. Sign in again. |
 | The ETL fails | Open the report saved the day before. |
 | A laptop breaks | Every member can sign in to the live site from another one. |
@@ -165,7 +176,8 @@ Answer in your own words. "We did not do that" is a good answer when it is true.
 | Which React ideas did you use? | Components, props, `useState`, `useEffect`, context for login and cart, and React Router. |
 | Do you use Axios? | In the dashboard, yes. The customer app uses the browser's `fetch`. |
 | Is there a live map? | No. We show a progress line, and the driver has a Google Maps link. |
-| Can customers pay online? | No. They pay the driver. The payment methods page is only a design sample. |
+| Where does the arrival time come from? | From the server, when the customer has chosen an area. It is a likely range, not a promise. |
+| Can customers pay online? | No. Payment is cash on delivery. |
 
 ### Abhishek Kumar A – dashboards
 
@@ -210,9 +222,12 @@ Answer in your own words. "We did not do that" is a good answer when it is true.
 
 | Question | Short answer |
 |---|---|
+| How do real orders get a prediction? | The server collects distance, weather, estimated traffic, kitchen load and nearby drivers, runs the models and saves the answer on the order. At delivery it saves the real time too. |
+| How does ML-assisted dispatch choose? | Each driver with a recent location gets a cost: travel time to the restaurant, late risk, workload, vehicle and rating. The lowest cost wins, and the scores are saved. |
 | Which models are used? | Histogram Gradient Boosting for time, Logistic Regression for late risk at ordering, K-Means for hotspots, Isolation Forest for unusual deliveries. |
 | How good is the time prediction? | Average error 5.2 minutes on simulated test data. A simple formula has 5.6, and is slightly better at being within five minutes. |
 | Why is the late-risk model weak? | When the order is placed we do not know the cooking time or the driver. ROC-AUC is 0.64. Only 29% of its warnings are right. |
+| Does a risk score of 40 mean 40% are late? | No. The score only ranks orders. The model was trained to treat late and on-time orders as equally important, so its scores are higher than real chances. |
 | Then why use it? | As a hint. It finds about two thirds of late orders. It never decides alone. |
 | Why not show accuracy first? | Only 24% of orders are late. "Always on time" gives 76% accuracy and finds no late order. |
 | Why split by time? | In real life we predict the future from the past. A random split would mix them. |
@@ -227,6 +242,7 @@ Answer in your own words. "We did not do that" is a good answer when it is true.
 |---|---|
 | What runs on AWS? | One EC2 `t3.small` with Docker Compose, S3, Lambda, Parameter Store, CloudWatch, SNS and a budget alert. |
 | Why no RDS? | Cost. PostgreSQL runs in a container. We lose managed backups. |
+| How do you stop someone guessing passwords? | After a first burst, Nginx allows 10 login attempts a minute from one address. Passwords are stored as bcrypt hashes. |
 | Where are the secrets? | In Parameter Store, encrypted. The server may read only our own path. |
 | How do you reach the server without SSH? | With Session Manager. Access is controlled by IAM, and no port is open. |
 | How does HTTPS work? | Caddy gets a free certificate and renews it. `sslip.io` turns the server's address into a host name. |
