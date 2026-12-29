@@ -38,12 +38,23 @@ def test_each_driver_gets_their_own_reason(two):
     item = won["items"][0]
     assert (item["got"], item["rank"], item["compared"], item["method"]) == (True, 1, 2, "scored")
     assert item["orderId"] == order["_id"] and item["restaurant"] == "Spice"
-    assert won["share"] == {"days": 7, "compared": 1, "got": 1, "evenSplit": 0.5}
+    assert won["share"] == {"days": 7, "compared": 1, "got": 1, "declined": 0,
+                            "evenSplit": 0.5}
 
     item = lost["items"][0]
     assert (item["got"], item["rank"], item["factor"]) == (False, 2, "distance")
     assert item["orderId"] is None and 0 < item["kmCloser"] <= item["pickupKm"]
     assert lost["share"]["got"] == 0
+
+
+def test_a_declined_order_is_shown_as_declined(two):
+    world, near, far, order = two
+    assert mine(world, near)["items"][0]["declined"] is False
+    world.call("POST", f"/api/drivers/orders/{order['_id']}/reject", near)
+    declined, other = mine(world, near), mine(world, far)
+    assert declined["items"][0]["declined"] is True and declined["share"]["declined"] == 1
+    assert [(i["got"], i["declined"]) for i in other["items"]] == [(True, False), (False, False)]
+    assert other["share"]["declined"] == 0
 
 
 def test_other_people_stay_private(two):

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle, Path, SpeakerHigh, Stop } from '@phosphor-icons/react';
+import { CheckCircle, Path, SpeakerHigh, Stop, XCircle } from '@phosphor-icons/react';
 import { questionDecision } from '../services/driverApi';
 import { WORDS, sentences } from '../lib/dispatchWords';
 import { clock, isToday } from '../lib/order';
@@ -144,7 +144,7 @@ const FairDispatch = ({ data, language, onLanguage, onAsked }) => {
             <span style={{ width: `${(100 * share.got) / share.compared}%` }} />
             <i style={{ left: `${Math.min(100, (100 * share.evenSplit) / share.compared)}%` }} />
           </div>
-          <p><strong>{words.share(share)}</strong> {words.even(share)}</p>
+          <p><strong>{words.share(share)}</strong> {share.declined > 0 && `${words.shareDeclined(share)} `}{words.even(share)}</p>
         </div>
       )}
 
@@ -153,21 +153,22 @@ const FairDispatch = ({ data, language, onLanguage, onAsked }) => {
         {items.map((d, i) => {
           const [first, ...rest] = sentences(d, words);
           const at = new Date(d.at);
+          const result = d.declined ? words.declined : d.got ? words.got : words.missed;
           return (
             <li key={d.id}>
               <details open={i === 0 && !d.got}>
                 <summary>
-                  {d.got
+                  {d.declined ? <XCircle className="fair-missed" size={24} weight="bold" aria-hidden="true" /> : d.got
                     ? <CheckCircle className="fair-got" size={24} weight="fill" aria-hidden="true" />
                     : <Path className="fair-missed" size={24} weight="bold" aria-hidden="true" />}
-                  <span><strong>{d.restaurant}</strong>{d.got ? words.got : words.missed}</span>
+                  <span><strong>{d.restaurant}</strong>{result}</span>
                   <time dateTime={d.at}>{isToday(at) ? clock(at) : at.toLocaleDateString(words.tag, { day: 'numeric', month: 'short' })}</time>
                 </summary>
                 <p className="fair-main">{first}</p>
                 <p>{rest.join(' ')}</p>
                 {d.method === 'scored' && <Places decision={d} words={words} />}
                 <div className="fair-row">
-                  <Listen text={[d.restaurant, d.got ? words.got : words.missed, first, ...rest].join('. ')} words={words} />
+                  <Listen text={[d.restaurant, result, first, ...rest].join('. ')} words={words} />
                   <Question decision={d} words={words} onAsked={onAsked} />
                 </div>
               </details>
