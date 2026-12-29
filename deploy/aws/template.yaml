@@ -1,0 +1,203 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Foodgy on one small EC2 server, with HTTPS from Caddy and logs in CloudWatch.
+
+Parameters:
+  ImageId:
+    Type: AWS::EC2::Image::Id
+    Description: Ubuntu 24.04 amd64. Keep it the same on updates; a new one replaces the server and its data.
+  VpcId: { Type: "AWS::EC2::VPC::Id" }
+  RepoUrl: { Type: String, Default: "https://github.com/branusha719-collab/Food-Delivery-And-Driver-Allocation.git" }
+  Branch: { Type: String, Default: ai-ml }
+  AlertEmail: { Type: String, NoEcho: true, Description: Where alarm emails are sent }
+
+Resources:
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref AlertEmail }]
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: /foodgy/app, RetentionInDays: 7 }
+
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: "sts:AssumeRole" }]
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"]
+      Policies:
+        - PolicyName: foodgy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ["logs:CreateLogStream", "logs:PutLogEvents"]
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action: "ssm:GetParametersByPath"
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/foodgy"
+
+              - Effect: Allow
+                Action: "s3:PutObject"
+                Resource: !Sub "arn:${AWS::Partition}:s3:::food-delivery-data-${AWS::AccountId}-${AWS::Region}/raw/*"
+
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { Roles: [!Ref ServerRole] }
+
+  # Only the web ports are open. There is no SSH: use Session Manager instead.
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Foodgy web traffic
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: Redirects to HTTPS }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS }
+
+  Address:
+    Type: AWS::EC2::EIP
+
+  AddressLink:
+    Type: AWS::EC2::EIPAssociation
+    Properties: { AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Server }
+
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: t3.small
+      CreditSpecification: { CPUCredits: standard }
+      IamInstanceProfile: !Ref ServerProfile
+      SecurityGroupIds: [!Ref Firewall]
+      MetadataOptions: { HttpTokens: required, HttpPutResponseHopLimit: 1 }
+      BlockDeviceMappings:
+        - { DeviceName: /dev/sda1, Ebs: { VolumeSize: 20, VolumeType: gp3, Encrypted: true } }
+      Tags: [{ Key: Name, Value: foodgy }]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          # The fixed address is attached after the server starts. Wait for it before downloading anything.
+          for i in $(seq 60); do
+            token=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
+            ip=$(curl -s -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/public-ipv4)
+            [ "$ip" = "${Address}" ] && break
+            sleep 5
+          done
+          name=$(echo "${Address}" | tr . -).sslip.io
+          fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          echo '/swapfile none swap sw 0 0' >> /etc/fstab
+          apt-get update && apt-get install -y docker.io docker-compose-v2 docker-buildx git jq
+          snap install aws-cli --classic
+          git clone --branch ${Branch} ${RepoUrl} /opt/foodgy
+
+          # sslip.io turns the server's address into a name, so Caddy can get a real certificate for it.
+          cat > /opt/foodgy/Caddyfile <<EOF
+          $name {
+            reverse_proxy web:8080
+          }
+          admin.$name {
+            reverse_proxy web:8081
+          }
+          EOF
+
+          # Container logs go to CloudWatch.
+          cat > /opt/foodgy/docker-compose.override.yml <<'EOF'
+          x-logs: &logs
+            driver: awslogs
+            options: { awslogs-region: "${AWS::Region}", awslogs-group: "${Logs}", tag: "{{.Name}}" }
+          services:
+            mongo: { logging: *logs }
+            api: { logging: *logs }
+            web: { logging: *logs }
+            caddy:
+              image: caddy:2-alpine
+              restart: unless-stopped
+              depends_on: [web]
+              ports: ["80:80", "443:443"]
+              volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+              logging: *logs
+          volumes:
+            caddy-data:
+          EOF
+
+          # Run again at any time to update:  foodgy-deploy [branch]
+          cat > /usr/local/bin/foodgy-deploy <<'EOF'
+          #!/bin/bash
+          set -euo pipefail
+          export PATH=$PATH:/snap/bin HOME=/root
+          cd /opt/foodgy
+          branch="$(git branch --show-current)"
+          [ $# -gt 0 ] && branch="$1"
+          git fetch origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          git checkout -B "$branch" "origin/$branch"
+          umask 077
+          aws ssm get-parameters-by-path --path /foodgy --with-decryption --region ${AWS::Region} \
+            | jq -r '.Parameters[] | (.Name | split("/") | last) + "=" + .Value' > .env
+          # Only Caddy is reachable from outside.
+          printf 'CUSTOMER_PORT=127.0.0.1:8080\nDASHBOARD_PORT=127.0.0.1:8081\n' >> .env
+          docker compose build
+          docker compose up -d --wait --wait-timeout 300
+          docker image prune -f
+          EOF
+          chmod +x /usr/local/bin/foodgy-deploy
+          foodgy-deploy
+          cd /opt/foodgy && docker compose run --rm seed
+
+  ErrorCount:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref Logs
+      FilterPattern: "[ip, dash, user, time, request, status=5*, ...]"
+      MetricTransformations: [{ MetricNamespace: Foodgy, MetricName: ServerErrors, MetricValue: "1", DefaultValue: 0 }]
+
+  ErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+      AlarmName: foodgy-server-errors
+      AlarmDescription: More than 5 failed requests in 5 minutes
+      Namespace: Foodgy
+      MetricName: ServerErrors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  ServerAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+      AlarmName: foodgy-server-down
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed
+      Dimensions: [{ Name: InstanceId, Value: !Ref Server }]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: foodgy
+      DashboardBody: !Sub |
+        {"widgets":[
+          {"type":"metric","width":12,"height":6,"x":0,"y":0,"properties":{"title":"Server CPU (%)","region":"${AWS::Region}","period":300,"stat":"Average","metrics":[["AWS/EC2","CPUUtilization","InstanceId","${Server}"]]}},
+          {"type":"metric","width":12,"height":6,"x":12,"y":0,"properties":{"title":"Failed requests","region":"${AWS::Region}","period":300,"stat":"Sum","metrics":[["Foodgy","ServerErrors"]]}},
+          {"type":"alarm","width":24,"height":3,"x":0,"y":6,"properties":{"title":"Alarms","alarms":["${ErrorAlarm.Arn}","${ServerAlarm.Arn}"]}},
+          {"type":"log","width":24,"height":8,"x":0,"y":9,"properties":{"title":"Latest requests and errors","region":"${AWS::Region}","view":"table","query":"SOURCE '${Logs}' | fields @timestamp, @logStream, @message | filter @message not like /127.0.0.1/ | sort @timestamp desc | limit 50"}}
+        ]}
+
+Outputs:
+  CustomerUrl: { Value: !Sub ["https://${H}.sslip.io", { H: !Join ["-", !Split [".", !Ref Address]] }] }
+  DashboardUrl: { Value: !Sub ["https://admin.${H}.sslip.io", { H: !Join ["-", !Split [".", !Ref Address]] }] }
+  ServerId: { Value: !Ref Server }

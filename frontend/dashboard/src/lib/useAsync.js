@@ -27,5 +27,5 @@ export function useAsync(fn, deps = [], { interval } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, interval, run]);
 
-  return { ...state, reload: () => run(false), refresh: () => run(true) };
+  const reload = useCallback(() => run(false), [run]); const refresh = useCallback(() => run(true), [run]); return { ...state, reload, refresh };
 }

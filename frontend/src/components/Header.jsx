@@ -1,21 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
-  MagnifyingGlass, ShoppingCart, MapPin, User, Bell, 
-  CaretDown, Receipt, Heart, CreditCard, AddressBook, Gear, SignOut, Plus, House 
+  MagnifyingGlass, ShoppingCart, MapPin, 
+  CaretDown, Receipt, Heart, CreditCard, AddressBook, Gear, SignOut, Plus, House, Moped 
 } from '@phosphor-icons/react';
+import { motion } from 'motion/react';
 import { cn } from "@/lib/utils";
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { pickAddress, useAddresses } from '../lib/addresses';
 import './Header.css';
 
-const SAVED_ADDRESSES = [
-  { id: 1, title: 'Home', address: '742 Evergreen Terrace' },
-  { id: 2, title: 'Work', address: '123 Fake Street, Suite 400' }
-];
-
-const Header = ({ cartCount }) => {
+const Header = () => {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const { user, logout, openSignIn } = useAuth();
+  const { count: cartCount } = useCart();
+  const { addresses, selected } = useAddresses();
   const [isAddressOpen, setIsAddressOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [selectedAddress, setSelectedAddress] = useState(SAVED_ADDRESSES[0]);
   
   const addressRef = useRef(null);
   const profileRef = useRef(null);
@@ -42,50 +46,59 @@ const Header = ({ cartCount }) => {
         
         {/* Address Dropdown */}
         <div className="header-dropdown-container" ref={addressRef}>
-          <div 
+          <button 
+            type="button"
+            aria-expanded={isAddressOpen}
             className="location-selector interactive" 
             onClick={() => setIsAddressOpen(!isAddressOpen)}
           >
             <MapPin size={20} weight="fill" color="var(--primary)" className="shrink-0" />
             <div className="location-text-group">
               <span className="location-title">Deliver to <CaretDown size={12} weight="bold" /></span>
-              <span className="location-text">{selectedAddress.address}</span>
+              <span className="location-text">{selected?.address || 'Add your address'}</span>
             </div>
-            <span className="delivery-time">⚡ 25-35 mins</span>
-          </div>
+          </button>
 
           {isAddressOpen && (
             <div className="header-dropdown-menu address-menu">
               <div className="dropdown-header">Choose Delivery Address</div>
-              {SAVED_ADDRESSES.map(addr => (
+              {addresses.map(addr => (
                 <button 
                   key={addr.id} 
-                  className={cn("header-dropdown-item", selectedAddress.id === addr.id && "active")}
+                  className={cn("header-dropdown-item", selected?.id === addr.id && "active")}
                   onClick={() => {
-                    setSelectedAddress(addr);
+                    pickAddress(addr.id);
                     setIsAddressOpen(false);
                   }}
                 >
-                  <MapPin size={18} weight={selectedAddress.id === addr.id ? "fill" : "regular"} className="item-icon" />
+                  <MapPin size={18} weight={selected?.id === addr.id ? "fill" : "regular"} className="item-icon" />
                   <div className="address-item-details">
-                    <span className="address-title">{addr.title}</span>
+                    <span className="address-title">{addr.label || 'Address'}</span>
                     <span className="address-desc">{addr.address}</span>
                   </div>
                 </button>
               ))}
               <div className="dropdown-divider"></div>
-              <button className="header-dropdown-item add-new" onClick={() => setIsAddressOpen(false)}>
+              <Link to="/profile/addresses" className="header-dropdown-item add-new" onClick={() => setIsAddressOpen(false)}>
                 <Plus size={18} className="item-icon" />
                 <span className="address-title">Add New Address</span>
-              </button>
+              </Link>
             </div>
           )}
         </div>
 
         <div className="search-bar">
           <MagnifyingGlass size={20} color="var(--outline)" className="search-icon shrink-0" />
-          <input type="text" placeholder="Search for artisan sushi, wood-fired pizza..." />
-          <div className="shortcut-badge">⌘K</div>
+          <input 
+            type="text" 
+            aria-label="Search restaurants and dishes"
+            placeholder="Search restaurants and dishes"
+            value={pathname === '/' ? params.get('q') || '' : ''}
+            onChange={(e) => {
+              const q = e.target.value;
+              navigate(q ? `/?q=${encodeURIComponent(q)}` : '/', { replace: pathname === '/' });
+            }}
+          />
         </div>
         
         <div className="trailing-actions">
@@ -95,60 +108,86 @@ const Header = ({ cartCount }) => {
             <span className="cart-text">Home</span>
           </Link>
           
-          <button className="action-btn icon-btn">
-            <Bell size={24} />
-            <span className="cart-text mobile-only">Alerts</span>
-          </button>
+          <Link to="/profile/orders" className="action-btn icon-btn" aria-label="Your orders">
+            <Receipt size={24} />
+            <span className="cart-text mobile-only">Orders</span>
+          </Link>
           
-          <button className="action-btn cart-btn">
+          <button className="action-btn cart-btn" onClick={() => navigate('/order/checkout')}>
             <ShoppingCart size={24} />
-            <span className="cart-text">Cart ({cartCount})</span>
+            <span className="cart-text">Cart</span>
+            {cartCount > 0 && (
+              <motion.span key={cartCount} className="cart-count"
+                initial={{ scale: 0.4 }} animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 16 }}>
+                {cartCount}
+              </motion.span>
+            )}
           </button>
           
-          {/* Profile Dropdown */}
-          <div className="header-dropdown-container" ref={profileRef}>
+          {/* Profile Dropdown or Sign In */}
+          {!user ? (
             <button 
-              className="action-btn user-profile interactive profile-btn"
-              onClick={() => setIsProfileOpen(!isProfileOpen)}
+              className="btn-primary" 
+              style={{ padding: '8px 16px', borderRadius: 'var(--rounded-full)', fontSize: '14px' }}
+              onClick={openSignIn}
             >
-              <img src="https://i.pravatar.cc/150?u=a042581f4e29026024d" alt="Profile" className="avatar-img" />
-              <span className="cart-text mobile-only">Profile</span>
+              Sign In
             </button>
+          ) : (
+            <div className="header-dropdown-container" ref={profileRef}>
+              <button 
+                className="action-btn user-profile interactive profile-btn"
+                aria-label="Your account" aria-expanded={isProfileOpen}
+                onClick={() => setIsProfileOpen(!isProfileOpen)}
+              >
+                <span className="avatar-img" aria-hidden="true">{user.name[0].toUpperCase()}</span>
+                <span className="cart-text mobile-only">Profile</span>
+              </button>
 
-            {isProfileOpen && (
-              <div className="header-dropdown-menu profile-menu">
-                <div className="profile-header">
-                  <div className="profile-avatar image-avatar">
-                    <img src="https://i.pravatar.cc/150?u=a042581f4e29026024d" alt="Profile" />
+              {isProfileOpen && (
+                <div className="header-dropdown-menu profile-menu">
+                  <div className="profile-header">
+                    <div className="profile-avatar image-avatar">
+                      <span className="avatar-img" aria-hidden="true">{user.name[0].toUpperCase()}</span>
+                    </div>
+                    <div className="profile-info">
+                      <span className="profile-name">{user.name}</span>
+                      <span className="profile-phone">{user.email}</span>
+                    </div>
                   </div>
-                  <div className="profile-info">
-                    <span className="profile-name">John Doe</span>
-                    <span className="profile-phone">+1 (555) 123-4567</span>
-                  </div>
+                  <div className="dropdown-divider"></div>
+                  {user.role === 'driver' && (
+                    <Link to="/driver/dashboard" className="header-dropdown-item">
+                      <Moped size={18} className="item-icon" /> Driver dashboard
+                    </Link>
+                  )}
+                  <Link to="/profile/orders" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
+                    <Receipt size={18} className="item-icon" /> Orders
+                  </Link>
+                  <Link to="/profile/favorites" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
+                    <Heart size={18} className="item-icon" /> Favorites
+                  </Link>
+                  <Link to="/profile/payments" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
+                    <CreditCard size={18} className="item-icon" /> Payments
+                  </Link>
+                  <Link to="/profile/addresses" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
+                    <AddressBook size={18} className="item-icon" /> Addresses
+                  </Link>
+                  <div className="dropdown-divider"></div>
+                  <Link to="/profile/settings" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
+                    <Gear size={18} className="item-icon" /> Settings
+                  </Link>
+                  <button className="header-dropdown-item text-error" onClick={() => { 
+                    setIsProfileOpen(false); 
+                    logout(); 
+                  }}>
+                    <SignOut size={18} className="item-icon" /> Log Out
+                  </button>
                 </div>
-                <div className="dropdown-divider"></div>
-                <Link to="/profile/orders" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
-                  <Receipt size={18} className="item-icon" /> Orders
-                </Link>
-                <Link to="/profile/favorites" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
-                  <Heart size={18} className="item-icon" /> Favorites
-                </Link>
-                <Link to="/profile/payments" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
-                  <CreditCard size={18} className="item-icon" /> Payments
-                </Link>
-                <Link to="/profile/addresses" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
-                  <AddressBook size={18} className="item-icon" /> Addresses
-                </Link>
-                <div className="dropdown-divider"></div>
-                <Link to="/profile/settings" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
-                  <Gear size={18} className="item-icon" /> Settings
-                </Link>
-                <button className="header-dropdown-item text-error" onClick={() => setIsProfileOpen(false)}>
-                  <SignOut size={18} className="item-icon" /> Log Out
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </header>

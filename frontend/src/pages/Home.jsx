@@ -1,161 +1,184 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Star, Clock, Bicycle, CaretDown } from '@phosphor-icons/react';
-import { ArrowRightIcon } from "@radix-ui/react-icons";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { ArrowDown, Clock, ForkKnife, Star, WarningCircle } from '@phosphor-icons/react';
 import { cn } from "@/lib/utils";
-import { AnimatedShinyText } from "@/registry/magicui/animated-shiny-text";
-import { VideoText } from "@/registry/magicui/video-text";
-import { RESTAURANTS } from '../data/mockData';
+import Photo from '../components/Photo';
+import { getRestaurants } from '../services/api';
 import './Home.css';
 
-const CATEGORIES = [
-  'Gourmet & Fine Dine', 'Artisan Sushi', 'Wood-Fired Pizza', 
-  'Healthy & Bowls', 'Craft Burgers', 'French Patisserie', 
-  'Authentic Asian', 'Vegan & Organics'
-];
+const maxMinutes = (r) => parseInt(r.deliveryTime.split('-')[1], 10);
 
 const FILTERS = [
-  { id: 'top_rated', label: 'Top Rated 4.5+' },
-  { id: 'fast_delivery', label: 'Under 30 Mins' },
-  { id: 'veg', label: 'Pure Veg & Vegan' },
-  { id: 'free_delivery', label: 'Free Delivery' }
+  { id: 'top_rated', label: 'Rated 4.5 and up', has: (r) => r.rating, test: (r) => r.rating >= 4.5 },
+  { id: 'fast_delivery', label: 'Under 30 minutes', has: (r) => r.deliveryTime, test: (r) => maxMinutes(r) <= 30 },
+  { id: 'free_delivery', label: 'Free delivery', has: (r) => r.offer, test: (r) => r.offer === 'Free Delivery' }
 ];
 
+const EASE = [0.22, 1, 0.36, 1];
+const dishOf = (restaurant) => restaurant?.menu.find((item) => item.image)?.image;
+
+/** Plates from tonight's real menus, floating beside the headline. */
+const Hero = ({ dishes, onStart }) => (
+  <section className="hero">
+    <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: EASE }}>
+      <h1>Hungry?<br />It's already<br />on the way.</h1>
+      <p>Order from kitchens near you and follow every step, from the stove to your door.</p>
+      <button className="hero-button" onClick={onStart}>
+        Browse restaurants <ArrowDown size={18} weight="bold" />
+      </button>
+    </motion.div>
+    <div className="hero-plates" aria-hidden="true">
+      {dishes.map((src, index) => (
+        <motion.div key={src} className={`plate plate-${index + 1}`}
+          initial={{ opacity: 0, scale: 0.5, rotate: -60 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ delay: 0.15 + index * 0.12, duration: 0.9, ease: EASE }}>
+          {/* The menu lists small previews. The same address without /preview is full size. */}
+          <Photo src={src.replace(/\/preview$/, '')} fallback={src} name=" " className="plate-photo" />
+        </motion.div>
+      ))}
+    </div>
+  </section>
+);
+
 const Home = () => {
-  const [activeCategory, setActiveCategory] = useState('All Cuisines');
+  const [params, setParams] = useSearchParams();
+  const query = (params.get('q') || '').trim().toLowerCase();
+  const [cuisine, setCuisine] = useState('');
   const [activeFilters, setActiveFilters] = useState([]);
+  const [restaurants, setRestaurants] = useState(null);
+  const [error, setError] = useState('');
+  const listRef = useRef(null);
 
-  const toggleFilter = (filterId) => {
-    setActiveFilters(prev => 
-      prev.includes(filterId) 
-        ? prev.filter(f => f !== filterId)
-        : [...prev, filterId]
-    );
-  };
+  const load = useCallback(() => {
+    setError('');
+    getRestaurants().then(setRestaurants).catch((err) => setError(err.message));
+  }, []);
+  useEffect(load, [load]);
 
-  const filteredRestaurants = RESTAURANTS.filter(restaurant => {
-    // Category filter
-    if (activeCategory !== 'All Cuisines') {
-      // Very basic mock matching since categories in mockData are strings like "Seafood • Comfort Food"
-      // If we had strict tags, we'd do a better check. For now, just a substring check if possible
-      // Or we just don't heavily filter category for mock if it doesn't match perfectly, 
-      // but let's do a basic includes
-      const catMatch = CATEGORIES.some(c => restaurant.categories.includes(c.split(' ')[0])); 
-      // not perfectly matched with mock data, so we might just skip category strict filtering for this demo
-      // or we just filter by the activeCategory substring
-      if (!restaurant.categories.toLowerCase().includes(activeCategory.split(' ')[0].toLowerCase())) {
-         return false;
-      }
-    }
+  const all = restaurants || [];
+  // Only offer choices that the restaurants on screen can actually match.
+  const cuisines = useMemo(
+    () => [...new Set((restaurants || []).map((r) => r.cuisine).filter(Boolean))].sort(),
+    [restaurants]
+  );
+  const heroDishes = cuisines.slice(0, 5).map((name) => dishOf(all.find((r) => r.cuisine === name))).filter(Boolean);
+  const filters = FILTERS.filter((f) => all.some(f.has));
 
-    // Filters
-    if (activeFilters.includes('top_rated')) {
-      if (parseFloat(restaurant.rating) < 4.5) return false;
-    }
-    if (activeFilters.includes('fast_delivery')) {
-      // Delivery time looks like "16-31 min". We can check the second number.
-      const maxTime = parseInt(restaurant.deliveryTime.split('-')[1]);
-      if (maxTime > 30) return false;
-    }
-    if (activeFilters.includes('veg')) {
-      if (!restaurant.categories.toLowerCase().includes('veg')) return false;
-    }
-    if (activeFilters.includes('free_delivery')) {
-      if (restaurant.badge !== 'Free Delivery') return false;
-    }
-
-    return true;
+  const matches = all.filter((r) => {
+    if (query && ![r.name, r.description, ...r.menu.map((i) => i.name)]
+      .some((text) => text.toLowerCase().includes(query))) return false;
+    if (cuisine && r.cuisine !== cuisine) return false;
+    return FILTERS.every((f) => !activeFilters.includes(f.id) || f.test(r));
   });
+
+  const toggleFilter = (id) =>
+    setActiveFilters((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]));
+
+  const clearAll = () => {
+    setCuisine('');
+    setActiveFilters([]);
+    setParams({}, { replace: true });
+  };
 
   return (
     <div className="home-page">
-      <section className="hero-section">
-        <div className="hero-content">
-          <span className="hero-badge">FOODGYGOLD: 20% off Michelin Partner kitchens</span>
-          <h1>Culinary Excellence Delivered</h1>
-          <p>Experience the city's finest dining, right at your doorstep.</p>
-          <button className="btn-primary">Explore Gourmet Collection</button>
-          
-          <div className="hero-stats">
-            <div className="stat-pill">500+ Curated Chefs</div>
-            <div className="stat-pill">Avg 28 min Delivery</div>
-            <div className="stat-pill">100% Temp-Controlled</div>
+      {!query && <Hero dishes={heroDishes} onStart={() => listRef.current.scrollIntoView({ behavior: 'smooth' })} />}
+
+      {cuisines.length > 1 && (
+        <section className="cuisines" aria-label="Cuisines">
+          {['', ...cuisines].map((name, index) => (
+            <motion.button key={name} aria-pressed={cuisine === name}
+              className={cn("cuisine", cuisine === name && "active")}
+              onClick={() => setCuisine(name)}
+              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 * index, duration: 0.35, ease: EASE }}>
+              <span className="cuisine-plate">
+                {name ? <Photo src={dishOf(all.find((r) => r.cuisine === name))} name={name} className="cuisine-photo" />
+                  : <ForkKnife size={30} weight="fill" />}
+              </span>
+              {name || 'All'}
+            </motion.button>
+          ))}
+        </section>
+      )}
+
+      {filters.length > 0 && (
+        <section className="filters-section" aria-label="Filters">
+          <div className="filter-pills">
+            {filters.map((filter) => (
+              <button key={filter.id} aria-pressed={activeFilters.includes(filter.id)}
+                className={cn("filter-pill", activeFilters.includes(filter.id) && "active-filter")}
+                onClick={() => toggleFilter(filter.id)}>
+                {filter.label}
+              </button>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="categories-section">
-        <div className="categories-scroll">
-          <button 
-            className={cn("category-pill", activeCategory === 'All Cuisines' && "active")}
-            onClick={() => setActiveCategory('All Cuisines')}
-          >
-            All Cuisines
-          </button>
-          {CATEGORIES.map(cat => (
-            <button 
-              key={cat} 
-              className={cn("category-pill", activeCategory === cat && "active")}
-              onClick={() => setActiveCategory(cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </section>
+      <section className="restaurants-section" ref={listRef}>
+        <h2 className="section-title">{query ? `Results for “${params.get('q').trim()}”` : 'Restaurants'}</h2>
 
-      <section className="filters-section">
-        <div className="filter-pills">
-          {FILTERS.map(filter => (
-            <button 
-              key={filter.id} 
-              className={cn("filter-pill", activeFilters.includes(filter.id) && "active-filter")}
-              onClick={() => toggleFilter(filter.id)}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-      </section>
+        {error && (
+          <p className="notice notice-error" role="alert">
+            <WarningCircle size={20} weight="fill" />
+            <span>{error} <button className="link-button" onClick={load}>Try again</button></span>
+          </p>
+        )}
+        {!restaurants && !error && (
+          <div className="restaurant-grid" role="status" aria-label="Loading restaurants">
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="restaurant-card">
+                <div className="skeleton card-image-wrapper" />
+                <div className="card-content"><div className="skeleton line" /><div className="skeleton line short" /></div>
+              </div>
+            ))}
+          </div>
+        )}
+        {restaurants && matches.length === 0 && (
+          <div className="empty-results">
+            {all.length === 0 ? <p>No restaurants are open right now. Check back later.</p> : (
+              <>
+                <p>No restaurants match your search and filters.</p>
+                <button className="btn-quiet" onClick={clearAll}>Show all restaurants</button>
+              </>
+            )}
+          </div>
+        )}
 
-      <section className="restaurants-section">
-        <h2 className="section-title">Premier Restaurants</h2>
         <div className="restaurant-grid">
-          {filteredRestaurants.length > 0 ? filteredRestaurants.map(restaurant => (
-            <Link to={`/restaurant/${restaurant.id}`} key={restaurant.id} className="restaurant-card card-level-1">
+          {matches.map((restaurant, index) => (
+            <motion.div key={restaurant.id}
+              initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '0px 0px -40px' }}
+              transition={{ delay: (index % 4) * 0.06, duration: 0.45, ease: EASE }}>
+            <Link to={`/restaurant/${restaurant.id}`} className="restaurant-card card-level-1">
               <div className="card-image-wrapper">
-                <img 
-                  src={restaurant.image} 
-                  alt={restaurant.name} 
-                  className="restaurant-image" 
-                  onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80"; e.target.onerror = null; }}
-                />
+                <Photo src={restaurant.image} fallback={dishOf(restaurant)} name={restaurant.name} className="restaurant-image" />
                 <div className="card-badges">
-                  {restaurant.badge && <span className="discount-badge">{restaurant.badge}</span>}
-                  <span className="time-badge"><Clock size={14}/> {restaurant.deliveryTime} • {restaurant.distance}</span>
+                  {restaurant.offer && <span className="discount-badge">{restaurant.offer}</span>}
+                  {restaurant.deliveryTime && (
+                    <span className="time-badge"><Clock size={14} /> {restaurant.deliveryTime}, {restaurant.distance}</span>
+                  )}
                 </div>
               </div>
               <div className="card-content">
                 <div className="card-header">
                   <h3 className="restaurant-name">{restaurant.name}</h3>
-                  <div className="rating-badge">
-                    <Star size={14} weight="fill" />
-                    <span>{restaurant.rating} ({restaurant.reviews})</span>
-                  </div>
+                  {restaurant.rating && (
+                    <div className="rating-badge"><Star size={14} weight="fill" /> {restaurant.rating}</div>
+                  )}
                 </div>
-                <div className="restaurant-meta">
-                  {restaurant.categories}
-                </div>
+                <div className="restaurant-meta">{restaurant.description}</div>
                 <div className="featured-dish">
-                  {restaurant.featured}
+                  {restaurant.address || restaurant.menu.slice(0, 2).map((item) => item.name).join(', ')}
                 </div>
               </div>
             </Link>
-          )) : (
-            <div className="col-span-full py-12 text-center text-neutral-500">
-              No restaurants found matching your filters.
-            </div>
-          )}
+            </motion.div>
+          ))}
         </div>
       </section>
     </div>

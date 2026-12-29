@@ -4,7 +4,7 @@
 
 .restaurant-hero {
   position: relative;
-  height: 450px;
+  height: 340px;
   width: 100%;
 }
 
@@ -72,7 +72,8 @@
 
 .menu-categories {
   display: flex;
-  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
   margin-bottom: var(--spacing-xl);
   justify-content: center;
 }
@@ -150,6 +151,11 @@
   line-height: 1.4;
 }
 
+.menu-skeleton {
+  height: 172px;
+  border-radius: var(--rounded-lg);
+}
+
 .menu-item-image {
   position: relative;
   width: 140px;
@@ -171,10 +177,10 @@
   transform: translateX(-50%);
   background-color: var(--surface-container-lowest);
   border: 1px solid var(--outline-variant);
-  color: var(--primary-container);
+  color: var(--primary);
   font-weight: 700;
   font-size: 14px;
-  padding: 6px 20px;
+  padding: 10px 20px;
   border-radius: var(--rounded-full);
   display: flex;
   align-items: center;
@@ -185,8 +191,8 @@
 }
 
 .add-btn:hover {
-  background-color: var(--surface-container-low);
-  color: var(--primary);
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .add-btn:active {
@@ -197,15 +203,16 @@
   position: fixed;
   bottom: var(--spacing-xl);
   left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 90%;
-  max-width: 400px;
+  max-width: 460px;
   padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-lg);
   border-radius: var(--rounded-full);
   z-index: 1000;
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
   box-shadow: 0 16px 36px -8px rgba(30, 34, 41, 0.15);
 }
 
@@ -217,14 +224,13 @@
 .cart-items {
   font-size: 12px;
   font-weight: 600;
-  color: var(--on-surface-variant);
+  opacity: 0.85;
 }
 
 .cart-total {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 700;
-  color: var(--on-surface);
 }
 
 .checkout-btn {
@@ -233,4 +239,140 @@
   gap: var(--spacing-sm);
   padding: 12px 24px;
   border-radius: var(--rounded-full);
+}
+
+/* Swiggy/Zomato-style quantity control on menu items */
+.qty-control-btn {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background: var(--primary);
+  border-radius: var(--rounded-full, 999px);
+  animation: pop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 12px rgba(30,34,41, 0.15);
+  overflow: hidden;
+}
+
+.qty-control-btn button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px 14px;
+  color: var(--on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.qty-control-btn button:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+.qty-control-btn button:active {
+  background: rgba(255,255,255,0.25);
+}
+
+.qty-control-btn .qty-value {
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--on-primary);
+  min-width: 20px;
+  text-align: center;
+}
+
+.restaurant-message {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px var(--spacing-md);
+}
+
+.restaurant-message p {
+  margin: 8px 0 24px;
+}
+
+.favorite-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.menu-photo.photo-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--rounded-md);
+}
+
+.sold-out .menu-item-content,
+.sold-out .menu-photo {
+  opacity: 0.6;
+}
+
+.sold-out-label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 6px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--surface-container-highest);
+}
+
+/* Dishes without a photo only need room for the button */
+.no-photo .menu-item-image {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 124px;
+  height: auto;
+}
+
+.no-photo .add-btn,
+.no-photo .qty-control-btn,
+.no-photo .sold-out-label {
+  position: static;
+  transform: none;
+}
+
+@media (max-width: 1024px) {
+  .restaurant-hero {
+    height: 260px;
+  }
+
+  .restaurant-info-card {
+    padding: var(--spacing-md);
+  }
+
+  .info-header h1 {
+    font-size: 26px;
+  }
+
+  .info-meta {
+    flex-wrap: wrap;
+    gap: 4px var(--spacing-md);
+  }
+
+  .menu-section {
+    margin-top: 72px;
+    padding: 0 var(--spacing-md);
+  }
+
+  /* Sit above the bottom navigation */
+  .floating-cart {
+    bottom: 84px;
+  }
+}
+
+@keyframes pop {
+  from { scale: 0.8; }
 }

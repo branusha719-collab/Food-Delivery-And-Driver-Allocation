@@ -1,0 +1,139 @@
+.route-road {
+  display: flex;
+  align-items: center;
+}
+
+.route-stop {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+
+.route-stop.passed {
+  background: var(--primary-fixed);
+  color: var(--on-primary-fixed-variant);
+}
+
+.route-stop.here {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* A road: solid where it's been travelled, dashed where it hasn't. */
+.route-line {
+  position: relative;
+  flex: 1;
+  height: 48px;
+  margin: 0 6px;
+  background: repeating-linear-gradient(90deg, var(--outline-variant) 0 10px, transparent 10px 18px)
+    0 center / 100% 4px repeat-x;
+}
+
+.route-done {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  height: 4px;
+  width: calc(var(--progress) * 1%);
+  border-radius: 2px;
+  background: var(--primary-container);
+  transition: width 0.8s ease-out;
+}
+
+.route-rider {
+  position: absolute;
+  top: 2px;
+  left: calc(var(--progress) * 1%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
+  transition: left 0.8s ease-out;
+}
+
+/* The rider hasn't reached the restaurant yet, so they're drawn before it. */
+.route-approach {
+  flex: none;
+  position: relative;
+  width: 68px;
+  height: 48px;
+  background: repeating-linear-gradient(90deg, var(--outline-variant) 0 10px, transparent 10px 18px)
+    0 center / 100% 4px repeat-x;
+}
+
+.route-approach .route-rider {
+  left: 0;
+  margin-left: 0;
+}
+
+.route-approaching .route-ends {
+  padding-left: 68px;
+}
+
+.route-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-sm);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.route-ends > div {
+  max-width: 46%;
+  overflow-wrap: anywhere;
+}
+
+.route-ends > div:last-child {
+  text-align: right;
+}
+
+.route-ends strong {
+  display: block;
+  font-size: 15px;
+}
+
+/* Signs of life, matched to what is really happening at this stage. */
+.route-stop.here {
+  position: relative;
+}
+
+.route-stop.here::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--primary-container);
+  animation: ring 1.8s ease-out infinite;
+}
+
+.route-rider svg {
+  animation: ride 0.5s ease-in-out infinite alternate;
+}
+
+.route-approach,
+.route-line:has(.route-rider) {
+  animation: road 0.7s linear infinite;
+}
+
+@keyframes ring {
+  to { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes ride {
+  from { transform: translateY(1px) rotate(-2deg); }
+  to { transform: translateY(-2px) rotate(2deg); }
+}
+
+@keyframes road {
+  to { background-position: -18px center; }
+}

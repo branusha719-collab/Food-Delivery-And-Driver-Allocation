@@ -1,0 +1,31 @@
+# Mirrors backend/src/utils/orderStatus.js, plus CANCELLED.
+PLACED = "PLACED"
+RESTAURANT_ACCEPTED = "RESTAURANT_ACCEPTED"
+PREPARING = "PREPARING"
+READY = "READY"
+DRIVER_ASSIGNED = "DRIVER_ASSIGNED"
+PICKED_UP = "PICKED_UP"
+DELIVERED = "DELIVERED"
+REJECTED = "REJECTED"
+CANCELLED = "CANCELLED"
+
+# Transitions allowed through PATCH /status.
+# DRIVER_ASSIGNED is reached only by assigning a driver, CANCELLED only by /cancel.
+TRANSITIONS = {
+    PLACED: {RESTAURANT_ACCEPTED, REJECTED},
+    RESTAURANT_ACCEPTED: {PREPARING},
+    PREPARING: {READY},
+    DRIVER_ASSIGNED: {PICKED_UP},
+    PICKED_UP: {DELIVERED},
+}
+
+# Which target statuses each role may set (admin may set any valid transition).
+ROLE_TARGETS = {
+    "restaurant": {RESTAURANT_ACCEPTED, REJECTED, PREPARING, READY},
+    "driver": {PICKED_UP, DELIVERED},
+}
+
+CANCELLABLE = {
+    "customer": {PLACED, RESTAURANT_ACCEPTED},
+    "admin": {PLACED, RESTAURANT_ACCEPTED, PREPARING, READY, DRIVER_ASSIGNED},
+}

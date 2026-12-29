@@ -1,172 +1,243 @@
-.order-tracker-page {
-  max-width: 800px;
+.tracker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 56px;
+  align-items: start;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: var(--spacing-xl);
+  padding: 48px var(--spacing-xl);
 }
 
-.tracker-container {
-  padding: var(--spacing-xl);
-  background-color: var(--surface-container-lowest);
-  border-radius: var(--rounded-xl);
+.tracker h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.tracker-header {
+.tracker-detail {
+  margin-top: var(--spacing-sm);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--on-surface-variant);
+}
+
+.tracker-main {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-lg);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
 }
 
-.eta-badge {
-  background-color: var(--primary-container);
-  color: var(--on-primary);
-  padding: 8px 16px;
-  border-radius: var(--rounded-full);
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.map-placeholder {
+.tracker-main > .route,
+.tracker-main > .steps,
+.tracker-main > .notice {
   width: 100%;
-  height: 250px;
-  background: var(--surface-dim);
-  border-radius: var(--rounded-lg);
-  margin-bottom: var(--spacing-xl);
-  position: relative;
-  overflow: hidden;
-  background-image: radial-gradient(var(--outline-variant) 1px, transparent 0);
-  background-size: 20px 20px;
 }
 
-.map-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.tracker-empty {
+  display: block;
+  max-width: 640px;
 }
 
-.restaurant-marker {
-  background: white;
-  padding: 10px 20px;
-  border-radius: var(--rounded-full);
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+.tracker-empty p {
+  margin-top: var(--spacing-sm);
 }
 
-.driver-marker {
-  font-size: 32px;
-}
-
-.pulse {
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
-}
-
-.timeline-container {
+.tracker-actions {
   display: flex;
-  flex-direction: column;
-  margin-bottom: var(--spacing-xl);
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.timeline-step {
+.tracker-empty .tracker-actions {
+  margin-top: var(--spacing-lg);
+}
+
+/* Driver */
+.tracker-driver {
   display: flex;
-  gap: var(--spacing-md);
-  opacity: 0.4;
-  transition: opacity 0.3s;
-}
-
-.timeline-step.active {
-  opacity: 1;
-}
-
-.timeline-step.current {
-  opacity: 1;
-  color: var(--primary);
-}
-
-.step-icon-wrapper {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 32px;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 0;
+  border-block: 1px solid var(--outline-variant);
 }
 
-.step-line {
-  flex: 1;
-  width: 2px;
-  background-color: var(--outline-variant);
-  margin: 4px 0;
-  min-height: 40px;
+.tracker-driver strong,
+.tracker-driver div span {
+  display: block;
 }
 
-.active .step-line {
-  background-color: var(--primary);
-}
-
-.step-content {
-  padding-bottom: var(--spacing-lg);
-  flex: 1;
-}
-
-.step-content h4 {
-  font-size: 16px;
-  margin-bottom: 4px;
-}
-
-.step-time {
-  font-size: 13px;
+.tracker-driver div span {
+  font-size: 14px;
   color: var(--on-surface-variant);
 }
 
-.driver-info {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md);
-  background-color: var(--surface-container-low);
-  border-radius: var(--rounded-lg);
-}
-
-.driver-avatar {
-  background-color: var(--surface-dim);
-  color: var(--on-surface-variant);
+.tracker-initial {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  padding: 8px;
-}
-
-.driver-details {
-  flex: 1;
-}
-
-.driver-details h4 {
-  margin-bottom: 4px;
-}
-
-.driver-details p {
-  font-size: 13px;
-  color: var(--on-surface-variant);
-}
-
-.driver-rating {
-  font-size: 12px;
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
+  font-family: var(--font-display);
+  font-size: 18px;
   font-weight: 700;
+}
+
+.tracker-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.tracker-rating svg {
   color: var(--secondary);
 }
 
-.btn-secondary {
-  background: transparent;
-  border: 1px solid var(--outline);
-  padding: 8px 16px;
-  border-radius: var(--rounded-full);
-  font-weight: 600;
-  cursor: pointer;
+/* Steps */
+.steps {
+  list-style: none;
 }
 
-.btn-secondary:hover {
-  background-color: var(--surface-container);
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+}
+
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: calc(50% + 11px);
+  height: calc(100% - 22px);
+  width: 2px;
+  background: var(--outline-variant);
+}
+
+.step-done:not(:last-child)::after {
+  background: var(--primary);
+}
+
+.step-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--outline-variant);
+  border-radius: 50%;
+}
+
+.step-done .step-mark {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.step-now .step-mark {
+  border: 6px solid var(--primary);
+}
+
+.step-now .step-label {
+  font-weight: 700;
+}
+
+.step-next {
+  color: var(--on-surface-variant);
+}
+
+.step time {
+  margin-left: auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+/* The docket: a kitchen ticket with a torn bottom edge */
+.docket {
+  position: sticky;
+  top: 104px;
+  padding: 24px 24px 40px;
+  background: var(--surface-container);
+  --tooth: 12px;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+}
+
+.docket h2 {
+  font-size: 20px;
+}
+
+.docket-meta {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--on-surface-variant);
+}
+
+.docket ul {
+  list-style: none;
+  margin: 20px 0;
+  padding: 16px 0;
+  border-block: 1px dashed var(--outline);
+}
+
+.docket li {
+  display: flex;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 15px;
+}
+
+.docket-qty {
+  min-width: 1.4em;
+  font-weight: 700;
+}
+
+.docket-price {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.docket dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 15px;
+}
+
+.docket .docket-total {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.docket-price,
+.docket dd {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1024px) {
+  .tracker {
+    padding: var(--spacing-lg) var(--spacing-md) var(--spacing-xl);
+  }
+}
+
+@media (max-width: 860px) {
+  .tracker {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .docket {
+    position: static;
+  }
 }
