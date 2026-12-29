@@ -20,10 +20,17 @@ export default function Briefing() {
       <button className="btn btn-primary" onClick={generate} disabled={busy}>{busy ? "Generating…" : "Generate briefing"}</button>
       </PageHead>
       {error && <div className="alert" role="alert">{error}</div>}
+      {busy && <div className="working" role="status" aria-label="Writing the briefing" />}
+      {!data && !busy && !error && (
+        <section className="start">
+          <h2>What needs attention right now?</h2>
+          <p>The briefing reads live order counts, delays and demand hotspots, then suggests what to do next. The figures come from the database, not from the AI.</p>
+        </section>
+      )}
       {data && (
         <section>
           <h2>Summary</h2>
-          <p>{data.summary}</p>
+          <p className="lead">{data.summary}</p>
           <h2>Recommended actions</h2>
           <ol className="steps">{data.recommendations.map((r) => <li key={r}>{r}</li>)}</ol>
           <p className="muted">Source: {data.providerUsed}. {data.syntheticModelNotice}</p>
