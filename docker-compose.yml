@@ -1,0 +1,59 @@
+name: food-delivery
+
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: app
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?copy .env.example to .env and set MONGO_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+    # No "ports": the database is only reachable by the other containers.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+  api:
+    build: ./fastapi-backend
+    image: ${IMAGE_PREFIX:-food-delivery}-api:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+    environment: &api-env
+      MONGODB_URL: mongodb://app:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?copy .env.example to .env and set JWT_SECRET_KEY}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080,http://localhost:8081}
+      ALLOCATION_STRATEGY: ${ALLOCATION_STRATEGY:-ml_dispatch}
+      DEFAULT_DELIVERY_FEE_PAISE: ${DEFAULT_DELIVERY_FEE_PAISE:-350}
+      GENAI_PROVIDER: ${GENAI_PROVIDER:-fallback}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_DELIVERY_FEE: ${VITE_DELIVERY_FEE:-3.5}
+    image: ${IMAGE_PREFIX:-food-delivery}-web:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "${CUSTOMER_PORT:-8080}:8080"
+      - "${DASHBOARD_PORT:-8081}:8081"
+
+  # Runs only when asked: docker compose run --rm seed
+  # It resets the menus of the sample restaurants, so it isn't run on every start.
+  seed:
+    image: ${IMAGE_PREFIX:-food-delivery}-api:${IMAGE_TAG:-local}
+    profiles: [tools]
+    depends_on:
+      mongo: { condition: service_healthy }
+    environment: *api-env
+    command: ["python", "-m", "app.scripts.seed_restaurants"]
+
+volumes:
+  mongo-data:
