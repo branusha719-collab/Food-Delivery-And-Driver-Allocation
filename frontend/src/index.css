@@ -180,12 +180,10 @@ button {
   border-radius: var(--rounded-md);
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.18s ease-out, background-color 0.18s, box-shadow 0.18s;
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--primary-container) 88%, black);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--primary-container) 70%, transparent);
 }
 
 .btn-primary {
@@ -206,12 +204,6 @@ button {
 .btn-danger {
   background: var(--error);
   color: var(--on-error);
-}
-
-.btn-primary:active,
-.btn-quiet:active,
-.btn-danger:active {
-  transform: scale(0.98);
 }
 
 .btn-primary:disabled,

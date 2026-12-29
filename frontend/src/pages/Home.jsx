@@ -56,8 +56,8 @@ const Picks = ({ picks }) => {
                 <h3><DietMark item={dish} /> {dish.name}</h3>
                 <span>{restaurant.name}</span>
               </Link>
-              <button aria-label={`Add ${dish.name}, ${money(dish.price)}`} onClick={() => cart.add(restaurant, dish)}>
-                <strong>{money(dish.price)}</strong> {quantity ? `${quantity} in cart` : <Plus size={18} weight="bold" />}
+              <button aria-label={`Add ${dish.name}, ${money(dish.price)}`} onClick={(event) => cart.add(restaurant, dish, event.currentTarget)}>
+                <strong>{money(dish.price)}</strong> {quantity ? <span key={quantity} className="count-step">{quantity} in cart</span> : <Plus size={18} weight="bold" />}
               </button>
             </article>
           );

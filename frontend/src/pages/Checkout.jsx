@@ -153,7 +153,7 @@ const Checkout = () => {
                   <button aria-label={`Remove one ${item.name}`} onClick={() => cart.setQuantity(item, item.quantity - 1)}>
                     <Minus size={14} weight="bold" />
                   </button>
-                  <span aria-live="polite">{item.quantity}</span>
+                  <span aria-live="polite"><span key={item.quantity} className="count-step">{item.quantity}</span></span>
                   <button aria-label={`Add one more ${item.name}`} onClick={() => cart.setQuantity(item, item.quantity + 1)}>
                     <Plus size={14} weight="bold" />
                   </button>

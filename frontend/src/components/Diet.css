@@ -30,6 +30,8 @@
 }
 
 .diet-filter button {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -50,8 +52,16 @@
 }
 
 .diet-filter button[aria-pressed='true'] {
-  background: #3a0d28;
+  background: none;
   color: #fff;
+}
+
+.diet-slider {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--rounded-full);
+  background: #3a0d28;
 }
 
 @media (max-width: 480px) {

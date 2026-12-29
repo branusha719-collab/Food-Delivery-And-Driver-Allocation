@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowClockwise, ArrowUp, CaretRight, WarningCircle, X } from "@phosphor-icons/react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useAsk } from "./AskContext.jsx";
+import Mascot from "../components/Mascot.jsx";
 
 const SUGGESTIONS = {
   admin: ["How many orders are in progress?", "How many deliveries were late?", "Which restaurants are rated best?"],
@@ -27,6 +28,7 @@ export default function AskPanel() {
   return (
     <div id="ask" className={open ? "ask open" : "ask"} role="dialog" aria-labelledby="ask-title">
       <div className="ask-head">
+        <span className="ask-face"><Mascot talking={busy} /></span>
         <div><h2 id="ask-title">Ask Foodgy</h2><p>{user?.role === "admin" ? "About orders and restaurants" : "About your orders and menu"}</p></div>
         <button className="icon-btn" aria-label="Close" onClick={close}><X size={20} weight="bold" /></button>
       </div>
@@ -34,6 +36,7 @@ export default function AskPanel() {
       <div className="ask-list" ref={listRef}>
         {!messages.length && (
           <div className="ask-start">
+            <span className="ask-face ask-face-big"><Mascot watching={open} /></span>
             <h3>What would you like to know?</h3>
             {(SUGGESTIONS[user?.role] ?? SUGGESTIONS.restaurant).map((q) => (
               <button key={q} onClick={() => { send(q); inputRef.current?.focus(); }}>{q}<CaretRight size={16} weight="bold" /></button>

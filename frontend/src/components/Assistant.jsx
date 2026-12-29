@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowClockwise, ArrowUp, CaretRight, ChatCircleDots, WarningCircle, X } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowUp, CaretRight, WarningCircle, X } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { askAssistant } from '../services/api';
 import { contextFor, orderLinks, recentTurns, suggestionsFor, tidyAnswer } from '../lib/assistant';
+import Mascot from './Mascot';
 import './Assistant.css';
 
 export const OPEN_ASSISTANT = 'foodgy-open-assistant';
@@ -35,7 +36,7 @@ const usePageContext = () => {
 const Typing = () => (
   <motion.div className="chat-bubble chat-reply chat-typing" aria-hidden="true"
     initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-    <i /><i /><i />
+    <Mascot talking /><i /><i /><i />
   </motion.div>
 );
 
@@ -122,6 +123,7 @@ const Panel = ({ phone, page, chat, onClose, onSignIn }) => {
       exit={phone ? { y: '100%' } : { opacity: 0, y: 16, scale: 0.97 }}
       transition={{ duration: 0.32, ease: EASE }}>
       <div className="chat-head">
+        <span className="chat-head-face"><Mascot talking={busy} /></span>
         <div>
           <h2 id="assistant-title">Ask Foodgy</h2>
           <p>{page.orderId ? 'About this order' : page.restaurantId ? 'About this menu and your orders' : 'About your orders and restaurants'}</p>
@@ -131,7 +133,7 @@ const Panel = ({ phone, page, chat, onClose, onSignIn }) => {
 
       {!user ? (
         <div className="chat-signin">
-          <span className="chat-mark" aria-hidden="true"><ChatCircleDots size={32} weight="fill" /></span>
+          <span className="chat-mark" aria-hidden="true"><Mascot watching /></span>
           <h3>Sign in to ask a question</h3>
           <p>Answers come from your own orders, so the assistant needs to know who you are.</p>
           <button className="btn-primary" onClick={onSignIn}>Sign in</button>
@@ -141,6 +143,7 @@ const Panel = ({ phone, page, chat, onClose, onSignIn }) => {
           <div className="chat-messages">
             {messages.length === 0 && (
               <div className="chat-start">
+                <span className="chat-start-face"><Mascot watching /></span>
                 <h3>Hi {user.name.split(' ')[0]}, what would you like to know?</h3>
                 <ul>
                   {suggestionsFor(page).map((question, index) => (
@@ -258,8 +261,8 @@ const Assistant = () => {
       <motion.button ref={buttonRef} className={`chat-button ${aboveCart ? 'above-cart' : ''}`} hidden={open && phone}
         aria-expanded={open} aria-controls="assistant" onClick={() => (open ? close() : setOpen(true))}
         initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 24, delay: 0.3 }}>
-        {open ? <X size={22} weight="bold" /> : <ChatCircleDots size={24} weight="fill" />}
-        <span>{open ? 'Close' : 'Ask Foodgy'}</span>
+        <span className="chat-invite">{open ? 'Close' : 'Ask Foodgy'}</span>
+        <span className="chat-face" aria-hidden="true">{open ? <X size={26} weight="bold" /> : <Mascot watching />}</span>
       </motion.button>
       <AnimatePresence>
         {open && <Panel key="panel" phone={phone} page={page} chat={chat} onClose={close} onSignIn={signIn} />}

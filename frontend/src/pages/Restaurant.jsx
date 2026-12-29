@@ -25,7 +25,7 @@ const AddControl = ({ restaurant, item }) => {
   if (!item.available) return <span className="sold-out-label">Sold out</span>;
   if (!quantity) {
     return (
-      <button className="add-btn" aria-label={`Add ${item.name}`} onClick={() => cart.add(restaurant, item)}>
+      <button className="add-btn" aria-label={`Add ${item.name}`} onClick={(event) => cart.add(restaurant, item, event.currentTarget)}>
         <Plus size={16} weight="bold" /> Add
       </button>
     );
@@ -35,8 +35,8 @@ const AddControl = ({ restaurant, item }) => {
       <button aria-label={`Remove one ${item.name}`} onClick={() => cart.setQuantity(item, quantity - 1)}>
         <Minus size={16} weight="bold" />
       </button>
-      <span className="qty-value" aria-live="polite">{quantity}</span>
-      <button aria-label={`Add one more ${item.name}`} onClick={() => cart.add(restaurant, item)}>
+      <span className="qty-value" aria-live="polite"><span key={quantity} className="count-step">{quantity}</span></span>
+      <button aria-label={`Add one more ${item.name}`} onClick={(event) => cart.add(restaurant, item, event.currentTarget)}>
         <Plus size={16} weight="bold" />
       </button>
     </div>

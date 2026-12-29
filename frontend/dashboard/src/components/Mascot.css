@@ -1,0 +1,35 @@
+.mascot {
+  display: block;
+  height: 100%;
+  overflow: visible; /* the bun lifts when it talks */
+}
+
+.mascot-bun,
+.mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.mascot-eyes {
+  transform-origin: 50% 50%;
+  animation: mascot-blink 5s infinite;
+}
+
+.mascot-pupils {
+  transform: translate(var(--look, 0px, 0px));
+}
+
+.mascot-talking .mascot-bun,
+:is(a, button):hover .mascot-bun {
+  animation: mascot-talk 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes mascot-blink {
+  0%, 95%, 100% { transform: none; }
+  97.5% { transform: scaleY(0.08); }
+}
+
+@keyframes mascot-talk {
+  from { transform: none; }
+  to { transform: translateY(-15px) rotate(-7deg); }
+}

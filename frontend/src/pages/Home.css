@@ -269,11 +269,6 @@
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.pick button:hover {
-  transform: scale(1.06);
 }
 
 .pick button strong {

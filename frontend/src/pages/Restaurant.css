@@ -30,7 +30,7 @@
   z-index: 1000;
   background: var(--inverse-surface);
   color: var(--inverse-on-surface);
-  box-shadow: 0 16px 36px -8px rgba(30, 34, 41, 0.15);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 16px 36px -8px rgba(30, 34, 41, 0.4);
 }
 
 .cart-summary {
@@ -326,11 +326,6 @@
 .add-btn {
   padding: 0 22px;
   cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.add-btn:active {
-  transform: scale(0.94);
 }
 
 .qty-control-btn {

@@ -10,12 +10,12 @@ const TOGETHER_FROM = 0.27;
 const APART_FROM = 0.8;
 const WHOLE_FROM = 0.4;
 
-/** One film for each dish. */
+/** One film for each dish. The color is also inside the film, so changing it means making the film again. */
 const FILMS = [
-  { id: '53085', file: 'burger' },
-  { id: '53014', file: 'pizza' },
-  { id: '52855', file: 'pancakes' },
-  { id: '53550', file: 'tart' },
+  { id: '53085', file: 'burger', color: '#c93d0a' },
+  { id: '53014', file: 'pizza', color: '#1f6b45' },
+  { id: '52855', file: 'pancakes', color: '#0f5f6b' },
+  { id: '53550', file: 'tart', color: '#5b2a86' },
 ];
 
 /** The films whose dish can be ordered now, with that dish and its restaurant. */
@@ -42,7 +42,7 @@ const Seal = ({ film }) => (
   </div>
 );
 
-const Film = ({ film, playing, preload, repeat, onEnd }) => {
+const Film = ({ film, playing, leaving, preload, repeat, onEnd }) => {
   const video = useRef(null);
   const [whole, setWhole] = useState(false);
 
@@ -68,7 +68,8 @@ const Film = ({ film, playing, preload, repeat, onEnd }) => {
   };
 
   return (
-    <div className={`film ${playing ? 'film-playing' : ''} ${whole ? 'film-whole' : ''}`}>
+    <div className={`film ${playing ? 'film-playing' : ''} ${leaving ? 'film-leaving' : ''} ${whole ? 'film-whole' : ''}`}
+      style={{ '--film-color': film.color }}>
       <video ref={video} poster={`/hero/${film.file}-poster.webp`} preload={preload ? 'auto' : 'none'} muted playsInline
         disablePictureInPicture onTimeUpdate={follow} onClick={takeApart}
         onEnded={() => { if (repeat) video.current.play(); else onEnd(); }}>
@@ -85,13 +86,17 @@ const HeroStage = ({ restaurants, onBrowse }) => {
   const still = useReducedMotion();
   const cart = useCart();
   const films = useMemo(() => filmsFor(restaurants), [restaurants]);
-  const [active, setActive] = useState(0);
+  const [{ active, last }, setShown] = useState({ active: 0, last: null });
   const [hold, setHold] = useState(false); // the pointer or keyboard is on the buttons
   const pick = films[active];
   const next = (active + 1) % (films.length || 1);
 
+  const show = (index) => {
+    if (index !== active) setShown({ active: index, last: active });
+  };
+
   return (
-    <section className="hero bleed">
+    <section className="hero bleed" style={{ backgroundColor: (pick || FILMS[0]).color }}>
       <div className="hero-inner">
         <div className="hero-copy">
           <h1>Hungry? It's already on the way.</h1>
@@ -105,7 +110,7 @@ const HeroStage = ({ restaurants, onBrowse }) => {
             )}
             <div className="hero-actions">
               {pick && (
-                <button className="hero-add" onClick={() => cart.add(pick.restaurant, pick.dish)}>
+                <button className="hero-add" onClick={(event) => cart.add(pick.restaurant, pick.dish, event.currentTarget)}>
                   Add to cart
                 </button>
               )}
@@ -115,7 +120,7 @@ const HeroStage = ({ restaurants, onBrowse }) => {
           {films.length > 1 && (
             <div className="hero-menu" role="group" aria-label="Dishes">
               {films.map((film, index) => (
-                <button key={film.id} aria-label={film.dish.name} aria-pressed={index === active} onClick={() => setActive(index)}>
+                <button key={film.id} aria-label={film.dish.name} aria-pressed={index === active} onClick={() => show(index)}>
                   <img src={`/hero/${film.file}-small.webp`} alt="" />
                 </button>
               ))}
@@ -126,8 +131,8 @@ const HeroStage = ({ restaurants, onBrowse }) => {
         <div className="stage" aria-hidden="true">
           {still ? pick && <><img src={`/hero/${pick.file}-still.webp`} alt="" className="stage-still" /><Seal film={pick} /></>
             : films.map((film, index) => (
-              <Film key={film.id} film={film} playing={index === active} preload={index === active || index === next}
-                repeat={hold || films.length === 1} onEnd={() => setActive(next)} />
+              <Film key={film.id} film={film} playing={index === active} leaving={index === last} preload={index === active || index === next}
+                repeat={hold || films.length === 1} onEnd={() => show(next)} />
             ))}
         </div>
       </div>
