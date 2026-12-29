@@ -4,6 +4,7 @@ import PageHead, { readable } from "../components/PageHead.jsx";
 import { Skeleton } from "../components/Charts.jsx";
 import { getTemplate, listUploads, uploadData } from "../api/insights.js";
 import { useAsync } from "../lib/useAsync.js";
+import { STATUS_LABEL } from "../lib/status.js";
 import { dateTime, download, money } from "../lib/format.js";
 import { fileProblem, fileSize } from "../lib/insights.js";
 
@@ -156,7 +157,7 @@ function Result({ result: r }) {
 }
 
 // Unlike the rest of the API, uploaded prices and totals stay in rupees.
-const cell = (v, column) => (v == null || v === "" ? "" : RUPEES.includes(column) ? money(Number(v) * 100) : typeof v === "boolean" ? (v ? "Yes" : "No") : typeof v === "object" ? JSON.stringify(v) : String(v));
+const cell = (v, column) => (v == null || v === "" ? "" : column === "ordered_at" ? dateTime(v) : column === "status" ? STATUS_LABEL[v] ?? v : RUPEES.includes(column) ? money(Number(v) * 100) : typeof v === "boolean" ? (v ? "Yes" : "No") : typeof v === "object" ? JSON.stringify(v) : String(v));
 
 const Table = ({ name, head, rows }) => (
   <div className="table-wrap">

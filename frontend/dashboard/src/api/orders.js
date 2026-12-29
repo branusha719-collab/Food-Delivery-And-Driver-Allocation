@@ -48,13 +48,23 @@ export async function listActiveRestaurantOrders(restaurantId) {
 }
 
 // PATCH /api/orders/:id/status
-export async function updateOrderStatus(id, status, reason = null) {
-  const body = reason ? { status, cancellationReason: reason } : { status };
-  return normalizeOrder(await request(`/api/orders/${id}/status`, { method: "PATCH", body }));
+export async function updateOrderStatus(id, status) {
+  return normalizeOrder(await request(`/api/orders/${id}/status`, { method: "PATCH", body: { status } }));
 }
 
 // GET /api/orders/summary  -> { totalOrders, totalAmount, byStatus: { STATUS: { count, amount } } }
 export const getOrderSummary = (filters = {}) => request("/api/orders/summary", { params: filters });
+
+// GET /api/users (admin only) -> { userId: name }, for the newest 1,000 accounts
+export async function listNames() {
+  const names = {};
+  for (let page = 1, pages = 1; page <= pages && page <= 10; page += 1) {
+    const raw = await request("/api/users", { params: { page, limit: 100 } });
+    for (const u of raw.items) names[u.id] = u.name;
+    pages = raw.pagination.totalPages;
+  }
+  return names;
+}
 
 // GET /api/restaurants
 export async function listRestaurants({ active } = {}) {

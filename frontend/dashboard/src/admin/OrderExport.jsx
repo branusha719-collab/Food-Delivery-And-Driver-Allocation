@@ -1,22 +1,23 @@
-import { getOrderSummary, listOrders, listRestaurants } from "../api/orders.js";
+import { getOrderSummary, listNames, listOrders, listRestaurants } from "../api/orders.js";
 import { useAsync } from "../lib/useAsync.js";
 import { useTable } from "../components/useTable.js";
 import PageHead from "../components/PageHead.jsx";
 import DataTable from "../components/DataTable.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { ALL_STATUSES, STATUS, STATUS_LABEL } from "../lib/status.js";
-import { dateTime, endOfDayIso, money, startOfDayIso, toCsv, download } from "../lib/format.js";
+import { csvTime, dateTime, endOfDayIso, money, startOfDayIso, toCsv, download } from "../lib/format.js";
 import { useState } from "react";
 
 const COLUMNS = [
   { key: "ref", label: "Order", render: (o) => `#${o.ref}`, csv: (o) => o.id },
-  { key: "createdAt", label: "Placed", sortable: true, render: (o) => dateTime(o.createdAt), csv: (o) => o.createdAt },
+  { key: "createdAt", label: "Placed", sortable: true, render: (o) => dateTime(o.createdAt), csvLabel: "Placed (India time)", csv: (o) => csvTime(o.createdAt) },
   { key: "restaurantName", label: "Restaurant" },
-  { key: "customerId", label: "Customer" },
-  { key: "driverId", label: "Driver", render: (o) => o.driverId ?? "—", csv: (o) => o.driverId ?? "" },
+  { key: "customer", label: "Customer" },
+  { key: "driver", label: "Driver", render: (o) => o.driver || "—" },
   { key: "status", label: "Status", sortable: true, render: (o) => <StatusBadge status={o.status} />, csv: (o) => STATUS_LABEL[o.status] },
-  { key: "totalAmount", label: "Amount", sortable: true, render: (o) => money(o.totalAmount), csv: (o) => (o.totalAmount / 100).toFixed(2) },
+  { key: "totalAmount", label: "Amount", sortable: true, render: (o) => money(o.totalAmount), csvLabel: "Amount (₹)", csv: (o) => (o.totalAmount / 100).toFixed(2) },
 ];
+const CSV_COLUMNS = [...COLUMNS, { key: "customerId", label: "Customer ID" }, { key: "driverId", label: "Driver ID" }];
 const EXPORT_PAGE = 100;
 const EXPORT_MAX_PAGES = 50; // 5,000 orders
 
@@ -32,6 +33,11 @@ export default function OrderExport() {
   const summary = useAsync(() => getOrderSummary(filters), [JSON.stringify(filters)]);
   const restaurants = useAsync(() => listRestaurants(), []);
 
+  const names = useAsync(listNames, []);
+  // An account the list doesn't know is shown by the end of its number, like an order.
+  const who = (id) => (id ? names.data?.[id] ?? `#${id.slice(-6).toUpperCase()}` : "");
+  const withNames = (rows) => rows.map((o) => ({ ...o, customer: who(o.customerId), driver: who(o.driverId) }));
+
   async function exportCsv() {
     setExporting(true); setExportNote(null);
     try {
@@ -42,7 +48,7 @@ export default function OrderExport() {
         totalPages = Math.ceil(res.total / EXPORT_PAGE);
         page += 1;
       } while (page <= totalPages && page <= EXPORT_MAX_PAGES);
-      download("orders-export.csv", toCsv(rows, COLUMNS));
+      download("orders-export.csv", toCsv(withNames(rows), CSV_COLUMNS));
       setExportNote({ ok: true, text: page <= totalPages ? `Downloaded the first ${rows.length} orders. Narrow the filters to export the rest.` : `Downloaded ${rows.length} orders.` });
     } catch (e) {
       setExportNote({ ok: false, text: `Couldn't create the CSV. ${e.message}` });
@@ -69,8 +75,8 @@ export default function OrderExport() {
           {s.byStatus?.[STATUS.DELIVERED]?.count > 0 && <> ({money(s.byStatus[STATUS.DELIVERED].amount)} from delivered orders)</>}. The table and CSV use the same filters.
         </p>
       )}
-      <DataTable columns={COLUMNS} rows={orders.data?.items ?? []} total={orders.data?.total ?? 0} page={t.state.page} pageSize={t.state.pageSize}
-        sort={t.state.sort} dir={t.state.dir} onSort={t.toggleSort} onPage={t.setPage} loading={orders.loading} error={orders.error}
+      <DataTable columns={COLUMNS} rows={withNames(orders.data?.items ?? [])} total={orders.data?.total ?? 0} page={t.state.page} pageSize={t.state.pageSize}
+        sort={t.state.sort} dir={t.state.dir} onSort={t.toggleSort} onPage={t.setPage} loading={orders.loading} error={orders.error} onRetry={() => { orders.reload(); summary.reload(); restaurants.reload(); names.reload(); }}
         empty="No orders match these filters." />
     </>
   );

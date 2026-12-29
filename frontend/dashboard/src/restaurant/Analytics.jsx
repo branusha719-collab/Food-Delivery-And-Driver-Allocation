@@ -3,7 +3,7 @@ import { Sparkle } from "@phosphor-icons/react";
 import PeriodInsights from "../components/PeriodInsights.jsx";
 import OwnShell from "./OwnShell.jsx";
 import { writeContent } from "../api/insights.js";
-import { sourceLabel } from "../lib/insights.js";
+import { sourceLabel, tidyAnswer } from "../lib/insights.js";
 
 export default function Analytics() {
   return (
@@ -37,7 +37,7 @@ function ReviewSummary() {
       {error && <div className="alert" role="alert">{error}</div>}
       {data && (
         <div aria-live="polite">
-          <p className="lead">{data.text}</p>
+          <p className="lead">{tidyAnswer(data.text)}</p>
           {data.points?.length > 0 && <ul className="points">{data.points.map((p) => <li key={p}>{p}</li>)}</ul>}
           <p className="source">Written by: {sourceLabel(data.providerUsed)}</p>
         </div>

@@ -36,7 +36,7 @@ export default function OrdersBoard() {
 
 function Board({ restaurant }) {
   const [view, setView] = useState("active");
-  const [pending, setPending] = useState(null);
+  const [pending, setPending] = useState([]); // ids of orders being updated
   const [message, setMessage] = useState(null);
   const { data, loading, error, reload, refresh } = useAsync(() => listActiveRestaurantOrders(restaurant.id), [restaurant.id], { interval: 10000 });
   const orders = data ?? [];
@@ -54,15 +54,24 @@ function Board({ restaurant }) {
     return () => socket.close();
   }, [restaurant.id, refresh]);
 
-  async function act(order, to, reason) {
-    setPending(order.id); setMessage(null);
+  // Good news goes away by itself; a problem stays until the next action.
+  useEffect(() => {
+    if (!message?.ok) return undefined;
+    const t = setTimeout(() => setMessage(null), 6000);
+    return () => clearTimeout(t);
+  }, [message]);
+
+  async function act(order, to) {
+    setPending((ids) => [...ids, order.id]); setMessage(null);
     try {
-      await updateOrderStatus(order.id, to, reason);
+      await updateOrderStatus(order.id, to);
       setMessage({ ok: true, text: `Order #${order.ref} is now ${STATUS_LABEL[to].toLowerCase()}.` });
     } catch (e) {
-      setMessage({ ok: false, text: `Order #${order.ref} wasn't updated. ${e.message}` });
+      const text = e.errorCode === "ORDER_INVALID_TRANSITION" ? "Its status was already changed, for example on another screen." : e.message;
+      setMessage({ ok: false, text: `Order #${order.ref} wasn't updated. ${text}` });
     } finally {
-      setPending(null); refresh();
+      await refresh(); // keep the old buttons off until the ticket has moved
+      setPending((ids) => ids.filter((id) => id !== order.id));
     }
   }
 
@@ -71,7 +80,7 @@ function Board({ restaurant }) {
       <div className="board-head">
         <div>
           <h1>Orders</h1>
-          <p className="muted">{grouped[0].orders.length} waiting for your decision. Updates every 10 seconds.</p>
+          <p className="muted">{data ? `${grouped[0].orders.length} waiting for your decision. New orders appear by themselves.` : loading ? "Loading your orders…" : "Your orders didn't load. Trying again every 10 seconds."}</p>
         </div>
         <div className="seg" role="group" aria-label="Order view">
           <button className={view === "active" ? "on" : ""} aria-pressed={view === "active"} onClick={() => setView("active")}>Active</button>
@@ -91,17 +100,16 @@ function Board({ restaurant }) {
 
       {view === "active" ? (
         <>
-          {loading && !data && <p className="muted">Loading orders…</p>}
-          {data && !orders.length && <p className="empty-board">No active orders right now. New orders appear here automatically.</p>}
-          <div className="board">
+          {data && !orders.length && <p className="empty-board">No active orders right now.</p>}
+          {data && <div className="board">
             {grouped.map((c) => (
               <section key={c.key} className="lane" aria-label={c.title}>
                 <h2>{c.title} <span className="count">{c.orders.length}</span></h2>
-                {c.orders.map((o) => <OrderTicket key={o.id} order={o} busy={pending === o.id} onAct={act} />)}
-                {!c.orders.length && !loading && <p className="lane-empty">No orders here.</p>}
+                {c.orders.map((o) => <OrderTicket key={o.id} order={o} busy={pending.includes(o.id)} onAct={act} />)}
+                {!c.orders.length && <p className="lane-empty">No orders here.</p>}
               </section>
             ))}
-          </div>
+          </div>}
         </>
       ) : (
         <History restaurantId={restaurant.id} />
@@ -113,7 +121,7 @@ function Board({ restaurant }) {
 function History({ restaurantId }) {
   const t = useTable({ sort: "createdAt", dir: "desc", status: STATUS.DELIVERED });
   const p = { ...t.state };
-  const { data, loading, error } = useAsync(
+  const { data, loading, error, reload } = useAsync(
     () => listRestaurantOrders(restaurantId, { table: t.state, filters: { status: t.state.status } }),
     [restaurantId, JSON.stringify(p)]
   );
@@ -131,12 +139,13 @@ function History({ restaurantId }) {
           <select value={t.state.status} onChange={(e) => t.setFilter("status", e.target.value)}>
             <option value={STATUS.DELIVERED}>Delivered orders</option>
             <option value={STATUS.REJECTED}>Rejected orders</option>
+            <option value={STATUS.CANCELLED}>Cancelled orders</option>
           </select>
         </label>
       </form>
       <DataTable columns={columns} rows={data?.items ?? []} total={data?.total ?? 0} page={t.state.page} pageSize={t.state.pageSize}
-        sort={t.state.sort} dir={t.state.dir} onSort={t.toggleSort} onPage={t.setPage} loading={loading} error={error}
-        empty={t.state.status === STATUS.REJECTED ? "No rejected orders." : "No delivered orders yet."} />
+        sort={t.state.sort} dir={t.state.dir} onSort={t.toggleSort} onPage={t.setPage} loading={loading} error={error} onRetry={reload}
+        empty={`No ${STATUS_LABEL[t.state.status].toLowerCase()} orders yet.`} />
     </>
   );
 }
