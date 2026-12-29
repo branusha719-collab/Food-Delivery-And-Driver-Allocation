@@ -39,6 +39,10 @@ Resources:
                 Action: "ssm:GetParametersByPath"
                 Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/foodgy"
 
+              - Effect: Allow
+                Action: "s3:PutObject"
+                Resource: !Sub "arn:${AWS::Partition}:s3:::food-delivery-data-${AWS::AccountId}-${AWS::Region}/raw/*"
+
   ServerProfile:
     Type: AWS::IAM::InstanceProfile
     Properties: { Roles: [!Ref ServerRole] }
