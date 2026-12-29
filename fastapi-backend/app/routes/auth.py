@@ -4,6 +4,7 @@ from app.dependencies.auth import get_current_user
 from fastapi import APIRouter, Request, HTTPException, status
 from pymongo.errors import DuplicateKeyError
 
+from app.services import audit_service
 from app.schemas.auth import RegisterRequest, LoginRequest
 from app.services.auth_service import (
     hash_password,
@@ -67,12 +68,14 @@ def login(data: LoginRequest, request: Request):
         data.password,
         user.get("password", "")
     ):
+        audit_service.login_failed(db, user, "Wrong password" if user else "Unknown account")
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
         )
 
     if not user.get("isActive", True):
+        audit_service.login_failed(db, user, "Account is blocked")
         raise HTTPException(
             status_code=403,
             detail="Your account is inactive"
@@ -82,6 +85,7 @@ def login(data: LoginRequest, request: Request):
         str(user["_id"]),
         user["role"]
     )
+    audit_service.record(db, "LOGIN_SUCCESS", user, "Account")
 
     return {
         "success": True,

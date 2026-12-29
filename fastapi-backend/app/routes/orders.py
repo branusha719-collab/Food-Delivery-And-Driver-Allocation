@@ -6,7 +6,7 @@ from app.websockets.manager import manager
 from app.dependencies.auth import require_roles
 from app.schemas.order import (AssignDriverRequest, CancelRequest, CreateOrderRequest,
                                StatusRequest, UpdateOrderRequest)
-from app.services import driver_service, order_service
+from app.services import audit_service, driver_service, order_service
 from app.utils.common import now, object_id, paginate, success
 from app.utils.errors import ApiError
 
@@ -178,6 +178,7 @@ async def assign_driver(order_id: str, data: AssignDriverRequest, request: Reque
     order = driver_service.assign_driver(
         db, object_id(order_id, "order ID"), data.driverId, str(user["_id"])
     )
+    audit_service.driver_assigned(db, order, user)
 
     await broadcast_order_update(db, order)
 

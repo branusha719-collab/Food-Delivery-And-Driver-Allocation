@@ -150,6 +150,7 @@ def build_tables(raw: dict, report: Report) -> dict[str, pd.DataFrame]:
                 "restaurant_id": r["_id"],
                 "menu_item_id": str(m.get("id")),
                 "name": m.get("name"),
+                "category": m.get("category"),
                 "price_minor": round(float(m["price"]) * 100),
                 "is_available": m.get("available", True),
                 "dietary": m.get("dietary"),

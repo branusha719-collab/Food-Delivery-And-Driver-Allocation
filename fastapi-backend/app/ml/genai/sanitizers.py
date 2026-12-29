@@ -31,7 +31,8 @@ SENSITIVE_NORMALIZED_KEYS = frozenset({
 })
 
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-_PHONE_RE = re.compile(r"(?<!\d)(?:\+?\d[\d\s-]{8,13}\d)(?!\d)")
+# Database IDs (24 hex characters) can hold ten digits in a row; they are matched first and kept.
+_PHONE_RE = re.compile(r"\b(?P<id>[0-9a-f]{24})\b|(?<!\d)(?:\+?\d[\d\s-]{8,13}\d)(?!\d)")
 _GOOGLE_KEY_RE = re.compile(r"AIza[0-9A-Za-z_-]{20,}")
 _JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}")
 _BEARER_RE = re.compile(r"\bBearer\s+[A-Za-z0-9._-]{10,}", re.IGNORECASE)
@@ -51,7 +52,7 @@ def sanitize_text(text: str) -> str:
     cleaned = _JWT_RE.sub("[REDACTED_TOKEN]", cleaned)
     cleaned = _BEARER_RE.sub("Bearer [REDACTED_TOKEN]", cleaned)
     cleaned = _EMAIL_RE.sub("[REDACTED_EMAIL]", cleaned)
-    cleaned = _PHONE_RE.sub("[REDACTED_PHONE]", cleaned)
+    cleaned = _PHONE_RE.sub(lambda m: m["id"] or "[REDACTED_PHONE]", cleaned)
     return cleaned
 
 
