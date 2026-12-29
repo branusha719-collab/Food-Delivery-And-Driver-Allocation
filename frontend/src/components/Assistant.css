@@ -16,7 +16,6 @@
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
-  box-shadow: 0 12px 28px -8px rgba(29, 25, 22, 0.45);
   transition: background-color 0.18s, bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .chat-button[hidden] { display: none; }
