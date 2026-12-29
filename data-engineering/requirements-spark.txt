@@ -1,0 +1,2 @@
+# Only needed for spark/spark_job.py. Also needs Java 17 or 21 installed.
+pyspark>=4.0,<5.0
