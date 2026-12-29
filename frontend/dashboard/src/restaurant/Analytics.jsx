@@ -65,7 +65,7 @@ function Chart({ title, rows }) {
             <XAxis dataKey="name" />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="value" fill="#1d4ed8" />
+            <Bar dataKey="value" fill="var(--brand)" maxBarSize={72} radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       ) : <p className="muted">No delivered orders yet.</p>}

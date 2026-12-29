@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { Check, Star, WarningCircle } from '@phosphor-icons/react';
 import RouteStrip from '../components/RouteStrip';
 import RateOrder from '../components/RateOrder';
@@ -97,8 +98,11 @@ const OrderTracker = () => {
     <div className="tracker">
       <section className="tracker-main">
         <div aria-live="polite">
-          <h1>{title}</h1>
-          <p className="tracker-detail">{detail}</p>
+          <motion.div key={order.status} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+            <h1>{title}</h1>
+            <p className="tracker-detail">{detail}</p>
+          </motion.div>
         </div>
 
         {isStopped(order.status) ? (

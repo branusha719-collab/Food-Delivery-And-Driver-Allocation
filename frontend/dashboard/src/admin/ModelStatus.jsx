@@ -1,4 +1,4 @@
-import PageHead, { Cards, readable } from "../components/PageHead.jsx";
+import PageHead, { readable } from "../components/PageHead.jsx";
 import { useState } from "react";
 import { request } from "../api/client.js";
 import { useAsync } from "../lib/useAsync.js";
@@ -8,10 +8,44 @@ const START = {
   dispatchWaitMin: 4, pickupTravelMin: 8, lastMileMin: 15, totalDeliveryMin: 45, rejectionCount: 0, effectiveSpeedKmh: 20,
 };
 
-const show = (v) => (v && typeof v === "object" ? JSON.stringify(v) : String(v));
-const Fields = ({ data }) => (
-  <ul>{Object.entries(data).map(([k, v]) => <li key={k}><strong>{readable(k)}:</strong> {show(v)}</li>)}</ul>
+// Dates and yes/no values as people write them.
+const show = (v) => {
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v)) {
+    return new Date(v).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  }
+  if (typeof v === "number") return String(Math.round(v * 1000) / 1000);
+  return Array.isArray(v) ? v.map(show).join(", ") : String(v ?? "None");
+};
+const isGroup = (v) => v && typeof v === "object" && !Array.isArray(v);
+
+const Facts = ({ data }) => (
+  <dl className="facts">
+    {Object.entries(data).map(([k, v]) => (
+      <div key={k}><dt>{readable(k)}</dt><dd>{isGroup(v) ? Object.values(v).map(show).join(", ") : show(v)}</dd></div>
+    ))}
+  </dl>
 );
+
+function Health({ data }) {
+  const groups = Object.entries(data).filter(([, v]) => isGroup(v));
+  const single = Object.fromEntries(Object.entries(data).filter(([, v]) => !isGroup(v)));
+  const files = groups.find(([k]) => k === "artifacts")?.[1] ?? {};
+  const models = groups.find(([k]) => k === "models")?.[1] ?? {};
+  return (
+    <>
+      <div className="chips" aria-label="Model files">
+        {Object.entries(files).map(([k, f]) => (
+          <span key={k} className={`pill ${f.loaded ? "pill-ok" : "pill-bad"}`}>{readable(k)}: {f.loaded ? "loaded" : "missing"}</span>
+        ))}
+      </div>
+      <div className="fact-grid">
+        {Object.entries(models).map(([k, m]) => <div className="panel" key={k}><h2>{readable(k)}</h2><Facts data={m} /></div>)}
+      </div>
+      <section><h2>Service</h2><Facts data={single} /></section>
+    </>
+  );
+}
 
 export default function ModelStatus() {
   const health = useAsync(() => request("/api/ml/health"), []);
@@ -31,7 +65,7 @@ export default function ModelStatus() {
     <>
       <PageHead title="Model status" text="Health of the prediction models and a manual anomaly check." />
       {health.error && <div className="alert" role="alert">{health.error.message}</div>}
-      {health.data && <Fields data={health.data} />}
+      {health.data && <Health data={health.data} />}
 
       <h2>Anomaly check</h2>
       <p className="muted">Scores one completed delivery from the values below.</p>
@@ -44,7 +78,7 @@ export default function ModelStatus() {
         <button className="btn btn-primary">Check</button>
       </form>
       {error && <div className="alert" role="alert">{error}</div>}
-      {result && <Fields data={result} />}
+      {result && <section><h2>Result</h2><Facts data={result} /></section>}
     </>
   );
 }

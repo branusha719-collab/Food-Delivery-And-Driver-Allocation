@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { motion } from 'motion/react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import Header from './components/Header'
@@ -14,14 +15,19 @@ import Settings from './pages/Settings'
 import DriverDashboard from './pages/DriverDashboard'
 import DriverLogin from './pages/DriverLogin'
 
-const CustomerLayout = () => (
-  <div className="app-container">
-    <Header />
-    <main className="main-content">
-      <Outlet />
-    </main>
-  </div>
-)
+const CustomerLayout = () => {
+  const { pathname } = useLocation()
+  return (
+    <div className="app-container">
+      <Header />
+      {/* Opacity only: a transform here would trap the floating cart inside the page. */}
+      <motion.main key={pathname} className="main-content"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+        <Outlet />
+      </motion.main>
+    </div>
+  )
+}
 
 function App() {
   const { pathname } = useLocation()

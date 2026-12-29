@@ -1,14 +1,15 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { FEATURES } from "../config.js";
 
 export default function Shell({ title, nav, children, right }) {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   return (
-    <>
+    <div className="layout">
       <a className="skip" href="#main">Skip to content</a>
       <header className="topbar">
-        <div className="brand">{title}</div>
+        <div className="brand">Foodgy<small>{title}</small></div>
         {nav && (
           <nav aria-label="Sections" className="tabs">
             {nav.map((n) => (
@@ -28,10 +29,12 @@ export default function Shell({ title, nav, children, right }) {
           )}
         </div>
       </header>
+      <div>
       {!FEATURES.auth && (
         <p className="open-banner" role="note">Sign-in isn't connected yet, so anyone with this link can open this console.</p>
       )}
-      <main id="main" className="page">{children}</main>
-    </>
+      <main key={pathname} id="main" className="page">{children}</main>
+      </div>
+    </div>
   );
 }

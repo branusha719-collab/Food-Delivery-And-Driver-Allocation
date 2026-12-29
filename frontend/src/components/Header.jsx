@@ -4,6 +4,7 @@ import {
   MagnifyingGlass, ShoppingCart, MapPin, 
   CaretDown, Receipt, Heart, CreditCard, AddressBook, Gear, SignOut, Plus, House, Moped 
 } from '@phosphor-icons/react';
+import { motion } from 'motion/react';
 import { cn } from "@/lib/utils";
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -90,8 +91,8 @@ const Header = () => {
           <MagnifyingGlass size={20} color="var(--outline)" className="search-icon shrink-0" />
           <input 
             type="text" 
-            aria-label="Search restaurants"
-            placeholder="Search restaurants"
+            aria-label="Search restaurants and dishes"
+            placeholder="Search restaurants and dishes"
             value={pathname === '/' ? params.get('q') || '' : ''}
             onChange={(e) => {
               const q = e.target.value;
@@ -114,7 +115,14 @@ const Header = () => {
           
           <button className="action-btn cart-btn" onClick={() => navigate('/order/checkout')}>
             <ShoppingCart size={24} />
-            <span className="cart-text">Cart ({cartCount})</span>
+            <span className="cart-text">Cart</span>
+            {cartCount > 0 && (
+              <motion.span key={cartCount} className="cart-count"
+                initial={{ scale: 0.4 }} animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 16 }}>
+                {cartCount}
+              </motion.span>
+            )}
           </button>
           
           {/* Profile Dropdown or Sign In */}
@@ -130,9 +138,10 @@ const Header = () => {
             <div className="header-dropdown-container" ref={profileRef}>
               <button 
                 className="action-btn user-profile interactive profile-btn"
+                aria-label="Your account" aria-expanded={isProfileOpen}
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
               >
-                <img src={`https://i.pravatar.cc/150?u=${user.id || 'default'}`} alt="Profile" className="avatar-img" />
+                <span className="avatar-img" aria-hidden="true">{user.name[0].toUpperCase()}</span>
                 <span className="cart-text mobile-only">Profile</span>
               </button>
 
@@ -140,7 +149,7 @@ const Header = () => {
                 <div className="header-dropdown-menu profile-menu">
                   <div className="profile-header">
                     <div className="profile-avatar image-avatar">
-                      <img src={`https://i.pravatar.cc/150?u=${user.id || 'default'}`} alt="Profile" />
+                      <span className="avatar-img" aria-hidden="true">{user.name[0].toUpperCase()}</span>
                     </div>
                     <div className="profile-info">
                       <span className="profile-name">{user.name}</span>

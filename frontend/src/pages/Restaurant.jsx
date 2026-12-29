@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Clock, Heart, MapPin, Minus, Plus, Star } from '@phosphor-icons/react';
 import Photo from '../components/Photo';
 import { useCart } from '../context/CartContext';
@@ -34,7 +35,16 @@ const Restaurant = () => {
       </div>
     );
   }
-  if (!restaurant) return <div className="restaurant-message"><p>Loading menu…</p></div>;
+  if (!restaurant) {
+    return (
+      <div className="restaurant-page" role="status" aria-label="Loading menu">
+        <div className="skeleton restaurant-hero" />
+        <div className="menu-section menu-grid">
+          {Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton menu-skeleton" />)}
+        </div>
+      </div>
+    );
+  }
 
   const categories = [...new Set(restaurant.menu.map((item) => item.category).filter(Boolean))];
   const menu = restaurant.menu.filter((item) => !category || item.category === category);
@@ -43,7 +53,8 @@ const Restaurant = () => {
   return (
     <div className="restaurant-page">
       <div className="restaurant-hero">
-        <Photo key={restaurant.id} src={restaurant.image} name={restaurant.name} className="hero-img" />
+        <Photo key={restaurant.id} src={restaurant.image} fallback={restaurant.menu[0]?.image}
+          name={restaurant.name} className="hero-img" />
         <div className="restaurant-info-card card-level-1">
           <div className="info-header">
             <h1>{restaurant.name}</h1>
@@ -81,10 +92,13 @@ const Restaurant = () => {
         {menu.length === 0 && <p>This restaurant hasn't added any dishes yet.</p>}
 
         <div className="menu-grid">
-          {menu.map((item) => {
+          {menu.map((item, index) => {
             const quantity = cart.restaurant?.id === restaurant.id ? cart.quantityOf(item.id) : 0;
             return (
-              <div key={item.id} className={`menu-item-card card-level-1 ${item.available ? '' : 'sold-out'} ${item.image ? '' : 'no-photo'}`}>
+              <motion.div key={item.id}
+                className={`menu-item-card card-level-1 ${item.available ? '' : 'sold-out'} ${item.image ? '' : 'no-photo'}`}
+                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: (index % 3) * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="menu-item-content">
                   {item.dietary && (
                     <div className="dietary-badge" data-type={item.dietary} title={item.dietary}>
@@ -115,14 +129,17 @@ const Restaurant = () => {
                     </div>
                   )}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       </div>
 
+      <AnimatePresence>
       {cart.count > 0 && (
-        <div className="floating-cart glass-surface">
+        <motion.div className="floating-cart"
+          initial={{ y: 120, x: '-50%' }} animate={{ y: 0, x: '-50%' }} exit={{ y: 120, x: '-50%' }}
+          transition={{ type: 'spring', stiffness: 320, damping: 28 }}>
           <div className="cart-summary">
             <span className="cart-items">{cart.count} item{cart.count > 1 ? 's' : ''} from {cart.restaurant.name}</span>
             <span className="cart-total">{money(cart.subtotal)}</span>
@@ -130,8 +147,9 @@ const Restaurant = () => {
           <Link to="/order/checkout" className="btn-primary checkout-btn">
             Checkout <ArrowRight size={16} weight="bold" />
           </Link>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 };
