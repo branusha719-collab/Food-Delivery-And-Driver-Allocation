@@ -35,6 +35,14 @@ jobs:
     name: ETL, Lambda and Spark tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # An empty database that exists only during this job.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -60,6 +68,8 @@ jobs:
           -r fastapi-backend/requirements-dev.txt -r fastapi-backend/requirements-ml.txt
       - run: python -m pytest -q -rs
         working-directory: data-engineering
+        env:
+          DATABASE_URL: postgresql://postgres:ci-only@localhost:5432/postgres
 
   frontend:
     name: Frontend (${{ matrix.app }})
@@ -93,10 +103,18 @@ jobs:
         run: |
           echo "MONGO_PASSWORD=$(openssl rand -hex 24)" >> .env
           echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" >> .env
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
       - run: docker compose build
       - run: docker compose up -d --wait --wait-timeout 180
       - run: docker compose run --rm seed
       - run: bash scripts/smoke-test.sh
+      - name: Demo data to MongoDB, then twice to PostgreSQL (must not double)
+        run: |
+          docker compose run --rm seed python -m app.scripts.seed_demo
+          docker compose run --rm etl
+          docker compose run --rm etl
+          docker compose run --rm etl python -m pipeline.verify
+          docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d analytics -f /sql/examples.sql
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --tail 100

@@ -82,3 +82,53 @@ describe("auth roles (backend uses lowercase)", () => {
     expect(normalizeUser({ role: "admin" }).restaurantId).toBeNull();
   });
 });
+
+import { actionLabel, dayLabel, fileProblem, fillDays, hourLabel, peak, sourceLabel, tidyAnswer, toAuditRow, todayIst } from "../src/lib/insights.js";
+describe("analytics", () => {
+  test("fills days without orders, ending today in India", () => {
+    const rows = fillDays([{ date: "2026-12-28", orders: 4, revenuePaise: 90000 }], 3, "2026-12-29");
+    expect(rows.map((r) => [r.date, r.orders])).toEqual([["2026-12-27", 0], ["2026-12-28", 4], ["2026-12-29", 0]]);
+    expect(todayIst(Date.parse("2026-12-28T20:00:00Z"))).toBe("2026-12-29");
+    expect(dayLabel("2026-12-28")).toContain("28");
+  });
+  test("names hours and finds the busiest one", () => {
+    expect([0, 9, 12, 20].map(hourLabel)).toEqual(["12 am", "9 am", "12 pm", "8 pm"]);
+    expect(peak([{ hour: 1, orders: 2 }, { hour: 2, orders: 5 }], "orders").hour).toBe(2);
+    expect(peak([{ hour: 1, orders: 0 }], "orders")).toBeNull();
+  });
+});
+
+describe("uploads", () => {
+  test("accepts CSV and Excel up to 4 MB and explains the rest", () => {
+    expect(fileProblem({ name: "menu.CSV", size: 900 })).toBe("");
+    expect(fileProblem({ name: "menu.xlsx", size: 4 * 1024 * 1024 })).toBe("");
+    expect(fileProblem({ name: "menu.pdf", size: 900 })).toContain("isn't a CSV");
+    expect(fileProblem({ name: "menu.csv", size: 0 })).toContain("empty");
+    expect(fileProblem({ name: "menu.csv", size: 5 * 1024 * 1024 })).toContain("5.0 MB");
+  });
+});
+
+describe("generated text", () => {
+  test("says whether a model or the template wrote it", () => {
+    expect(sourceLabel("deterministic_fallback")).toContain("no AI model");
+    expect(sourceLabel("gemini")).toBe("Google Gemini");
+    expect(sourceLabel(undefined)).toBe("Not recorded");
+  });
+  test("tidies status codes, counts and order ids", () => {
+    expect(tidyAnswer("Your authorized account scope shows 4 order(s) with status counts {'DELIVERED': 3, 'PLACED': 1}."))
+      .toBe("Your account shows 4 orders: 3 delivered, 1 new.");
+    expect(tidyAnswer("Order 6b3363dd00f0a106a69e3930 is PICKED_UP (1 item(s)).")).toBe("Order #9E3930 is picked up (1 item).");
+  });
+});
+
+describe("audit rows", () => {
+  test("reads action codes as words", () => {
+    expect(actionLabel("MENU_ITEM_UPDATED")).toBe("Menu item updated");
+    expect(actionLabel(null)).toBe("");
+  });
+  test("maps the contract fields and survives missing ones", () => {
+    expect(toAuditRow({ id: 1, at: "x", actorName: "Asha", actorRole: "admin", action: "USER_BLOCKED", target: "Ravi", detail: { isActive: false } }))
+      .toEqual({ id: "1", at: "x", who: "Asha", role: "admin", action: "User blocked", target: "Ravi", detail: "isActive: false" });
+    expect(toAuditRow({ id: 2 })).toMatchObject({ who: "System", action: "", target: "", detail: "" });
+  });
+});

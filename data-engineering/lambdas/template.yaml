@@ -9,11 +9,15 @@ Parameters:
   MongoUrl:
     Type: String
     NoEcho: true
-    Description: MongoDB Atlas connection string (a read-only database user is enough)
+    Default: ""
+    Description: Only for a database Lambda can reach, such as Atlas. Leave empty when the server sends the snapshots itself.
   ScheduleState:
     Type: String
     Default: DISABLED
     AllowedValues: [ENABLED, DISABLED]
+
+Conditions:
+  ExportFromLambda: !Not [!Equals [!Ref MongoUrl, ""]]
 
 Globals:
   Function:
@@ -36,6 +40,7 @@ Resources:
 
   ExportSnapshot:
     Type: AWS::Serverless::Function
+    Condition: ExportFromLambda
     Properties:
       Handler: handler.export_snapshot
       Environment:
@@ -73,3 +78,7 @@ Resources:
                     Value: raw/
                   - Name: suffix
                     Value: .json
+
+Outputs:
+  Bucket: { Value: !Ref DataBucket }
+  ProcessFunction: { Value: !Ref ProcessUpload }

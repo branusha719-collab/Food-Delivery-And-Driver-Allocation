@@ -15,7 +15,10 @@ import Metrics from "./admin/Metrics.jsx";
 import Users from "./admin/Users.jsx";
 import Drivers from "./admin/Drivers.jsx";
 import AuditLogs from "./admin/AuditLogs.jsx";
-import Reports from "./admin/Reports.jsx";
+import OrderExport from "./admin/OrderExport.jsx";
+import DataUpload from "./admin/DataUpload.jsx";
+import Reports from "./reports/Reports.jsx";
+import OwnShell from "./restaurant/OwnShell.jsx";
 
 import DriverDashboard from "./driver/DriverDashboard.jsx";
 
@@ -27,6 +30,7 @@ export default function App() {
       <Route path="/restaurant" element={<ProtectedRoute role="restaurant"><OrdersBoard /></ProtectedRoute>} />
       <Route path="/restaurant/menu" element={<ProtectedRoute role="restaurant"><MenuManager /></ProtectedRoute>} />
       <Route path="/restaurant/analytics" element={<ProtectedRoute role="restaurant"><Analytics /></ProtectedRoute>} />
+      <Route path="/restaurant/reports" element={<ProtectedRoute role="restaurant"><OwnShell><Reports /></OwnShell></ProtectedRoute>} />
       <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<Metrics />} />
@@ -36,6 +40,8 @@ export default function App() {
         <Route path="risk" element={<RiskCheck />} />
         <Route path="models" element={<ModelStatus />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="upload" element={<DataUpload />} />
+        <Route path="export" element={<OrderExport />} />
         <Route path="users" element={<Users />} />
         <Route path="drivers" element={<Drivers />} />
         <Route path="audit" element={<AuditLogs />} />

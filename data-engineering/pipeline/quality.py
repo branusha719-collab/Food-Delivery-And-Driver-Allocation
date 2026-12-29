@@ -23,7 +23,7 @@ ALLOWED_MOVES = {
 
 RULES = {
     "ORD001": ("error", "Order ID appears more than once"),
-    "ORD002": ("error", "Required field missing (customerId, restaurantId, status, createdAt)"),
+    "ORD002": ("error", "Required field missing (order ID, customerId, restaurantId, status, createdAt)"),
     "ORD003": ("error", "Unknown order status"),
     "ORD004": ("error", "Order has no items"),
     "ORD005": ("error", "Item quantity is not a whole number from 1 to 50"),
@@ -70,13 +70,16 @@ def _money(value) -> bool:
 
 
 class Report:
-    def __init__(self):
+    def __init__(self, skip=()):
+        self.skip = set(skip)     # rules the source has no columns for (Excel/CSV input)
         self.issues = []          # {rule, severity, record}
         self.rejected = {"orders": set(), "reviews": set()}   # positions in the raw lists
         self.bad_menu_items = set()                           # (restaurant_id, position)
         self.bad_menuitem_docs = set()                        # positions in raw["menuitems"]
 
     def add(self, rule, record):
+        if rule in self.skip:
+            return
         self.issues.append({"rule": rule, "severity": RULES[rule][0], "record": str(record)})
 
     def summary(self, raw: dict) -> dict:
@@ -89,6 +92,7 @@ class Report:
             "rows_rejected": {k: len(v) for k, v in self.rejected.items()},
             "errors": sum(n for r, n in counts.items() if RULES[r][0] == "error"),
             "warnings": sum(n for r, n in counts.items() if RULES[r][0] == "warning"),
+            "rules_skipped": sorted(self.skip),
             "rules": [
                 {"rule": r, "severity": RULES[r][0], "description": RULES[r][1],
                  "count": counts[r], "examples": examples[r][:3]}
@@ -100,7 +104,7 @@ class Report:
 def _check_order(order, restaurants, users, menu_owner, now) -> list[str]:
     found = []
     status = order.get("status")
-    if not all(order.get(k) for k in ("customerId", "restaurantId", "status", "createdAt")) \
+    if not all(order.get(k) for k in ("_id", "customerId", "restaurantId", "status", "createdAt")) \
             or parse_time(order.get("createdAt")) is None:
         found.append("ORD002")
     if status and status not in STATUSES:
@@ -161,9 +165,9 @@ def _check_order(order, restaurants, users, menu_owner, now) -> list[str]:
     return list(dict.fromkeys(found))  # each rule once per order
 
 
-def run_checks(raw: dict, now: datetime | None = None) -> Report:
+def run_checks(raw: dict, now: datetime | None = None, skip=()) -> Report:
     now = now or datetime.now(timezone.utc)
-    report = Report()
+    report = Report(skip)
     restaurants = {r["_id"]: r for r in raw["restaurants"]}
     users = {u["_id"]: u for u in raw["users"]}
 
@@ -201,7 +205,8 @@ def run_checks(raw: dict, now: datetime | None = None) -> Report:
     seen_ids = set()
     for position, order in enumerate(raw["orders"]):
         order_id = order.get("_id")
-        rules = _check_order(order, restaurants, everyone, menu_owner, now)
+        rules = [r for r in _check_order(order, restaurants, everyone, menu_owner, now)
+                 if r not in report.skip]
         if id_counts[order_id] > 1 and order_id in seen_ids:
             rules.insert(0, "ORD001")   # keep the first copy, reject the repeats
         seen_ids.add(order_id)
@@ -245,7 +250,8 @@ def to_markdown(summary: dict) -> str:
     lines = ["# Data quality report", "",
              f"- Errors: **{summary['errors']}**  |  Warnings: **{summary['warnings']}**",
              f"- Rows read: {summary['rows_read']}",
-             f"- Rows rejected: {summary['rows_rejected']}", "",
+             f"- Rows rejected: {summary['rows_rejected']}",
+             f"- Rules not checked (no columns for them): {summary['rules_skipped'] or 'none'}", "",
              "| Rule | Severity | Count | What it means | Example record |",
              "|---|---|---|---|---|"]
     lines += [f"| {r['rule']} | {r['severity']} | {r['count']} | {r['description']} | `{r['examples'][0]}` |"

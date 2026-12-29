@@ -26,6 +26,7 @@ text, review and cancellation text.
 ### fact_orders
 
 One row per order that passed quality checks. Built from `orders`.
+Primary key: `order_id`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -52,6 +53,7 @@ One row per order that passed quality checks. Built from `orders`.
 ### fact_order_items
 
 One row per line item of a clean order. Built from `orders.items[]`.
+Primary key: `order_id`, `line_no`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -67,6 +69,7 @@ One row per line item of a clean order. Built from `orders.items[]`.
 ### dim_restaurants
 
 One row per restaurant. Built from `restaurants`.
+Primary key: `restaurant_id`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -83,6 +86,7 @@ One row per restaurant. Built from `restaurants`.
 ### dim_menu_items
 
 One row per menu item per restaurant. Built from `restaurants.menu[] (FastAPI) or menuitems (Node)`.
+Primary key: `restaurant_id`, `menu_item_id`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -97,6 +101,7 @@ One row per menu item per restaurant. Built from `restaurants.menu[] (FastAPI) o
 ### dim_users
 
 One row per account. Name, email and password are never extracted. Built from `users, plus drivers (Node)`.
+Primary key: `user_id`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -112,6 +117,7 @@ One row per account. Name, email and password are never extracted. Built from `u
 ### fact_driver_assignments
 
 One row per time an order was offered to a driver. Built from `driver_assignments`.
+Primary key: `assignment_id`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -127,6 +133,7 @@ One row per time an order was offered to a driver. Built from `driver_assignment
 ### fact_reviews
 
 One row per review. The comment text is not stored. Built from `reviews`.
+Primary key: `review_id`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -141,6 +148,7 @@ One row per review. The comment text is not stored. Built from `reviews`.
 ### agg_daily_restaurant
 
 One row per restaurant per India-time day. Built from `fact_orders`.
+Primary key: `order_date_ist`, `restaurant_id`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -153,12 +161,16 @@ One row per restaurant per India-time day. Built from `fact_orders`.
 | `delivered_revenue_minor` | int | total_amount of delivered orders. Integer minor units (hundredths). Divide by 100 to display. |
 | `avg_delivery_minutes` | float | Mean delivery_minutes of delivered orders. |
 
+### data_quality_log
+
+PostgreSQL only. One row per pipeline run: time, source, orders read, loaded and quarantined, errors, warnings and the rules that fired (JSON).
+
 ## Quality rules
 
 | Rule | Severity | Meaning |
 |---|---|---|
 | ORD001 | error | Order ID appears more than once |
-| ORD002 | error | Required field missing (customerId, restaurantId, status, createdAt) |
+| ORD002 | error | Required field missing (order ID, customerId, restaurantId, status, createdAt) |
 | ORD003 | error | Unknown order status |
 | ORD004 | error | Order has no items |
 | ORD005 | error | Item quantity is not a whole number from 1 to 50 |

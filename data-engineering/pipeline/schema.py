@@ -1,7 +1,9 @@
 """One place that defines every output table.
 
-load.py uses it to order and type the columns, and dictionary.py turns it into
-docs/DATA_DICTIONARY.md, so the documentation cannot drift from the data.
+transform.py uses it to order and type the columns, load_postgres.py to create the SQL tables,
+and dictionary.py turns it into docs/DATA_DICTIONARY.md, so the documentation cannot drift.
+
+"key" is the primary key: the column(s) that identify exactly one row.
 
 Column types: str, int, float, bool, time (UTC timestamp), date (YYYY-MM-DD text).
 """
@@ -10,6 +12,7 @@ MONEY = "Integer minor units (hundredths). Divide by 100 to display."
 
 TABLES = {
     "fact_orders": {
+        "key": ["order_id"],
         "grain": "One row per order that passed quality checks.",
         "source": "orders",
         "columns": [
@@ -35,6 +38,7 @@ TABLES = {
         ],
     },
     "fact_order_items": {
+        "key": ["order_id", "line_no"],
         "grain": "One row per line item of a clean order.",
         "source": "orders.items[]",
         "columns": [
@@ -49,6 +53,7 @@ TABLES = {
         ],
     },
     "dim_restaurants": {
+        "key": ["restaurant_id"],
         "grain": "One row per restaurant.",
         "source": "restaurants",
         "columns": [
@@ -64,6 +69,7 @@ TABLES = {
         ],
     },
     "dim_menu_items": {
+        "key": ["restaurant_id", "menu_item_id"],
         "grain": "One row per menu item per restaurant.",
         "source": "restaurants.menu[] (FastAPI) or menuitems (Node)",
         "columns": [
@@ -77,6 +83,7 @@ TABLES = {
         ],
     },
     "dim_users": {
+        "key": ["user_id"],
         "grain": "One row per account. Name, email and password are never extracted.",
         "source": "users, plus drivers (Node)",
         "columns": [
@@ -91,6 +98,7 @@ TABLES = {
         ],
     },
     "fact_driver_assignments": {
+        "key": ["assignment_id"],
         "grain": "One row per time an order was offered to a driver.",
         "source": "driver_assignments",
         "columns": [
@@ -105,6 +113,7 @@ TABLES = {
         ],
     },
     "fact_reviews": {
+        "key": ["review_id"],
         "grain": "One row per review. The comment text is not stored.",
         "source": "reviews",
         "columns": [
@@ -118,6 +127,7 @@ TABLES = {
         ],
     },
     "agg_daily_restaurant": {
+        "key": ["order_date_ist", "restaurant_id"],
         "grain": "One row per restaurant per India-time day.",
         "source": "fact_orders",
         "columns": [

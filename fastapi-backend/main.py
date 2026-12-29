@@ -15,12 +15,16 @@ from app.database.connection import (
     get_database
 )
 
+from app.routes.analytics import router as analytics_router
+from app.routes.audit import router as audit_router
 from app.routes.auth import router as auth_router
+from app.routes.data import router as data_router
 from app.routes.drivers import router as drivers_router
 from app.routes.genai import router as genai_router
 from app.routes.ml import router as ml_router
 from app.routes.orders import router as orders_router
 from app.routes.records import router as records_router
+from app.routes.reports import router as reports_router
 from app.routes.simulation import router as simulation_router
 from app.routes.users import router as users_router
 from app.ml.inference import MLInferenceService
@@ -42,6 +46,12 @@ async def lifespan(app: FastAPI):
     db.orders.create_index([("driverId", 1), ("status", 1)])
     db.driver_assignments.create_index([("orderId", 1), ("status", 1)])
     db.driver_assignments.create_index([("driverId", 1), ("updatedAt", -1)])
+
+    db.orders.create_index("createdAt")
+    db.audit_logs.create_index("at")
+    db.reports.create_index([("restaurantId", 1), ("generatedAt", -1)])
+    db.uploads.create_index("createdAt")
+    db.uploaded_orders.create_index([("restaurantId", 1), ("orderId", 1)], unique=True)
 
     app.state.database = db
 
@@ -116,6 +126,12 @@ app.include_router(ml_router)
 app.include_router(genai_router)
 app.include_router(simulation_router)
 app.include_router(websocket_router)
+app.include_router(analytics_router)
+app.include_router(data_router)
+app.include_router(reports_router)
+app.include_router(audit_router)
+
+
 @app.get("/")
 def home():
     return {

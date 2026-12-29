@@ -11,7 +11,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import OrderTicket from "./OrderTicket.jsx";
 import RestaurantPicker from "./RestaurantPicker.jsx";
 import { useRestaurant } from "./useRestaurant.js";
-import { RESTAURANT_NAV } from "./MenuManager.jsx";
+import { RESTAURANT_NAV } from "./nav.js";
 import Shell from "../components/Shell.jsx";
 
 const COLUMNS = [

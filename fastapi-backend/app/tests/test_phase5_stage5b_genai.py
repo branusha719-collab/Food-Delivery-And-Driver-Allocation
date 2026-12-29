@@ -25,6 +25,12 @@ def _reset_genai_service(monkeypatch):
         delattr(app.state, "genai_service")
 
 
+def test_phone_redaction_keeps_database_ids():
+    order_id = "6b336c88429441645bae2761"
+    assert sanitize_text(f"Order {order_id}, call 9876543210") == (
+        f"Order {order_id}, call [REDACTED_PHONE]")
+
+
 def test_pii_sanitizer_strips_keys_and_patterns():
     raw = {
         "orderId": "ord123",
@@ -128,7 +134,7 @@ def test_assistant_role_scoping_prevents_cross_tenant_queries(world):
         "POST", "/api/genai/assistant", world.customer, 200,
         json={"question": "What is on the menu and my order status?", "orderId": order_id, "restaurantId": world.restaurant},
     )["data"]
-    assert "PLACED" in cust_ans["answer"]
+    assert "waiting for the restaurant" in cust_ans["answer"]
     assert "Biryani" in cust_ans["answer"]
     assert cust_ans["providerUsed"] == "deterministic_fallback"
 
@@ -163,8 +169,8 @@ def test_driver_positive_and_cross_driver_genai_authorization(world):
         "POST", "/api/genai/assistant", driver_a, 200,
         json={"question": "What is the status of my assigned order?", "orderId": order_a["_id"]},
     )["data"]
-    assert order_a["_id"] in asst_a["answer"]
-    assert "DRIVER_ASSIGNED" in asst_a["answer"]
+    assert order_a["_id"][-6:].upper() in asst_a["answer"]
+    assert "driver heading to the restaurant" in asst_a["answer"]
 
     # Positive scoped summary: Driver A sees only their 1 assigned order (not Driver B's order_b)
     summary_a = world.call(
@@ -204,7 +210,7 @@ def test_restaurant_positive_and_cross_restaurant_genai_authorization(world):
         "POST", "/api/genai/assistant", world.kitchen, 200,
         json={"question": "Summarize this order and my menu", "orderId": order_a["_id"], "restaurantId": world.restaurant},
     )["data"]
-    assert order_a["_id"] in asst_own_order["answer"]
+    assert order_a["_id"][-6:].upper() in asst_own_order["answer"]
     assert "Spice" in asst_own_order["answer"]
     assert "Biryani" in asst_own_order["answer"]
 

@@ -279,6 +279,14 @@ button {
   font-weight: 400;
 }
 
+/* Browsers paint saved logins blue. Keep the field white. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--on-surface);
+  box-shadow: 0 0 0 1000px var(--surface-container-lowest) inset;
+}
+
 /* Star rating */
 .rate {
   display: flex;

@@ -1,0 +1,4 @@
+# Only these go into the image, so data and secrets cannot slip in.
+*
+!requirements.txt
+!pipeline/*.py
