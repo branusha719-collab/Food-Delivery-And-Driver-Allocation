@@ -27,7 +27,7 @@ const Favorites = () => {
           {favorites.map(fav => (
             <div key={fav.id} className="favorite-card">
               <div className="favorite-img-wrapper">
-                <Photo src={fav.image} name={fav.name} className="restaurant-image" />
+                <Photo src={fav.image} className="restaurant-image" />
                 <button className="remove-fav-btn" onClick={() => toggleFavorite(fav)} aria-label={`Remove ${fav.name} from favorites`}>
                   <Trash size={16} />
                 </button>

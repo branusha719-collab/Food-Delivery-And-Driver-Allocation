@@ -14,7 +14,7 @@ const DishSheet = ({ dish, restaurant, onClose, children }) => {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div ref={ref} className="dish-sheet" role="dialog" aria-modal="true" aria-labelledby="dish-title" onClick={(e) => e.stopPropagation()}>
-        <Photo src={dish.image.replace(/\/preview$/, '')} fallback={dish.image} name={dish.name} className="dish-sheet-photo" />
+        <Photo src={dish.image.replace(/\/preview$/, '')} fallback={dish.image} className="dish-sheet-photo" />
         <button className="dish-sheet-close" aria-label="Close" onClick={onClose}><X size={20} weight="bold" /></button>
         <div className="dish-sheet-body">
           {diet && <p className="dish-sheet-diet"><DietMark item={dish} /> {diet.name}</p>}

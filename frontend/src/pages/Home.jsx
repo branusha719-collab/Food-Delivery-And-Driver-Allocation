@@ -52,7 +52,7 @@ const Picks = ({ picks }) => {
           return (
             <article key={restaurant.id} className="pick">
               <Link to={`/restaurant/${restaurant.id}`}>
-                <Photo src={large(dish.image)} fallback={dish.image} name={dish.name} className="pick-photo" />
+                <Photo src={large(dish.image)} fallback={dish.image} className="pick-photo" />
                 <h3><DietMark item={dish} /> {dish.name}</h3>
                 <span>{restaurant.name}</span>
               </Link>
@@ -73,8 +73,7 @@ const RestaurantCard = ({ restaurant, diet }) => (
     <div className="card-photos">
       {[0, 1, 2].map((n) => {
         const item = restaurant.menu.filter((dish) => dish.image)[n];
-        return <Photo key={n} src={n ? item?.image : large(item?.image)} fallback={item?.image || restaurant.image}
-          name={restaurant.name} className={`card-photo card-photo-${n}`} />;
+        return <Photo key={n} src={n ? item?.image : large(item?.image)} fallback={item?.image || restaurant.image} className={`card-photo card-photo-${n}`} />;
       })}
     </div>
     <div className="card-line">
@@ -108,7 +107,7 @@ const Shelf = ({ title, restaurants, photoOf }) => {
           const photo = dishOf(restaurant, photoOf) || restaurant.image;
           return (
             <Link key={restaurant.id} to={`/restaurant/${restaurant.id}`} className="shelf-card">
-              <Photo src={large(photo)} fallback={photo} name={restaurant.name} className="shelf-photo" />
+              <Photo src={large(photo)} fallback={photo} className="shelf-photo" />
               <h3>{restaurant.name}</h3>
               <p>
                 {restaurant.rating && <><Star size={15} weight="fill" /> <strong>{restaurant.rating}</strong> </>}
@@ -227,7 +226,7 @@ const Home = () => {
               <button key={name} aria-pressed={cuisine === name} className={cn("cuisine", cuisine === name && "active")}
                 onClick={() => { setCuisine(name); if (!query) showList(); }}>
                 <span className="cuisine-label"><strong>{name || 'All'}</strong>{count} {count === 1 ? 'place' : 'places'}</span>
-                {name ? <Photo src={large(photo)} fallback={photo} name={name} className="cuisine-photo" />
+                {name ? <Photo src={large(photo)} fallback={photo} className="cuisine-photo" />
                   : <span className="cuisine-photo cuisine-all"><ForkKnife size={44} weight="fill" /></span>}
               </button>
             );

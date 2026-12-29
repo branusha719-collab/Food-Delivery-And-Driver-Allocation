@@ -147,7 +147,7 @@ const Checkout = () => {
           <ul className="summary-items">
             {cart.items.map((item) => (
               <li key={item.id}>
-                <Photo src={item.image} name={item.name} className="summary-photo" />
+                <Photo src={item.image} fallback={item.image?.replace(/\/preview$/, '')} className="summary-photo" />
                 <span className="summary-name"><DietMark item={item} /> {item.name}</span>
                 <span className="stepper">
                   <button aria-label={`Remove one ${item.name}`} onClick={() => cart.setQuantity(item, item.quantity - 1)}>
