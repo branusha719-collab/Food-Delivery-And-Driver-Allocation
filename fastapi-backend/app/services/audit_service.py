@@ -70,7 +70,7 @@ def list_logs(db, page: int, limit: int, sort_by: str, sort_order: str,
     if start or end:
         query["at"] = {k: v for k, v in (("$gte", start), ("$lte", end)) if v}
     if search:
-        pattern = {"$regex": re.escape(search.strip()), "$options": "i"}
+        pattern = {"$regex": re.escape(search.replace("\0", "").strip()), "$options": "i"}
         query["$or"] = [{field: pattern} for field in ("actorName", "target", "detail")]
     rows, pagination = paginate(db.audit_logs, query, page, limit, sort_by, sort_order)
     fields = ("at", "actorName", "actorRole", "action", "target", "detail")

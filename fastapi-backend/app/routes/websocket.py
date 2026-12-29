@@ -49,13 +49,13 @@ async def order_updates(websocket: WebSocket, order_id: str):
         db = websocket.app.state.database
 
         # Verify that this user is allowed to access this order.
-        get_order(db, order_id, user)
+        order_id = str(get_order(db, order_id, user)["_id"])
 
     except Exception:
         await websocket.close(code=1008)
         return
 
-    await manager.connect(order_id, websocket)
+    await manager.connect(order_id, websocket, user)
 
     try:
         await websocket.send_json({

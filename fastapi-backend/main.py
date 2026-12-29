@@ -1,11 +1,12 @@
+import json
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, HTTPException
-from fastapi.encoders import jsonable_encoder
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 from app.routes.role_test import router as role_test_router
 from app.routes.restaurants import router as restaurants_router
 from app.routes.websocket import router as websocket_router
@@ -83,7 +84,7 @@ app.add_middleware(
 )
 
 
-# Consistent error response format
+# Consistent error response format. Starlette's HTTPException also covers FastAPI's own.
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
     return JSONResponse(
@@ -103,15 +104,16 @@ async def validation_exception_handler(
     request: Request,
     exc: RequestValidationError
 ):
-    return JSONResponse(
-        status_code=422,
-        content={
-            "success": False,
-            "message": "Invalid input data",
-            "errorCode": "VALIDATION_ERROR",
-            "data": jsonable_encoder(exc.errors(), custom_encoder={Exception: str})
-        }
-    )
+    # The rejected value is left out: it can be a password, or something JSON cannot hold (NaN).
+    errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]
+    content = {
+        "success": False,
+        "message": "Invalid input data",
+        "errorCode": "VALIDATION_ERROR",
+        "data": errors
+    }
+    # json.dumps escapes broken unicode, which JSONResponse cannot send.
+    return Response(json.dumps(content), status_code=422, media_type="application/json")
 
 
 app.include_router(auth_router)

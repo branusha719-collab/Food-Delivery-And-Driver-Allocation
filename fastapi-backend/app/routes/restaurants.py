@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Path, Request
 
 from app.utils.common import success, to_json
 
@@ -27,7 +27,7 @@ def get_restaurants(request: Request):
 
 
 @router.get("/restaurants/{restaurant_id}")
-def get_restaurant(restaurant_id: int, request: Request):
+def get_restaurant(request: Request, restaurant_id: int = Path(ge=0, le=999_999_999)):
     restaurant = request.app.state.database.restaurants.find_one(
         {"id": restaurant_id}, {"_id": 0})
     if not restaurant:
