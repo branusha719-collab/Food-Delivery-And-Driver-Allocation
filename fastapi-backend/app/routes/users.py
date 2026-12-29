@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from app.dependencies.auth import get_current_user, require_roles
 from app.schemas.records import ProfileUpdate, Role, UserCreate, UserUpdate
-from app.services import user_service
+from app.services import audit_service, user_service
 from app.services.auth_service import hash_password, verify_password
 from app.utils.common import paginate, success
 from app.utils.errors import ApiError
@@ -24,7 +24,9 @@ def update_my_profile(data: ProfileUpdate, request: Request,
         if not verify_password(data.currentPassword or "", user.get("password", "")):
             raise ApiError(400, "Current password is incorrect", "WRONG_PASSWORD")
         changes["password"] = hash_password(data.password)
-    updated = user_service.update(request.app.state.database, user, changes)
+    db = request.app.state.database
+    updated = user_service.update(db, user, changes)
+    audit_service.user_changed(db, user, user, updated)
     return success("Profile updated", user_service.view(updated))
 
 
@@ -57,6 +59,7 @@ def update_user(user_id: str, data: UserUpdate, request: Request,
     if target["_id"] == user["_id"] and (data.isActive is False or data.role not in (None, "admin")):
         raise ApiError(409, "You cannot remove your own admin access", "SELF_LOCKOUT")
     updated = user_service.update(db, target, data.model_dump())
+    audit_service.user_changed(db, user, target, updated)
     return success("User updated", user_service.view(updated))
 
 
@@ -68,4 +71,5 @@ def delete_user(user_id: str, request: Request, user: dict = Depends(admin_only)
     if target["_id"] == user["_id"]:
         raise ApiError(409, "You cannot delete your own account", "SELF_LOCKOUT")
     user_service.update(db, target, {"isActive": False})
+    audit_service.record(db, "USER_DELETED", user, audit_service.user_label(target))
     return success("User deactivated", None)

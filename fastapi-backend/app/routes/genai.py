@@ -10,7 +10,8 @@ from app.dependencies.auth import require_roles
 from app.ml.genai.assistant import GenAIService
 from app.ml.inference import MLInferenceService
 from app.routes.ml import get_ml_service
-from app.schemas.genai import AssistantQueryRequest, OpsBriefingRequest
+from app.schemas.genai import AssistantQueryRequest, ContentRequest, OpsBriefingRequest
+from app.services import content_service
 from app.utils.common import success
 from app.utils.errors import ApiError
 
@@ -117,3 +118,16 @@ def assistant(
         restaurant_id=data.restaurantId,
     )
     return success("Assistant response generated", result)
+
+
+@router.post("/content")
+def content(
+    data: ContentRequest,
+    request: Request,
+    user: dict = Depends(require_roles("restaurant", "admin")),
+    _rl: None = Depends(enforce_genai_rate_limit),
+    genai_service: GenAIService = Depends(get_genai_service),
+):
+    """Returns a draft only: nothing is saved."""
+    db = request.app.state.database
+    return success("Draft generated", content_service.create(db, genai_service.client, user, data))

@@ -4,7 +4,7 @@ import os
 
 from pymongo import ReturnDocument
 
-from app.services import allocation
+from app.services import allocation, audit_service
 from app.utils import order_status as S
 from app.utils.common import now, object_id
 from app.utils.errors import ApiError
@@ -176,7 +176,9 @@ def auto_allocate(db, order_id):
             logger.warning("Allocator returned ineligible driver %s; rejecting choice.", chosen)
             return None
         try:
-            return assign_driver(db, order_id, str(chosen), "auto-allocation")
+            assigned = assign_driver(db, order_id, str(chosen), "auto-allocation")
+            audit_service.driver_assigned(db, assigned)
+            return assigned
         except ApiError as error:
             if error.error_code != "DRIVER_UNAVAILABLE":
                 return None

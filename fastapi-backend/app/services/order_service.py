@@ -3,7 +3,7 @@ import os
 
 from pymongo import ReturnDocument
 
-from app.services import driver_service
+from app.services import audit_service, driver_service
 from app.utils import order_status as S
 from app.utils.common import now, object_id
 from app.utils.errors import ApiError
@@ -181,6 +181,7 @@ def cancel_order(db, order_id: str, reason: str | None, user: dict) -> dict:
     )
     if not before:
         raise ApiError(409, "Order changed, please retry", "ORDER_CONFLICT")
+    audit_service.record(db, "ORDER_CANCELLED", user, f"Order {order['_id']}", f"Was {current}")
 
     if before.get("driverId"):
         driver_service.record(db, order["_id"], before["driverId"], "CANCELLED")
@@ -218,6 +219,8 @@ def update_status(db, order_id: str, target: str, user: dict) -> dict:
     )
     if not updated:
         raise ApiError(409, "Order changed, please retry", "ORDER_CONFLICT")
+    audit_service.record(db, "ORDER_STATUS_CHANGED", user, f"Order {order['_id']}",
+                         f"{current} to {target}")
 
     driver_id = updated.get("driverId")
     if target == S.PICKED_UP:

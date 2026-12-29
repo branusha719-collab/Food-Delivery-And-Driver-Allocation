@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from app.dependencies.auth import require_roles
 from app.schemas.records import (DriverCreate, DriverUpdate, MenuItemIn, RestaurantIn,
                                  ReviewIn, ReviewUpdate)
-from app.services import order_service, user_service
+from app.services import audit_service, order_service, user_service
 from app.utils import order_status as S
 from app.utils.common import now, object_id, paginate, success
 from app.utils.errors import ApiError
@@ -81,6 +81,11 @@ def _item(restaurant: dict, item_id: str) -> dict:
     raise ApiError(404, "Menu item not found", "MENU_ITEM_NOT_FOUND")
 
 
+def _log_menu(db, action: str, user: dict, item: dict, restaurant: dict):
+    audit_service.record(db, action, user, f"Menu item {item.get('name')}",
+                         f"Restaurant {restaurant.get('name')}")
+
+
 @router.get("/restaurants/{restaurant_id}/menu-items")
 def list_menu_items(restaurant_id: str, request: Request):
     restaurant = _restaurant(_db(request), restaurant_id)
@@ -100,6 +105,7 @@ def create_menu_item(restaurant_id: str, data: MenuItemIn, request: Request,
     restaurant = _restaurant(db, restaurant_id, user)
     item = {"id": uuid.uuid4().hex[:12], **data.model_dump()}
     db.restaurants.update_one({"_id": restaurant["_id"]}, {"$push": {"menu": item}})
+    _log_menu(db, "MENU_ITEM_CREATED", user, item, restaurant)
     return success("Menu item created", item)
 
 
@@ -111,6 +117,7 @@ def update_menu_item(restaurant_id: str, item_id: str, data: MenuItemIn, request
     item = _item(restaurant, item_id)
     item.update(data.model_dump(exclude_unset=True))
     db.restaurants.update_one({"_id": restaurant["_id"]}, {"$set": {"menu": restaurant["menu"]}})
+    _log_menu(db, "MENU_ITEM_UPDATED", user, item, restaurant)
     return success("Menu item updated", item)
 
 
@@ -121,6 +128,7 @@ def delete_menu_item(restaurant_id: str, item_id: str, request: Request,
     restaurant = _restaurant(db, restaurant_id, user)
     item = _item(restaurant, item_id)
     db.restaurants.update_one({"_id": restaurant["_id"]}, {"$pull": {"menu": {"id": item["id"]}}})
+    _log_menu(db, "MENU_ITEM_DELETED", user, item, restaurant)
     return success("Menu item deleted", None)
 
 
@@ -152,13 +160,16 @@ def update_driver(driver_id: str, data: DriverUpdate, request: Request,
     db = _db(request)
     driver = user_service.find(db, driver_id, "driver")
     updated = user_service.update(db, driver, data.model_dump(exclude_unset=True))
+    audit_service.user_changed(db, user, driver, updated)
     return success("Driver updated", user_service.view(updated))
 
 
 @router.delete("/drivers/{driver_id}")
 def delete_driver(driver_id: str, request: Request, user: dict = Depends(admin_only)):
     db = _db(request)
-    user_service.update(db, user_service.find(db, driver_id, "driver"), {"isActive": False})
+    driver = user_service.find(db, driver_id, "driver")
+    user_service.update(db, driver, {"isActive": False})
+    audit_service.record(db, "USER_DELETED", user, audit_service.user_label(driver))
     return success("Driver deactivated", None)
 
 
