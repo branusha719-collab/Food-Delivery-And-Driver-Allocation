@@ -1,96 +1,192 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { CheckCircle, CookingPot, CarProfile, MapPinLine } from '@phosphor-icons/react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Check, Star, WarningCircle } from '@phosphor-icons/react';
+import RouteStrip from '../components/RouteStrip';
+import RateOrder from '../components/RateOrder';
+import { useAuth } from '../context/AuthContext';
+import { cancelOrder, features, getOrder } from '../services/api';
+import { watchOrders } from '../services/live';
+import { STEPS, clock, dayAndTime, isFinished, isStopped, money, stepIndex } from '../lib/order';
 import './OrderTracker.css';
+
+const VEHICLES = { BIKE: 'Bike', SCOOTER: 'Scooter', CAR: 'Car' };
+
+const headline = (order) => {
+  const { name } = order.restaurant;
+  const driver = order.driver?.name || 'Your driver';
+  switch (order.status) {
+    case 'PLACED': return ['Waiting for the restaurant', `${name} has your order and will confirm it shortly.`];
+    case 'RESTAURANT_ACCEPTED': return ['Order accepted', `${name} will start cooking soon.`];
+    case 'PREPARING': return ['Your food is being cooked', `The kitchen at ${name} is on it.`];
+    case 'READY': return ['Ready for pickup', "Your food is packed. We're finding a driver."];
+    case 'DRIVER_ASSIGNED': return ['Driver heading to the restaurant', `${driver} is collecting your order from ${name}.`];
+    case 'PICKED_UP': return ['On the way to you', `${driver} has your food. Keep ${money(order.total)} ready.`];
+    case 'DELIVERED': return ['Delivered', `Handed over at ${clock(order.times.DELIVERED)}. Enjoy your meal.`];
+    case 'REJECTED': return ["The restaurant couldn't take this order", 'Nothing will be delivered, and you have nothing to pay.'];
+    default: return ['Order cancelled', 'Nothing will be delivered, and you have nothing to pay.'];
+  }
+};
 
 const OrderTracker = () => {
   const { id } = useParams();
-  
-  // Realtime simulation state
-  const [statusIndex, setStatusIndex] = useState(0);
-  
-  const statuses = [
-    { label: "Order Placed", icon: <CheckCircle size={24} weight="fill" />, time: "12:30 PM" },
-    { label: "Preparing", icon: <CookingPot size={24} weight="fill" />, time: "12:35 PM" },
-    { label: "Driver Assigned", icon: <CarProfile size={24} weight="fill" />, time: "12:45 PM" },
-    { label: "Out for Delivery", icon: <MapPinLine size={24} weight="fill" />, time: "12:50 PM" },
-    { label: "Delivered", icon: <CheckCircle size={24} weight="fill" color="var(--tertiary)" />, time: "1:00 PM" }
-  ];
+  const { user, openSignIn } = useAuth();
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState(null);
+  const [live, setLive] = useState(null); // null until the first connection result
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
+  const load = useCallback(async () => {
+    try {
+      setOrder(await getOrder(id));
+      setError(null);
+    } catch (err) {
+      setError(err);
+    }
+  }, [id]);
+
+  // Reload when the person signs in, or opens a different order.
   useEffect(() => {
-    // Simulate real-time tracking progression
-    const interval = setInterval(() => {
-      setStatusIndex(prev => {
-        if (prev < statuses.length - 1) return prev + 1;
-        clearInterval(interval);
-        return prev;
-      });
-    }, 4000); // Progress every 4 seconds for demo
-    
-    return () => clearInterval(interval);
-  }, [statuses.length]);
+    setOrder(null);
+    load();
+  }, [load, user?.id]);
+
+  const finished = order ? isFinished(order.status) : false;
+  const loaded = Boolean(order);
+  useEffect(() => {
+    if (!loaded || finished) return undefined;
+    return watchOrders({ orderId: id, onChange: load, onConnection: setLive });
+  }, [id, load, loaded, finished]);
+
+  if (!order) {
+    if (!error) return <div className="tracker" aria-busy="true"><p>Loading your order…</p></div>;
+    const signedOut = error.status === 401;
+    return (
+      <div className="tracker tracker-empty">
+        <h1>{signedOut ? 'Sign in to track this order' : "We couldn't open this order"}</h1>
+        {!signedOut && <p>{error.message}</p>}
+        <div className="tracker-actions">
+          {signedOut
+            ? <button className="btn-primary" onClick={openSignIn}>Sign in</button>
+            : <button className="btn-primary" onClick={load}>Try again</button>}
+          <Link to="/profile/orders" className="btn-quiet">See your orders</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const [title, detail] = headline(order);
+  const current = stepIndex(order.status);
+  const canCancel = features.cancelOrder && ['PLACED', 'RESTAURANT_ACCEPTED'].includes(order.status);
+
+  const handleCancel = async () => {
+    setCancelling(true);
+    setCancelError('');
+    try {
+      await cancelOrder(order.id);
+    } catch (err) {
+      setCancelError(err.message);
+    }
+    await load();
+    setCancelling(false);
+    setConfirming(false);
+  };
 
   return (
-    <div className="order-tracker-page">
-      <div className="tracker-container card-level-1">
-        <div className="tracker-header">
-          <h2>Tracking Order #{id}</h2>
-          <span className="eta-badge">ETA: {statuses[statusIndex].time === "1:00 PM" ? "Delivered" : "15 mins"}</span>
+    <div className="tracker">
+      <section className="tracker-main">
+        <div aria-live="polite">
+          <h1>{title}</h1>
+          <p className="tracker-detail">{detail}</p>
         </div>
 
-        <div className="map-placeholder">
-          {/* In a real app, integrate Google Maps or Mapbox here */}
-          <div className="map-overlay">
-            {statusIndex >= 3 ? (
-              <div className="driver-marker pulse">🚗</div>
-            ) : (
-              <div className="restaurant-marker">🍳 Preparing at L'Atelier Bistro</div>
+        {isStopped(order.status) ? (
+          <>
+            {order.reason && (
+              <p className="notice notice-error"><WarningCircle size={20} weight="fill" /> Reason: {order.reason}</p>
             )}
-          </div>
-        </div>
+            <Link to="/" className="btn-primary">Find another restaurant</Link>
+          </>
+        ) : (
+          <>
+            <RouteStrip
+              status={order.status}
+              from={<strong>{order.restaurant.name}</strong>}
+              to={<><strong>Your address</strong>{order.address}</>}
+            />
 
-        <div className="timeline-container">
-          {statuses.map((status, index) => {
-            const isActive = index <= statusIndex;
-            const isCurrent = index === statusIndex;
-            return (
-              <div key={index} className={`timeline-step ${isActive ? 'active' : ''} ${isCurrent ? 'current' : ''}`}>
-                <div className="step-icon-wrapper">
-                  {status.icon}
-                  {index < statuses.length - 1 && <div className="step-line"></div>}
+            {!finished && (error || live === false) && (
+              <p className="notice" role="status">
+                Live updates are paused. This page still checks for changes every few seconds.
+              </p>
+            )}
+
+            {order.driver && (
+              <div className="tracker-driver">
+                <span className="tracker-initial" aria-hidden="true">{order.driver.name[0]}</span>
+                <div>
+                  <strong>{order.driver.name}</strong>
+                  <span>Your driver, on a {(VEHICLES[order.driver.vehicleType] || 'vehicle').toLowerCase()}</span>
                 </div>
-                <div className="step-content">
-                  <h4>{status.label}</h4>
-                  {isActive && <span className="step-time">{status.time}</span>}
-                </div>
+                {order.driver.rating > 0 && (
+                  <span className="tracker-rating"><Star size={16} weight="fill" /> {order.driver.rating.toFixed(1)}</span>
+                )}
               </div>
-            );
-          })}
-        </div>
+            )}
 
-        {statusIndex >= 2 && (
-          <div className="driver-info card-level-1">
-            <div className="driver-avatar">
-              <User size={32} weight="fill" />
-            </div>
-            <div className="driver-details">
-              <h4>Alex Smith</h4>
-              <p>Honda Civic • AB-1234</p>
-              <span className="driver-rating">★ 4.9</span>
-            </div>
-            <button className="btn-secondary call-btn">Contact</button>
-          </div>
+            {order.status === 'DELIVERED' && features.reviews && <RateOrder orderId={order.id} />}
+
+            <ol className="steps">
+              {STEPS.map((step, index) => {
+                const state = index < current || finished ? 'done' : index === current ? 'now' : 'next';
+                return (
+                  <li key={step.status} className={`step step-${state}`} aria-current={state === 'now' ? 'step' : undefined}>
+                    <span className="step-mark">{state === 'done' && <Check size={12} weight="bold" />}</span>
+                    <span className="step-label">{step.label}</span>
+                    {index <= current && order.times[step.status] && (
+                      <time dateTime={order.times[step.status].toISOString()}>{clock(order.times[step.status])}</time>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </>
         )}
-      </div>
+
+        {cancelError && <p className="notice notice-error" role="alert"><WarningCircle size={20} weight="fill" /> {cancelError}</p>}
+        {canCancel && (confirming ? (
+          <div className="tracker-actions">
+            <button className="btn-danger" onClick={handleCancel} disabled={cancelling}>
+              {cancelling ? 'Cancelling…' : 'Yes, cancel order'}
+            </button>
+            <button className="btn-quiet" onClick={() => setConfirming(false)} disabled={cancelling}>Keep order</button>
+          </div>
+        ) : (
+          <button className="btn-quiet" onClick={() => setConfirming(true)}>Cancel order</button>
+        ))}
+      </section>
+
+      <aside className="docket">
+        <h2>Order {order.code}</h2>
+        <p className="docket-meta">{order.restaurant.name}<br />{dayAndTime(order.placedAt)}</p>
+        <ul>
+          {order.items.map((item) => (
+            <li key={item.id}>
+              <span className="docket-qty">{item.quantity}</span>
+              <span>{item.name}</span>
+              <span className="docket-price">{money(item.total)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl>
+          <div><dt>Items</dt><dd>{money(order.subtotal)}</dd></div>
+          <div><dt>Delivery</dt><dd>{money(order.deliveryFee)}</dd></div>
+          <div className="docket-total"><dt>Total</dt><dd>{money(order.total)}</dd></div>
+        </dl>
+      </aside>
     </div>
   );
 };
-
-// Simple User icon for driver avatar fallback
-const User = ({size, weight}) => (
-  <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor">
-    <path d="M128,120a56,56,0,1,0-56-56A56.06,56.06,0,0,0,128,120Zm0-96a40,40,0,1,1-40,40A40,40,0,0,1,128,24ZM212.8,206.4a85.24,85.24,0,0,0-57.94-55.51,8,8,0,0,0-4,15.49A69.3,69.3,0,0,1,198,212.8a8,8,0,0,0,11.31-11.31Z"></path>
-  </svg>
-);
 
 export default OrderTracker;

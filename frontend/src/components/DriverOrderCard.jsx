@@ -1,133 +1,85 @@
-import React from "react";
-import {
-  MapPin,
-  Package,
-  CheckCircle,
-  User,
-} from "@phosphor-icons/react";
+import React, { useState } from 'react';
+import { NavigationArrow } from '@phosphor-icons/react';
+import RouteStrip from './RouteStrip';
+import { features } from '../services/api';
+import { money } from '../lib/order';
 
-const DriverOrderCard = ({
-  order,
-  accepted,
-  onAccept,
-  onStatusUpdate,
-  loading,
-}) => {
-  const isAssigned = order.status === "DRIVER_ASSIGNED";
-  const isPickedUp = order.status === "PICKED_UP";
-  const isDelivered = order.status === "DELIVERED";
+const directionsTo = (place) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
+
+const DriverOrderCard = ({ order, busy, onAccept, onDecline, onPickedUp, onDelivered }) => {
+  const [confirming, setConfirming] = useState(false);
+  const collected = order.status === 'PICKED_UP';
+  const needsAnswer = features.acceptDelivery && !collected && !order.accepted;
+  const { restaurant } = order;
+
+  const title = needsAnswer
+    ? `New delivery from ${restaurant.name}`
+    : collected ? 'Deliver to the customer' : `Collect from ${restaurant.name}`;
+  const destination = collected
+    ? order.address
+    : [restaurant.name, restaurant.address].filter(Boolean).join(', ');
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md">
-      <div className="mb-5 flex items-center justify-between border-b border-gray-100 pb-4">
+    <article className="job">
+      <header>
+        <h2>{title}</h2>
+        <span className="job-code">Order <strong>{order.code}</strong></span>
+      </header>
+
+      <RouteStrip
+        status={order.status}
+        from={<><strong>{restaurant.name}</strong>{restaurant.address}</>}
+        to={<><strong>Customer</strong>{order.address}</>}
+      />
+
+      <div className="job-info">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-            Order
-          </p>
-
-          <h3 className="mt-1 text-xl font-bold text-gray-900">
-            #{order._id?.slice(-6).toUpperCase()}
-          </h3>
+          <h3>{collected ? 'In the bag' : 'Check the bag'}</h3>
+          <ul>
+            {order.items.map((item) => (
+              <li key={item.id}><strong>{item.quantity}</strong> {item.name}</li>
+            ))}
+          </ul>
         </div>
-
-        <span
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-            isAssigned
-              ? "bg-blue-100 text-blue-700"
-              : isPickedUp
-              ? "bg-orange-100 text-orange-700"
-              : "bg-green-100 text-green-700"
-          }`}
-        >
-          {order.status.replaceAll("_", " ")}
-        </span>
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
-            <User size={21} weight="duotone" />
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-gray-400">Customer</p>
-            <p className="mt-1 break-words font-medium text-gray-800">
-              {order.customerId}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
-            <MapPin size={21} weight="duotone" />
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-gray-400">
-              Delivery Address
-            </p>
-            <p className="mt-1 break-words font-medium text-gray-800">
-              {order.deliveryAddress}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
-            <Package size={21} weight="duotone" />
-          </div>
-
-          <div>
-            <p className="text-xs font-medium text-gray-400">Order Total</p>
-            <p className="mt-1 text-lg font-bold text-gray-900">
-              ₹{((order.totalAmount || 0) / 100).toFixed(2)}
-            </p>
-          </div>
+        <div>
+          <h3>Collect on delivery</h3>
+          <p className="job-amount">{money(order.total)}</p>
         </div>
       </div>
 
-      <div className="mt-6 border-t border-gray-100 pt-5">
-        {isAssigned && !accepted && (
-          <button
-            onClick={() => onAccept(order._id)}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <CheckCircle size={20} weight="bold" />
-            {loading ? "Processing..." : "Accept Delivery"}
+      <div className="job-actions">
+        {needsAnswer && (
+          <>
+            <button className="btn-primary" disabled={busy} onClick={() => onAccept(order)}>Accept delivery</button>
+            <button className="btn-quiet" disabled={busy} onClick={() => onDecline(order)}>Decline</button>
+          </>
+        )}
+        {!needsAnswer && !collected && (
+          <button className="btn-primary" disabled={busy} onClick={() => onPickedUp(order)}>
+            I've picked it up
           </button>
         )}
-
-        {isAssigned && accepted && (
-          <button
-            onClick={() => onStatusUpdate(order._id, "PICKED_UP")}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Package size={20} weight="bold" />
-            {loading ? "Updating..." : "Mark Picked Up"}
+        {collected && !confirming && (
+          <button className="btn-primary" disabled={busy} onClick={() => setConfirming(true)}>
+            Mark as delivered
           </button>
         )}
-
-        {isPickedUp && (
-          <button
-            onClick={() => onStatusUpdate(order._id, "DELIVERED")}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <CheckCircle size={20} weight="bold" />
-            {loading ? "Updating..." : "Mark Delivered"}
-          </button>
+        {collected && confirming && (
+          <>
+            <button className="btn-primary" disabled={busy} onClick={() => onDelivered(order)}>
+              Yes, it's delivered
+            </button>
+            <button className="btn-quiet" disabled={busy} onClick={() => setConfirming(false)}>Not yet</button>
+          </>
         )}
-
-        {isDelivered && (
-          <div className="flex items-center justify-center gap-2 rounded-xl bg-green-50 px-4 py-3 font-semibold text-green-700">
-            <CheckCircle size={20} weight="fill" />
-            Delivery Completed
-          </div>
+        {!needsAnswer && !confirming && (
+          <a className="btn-quiet" href={directionsTo(destination)} target="_blank" rel="noreferrer">
+            <NavigationArrow size={18} weight="fill" /> Directions
+          </a>
         )}
       </div>
-    </div>
+    </article>
   );
 };
 

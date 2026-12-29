@@ -1,63 +1,129 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Receipt, Clock, Star, MapPin, CaretRight, MagnifyingGlass } from '@phosphor-icons/react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { WarningCircle } from '@phosphor-icons/react';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { getMyOrders, getRestaurantOfOrder } from '../services/api';
+import { watchOrders } from '../services/live';
+import { dayAndTime, isFinished, money, statusLabel } from '../lib/order';
 import './ProfilePages.css';
 
-const MOCK_ORDERS = [
-  { id: 'ORD-7821', restaurant: 'La Trattoria', items: ['Chilli prawn linguine', 'Lasagne'], total: 47.98, date: '2026-09-18', status: 'Delivered', rating: 5 },
-  { id: 'ORD-6453', restaurant: 'Ocean\'s Catch', items: ['Garides Saganaki', 'Fish pie'], total: 35.98, date: '2026-09-15', status: 'Delivered', rating: 4 },
-  { id: 'ORD-5190', restaurant: 'Spice Route', items: ['Chicken Basquaise'], total: 33.99, date: '2026-09-12', status: 'Delivered', rating: null },
-  { id: 'ORD-4877', restaurant: 'The Green Bowl', items: ['Vegan banh mi', 'Vegan Lasagna'], total: 37.98, date: '2026-09-10', status: 'Cancelled', rating: null },
-  { id: 'ORD-3201', restaurant: 'Sweet Treats Patisserie', items: ['Apam balik', 'Alfajores'], total: 62.98, date: '2026-09-05', status: 'Delivered', rating: 5 },
-];
-
 const Orders = () => {
-  const [filter, setFilter] = useState('all');
+  const { user, openSignIn } = useAuth();
+  const cart = useCart();
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState('active');
+  const [orders, setOrders] = useState(null);
+  const [error, setError] = useState('');
+  const [reordering, setReordering] = useState(null);
+  const userId = user?.id;
 
-  const filtered = MOCK_ORDERS.filter(o => {
-    if (filter === 'all') return true;
-    return o.status.toLowerCase() === filter;
-  });
+  const load = useCallback(async () => {
+    try {
+      setOrders(await getMyOrders());
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    setOrders(null);
+    if (!userId) return undefined;
+    load();
+    return watchOrders({ onChange: load });
+  }, [userId, load]);
+
+  // Rebuilds the cart from today's menu, so prices and availability are current.
+  const reorder = async (order) => {
+    setReordering(order.id);
+    setError('');
+    try {
+      const restaurant = await getRestaurantOfOrder(order);
+      const lines = order.items.flatMap(({ id, quantity }) => {
+        const dish = restaurant.menu.find((item) => item.id === id && item.available);
+        return dish ? [{ id, name: dish.name, price: dish.price, quantity }] : [];
+      });
+      if (lines.length < order.items.length) {
+        throw new Error(`Some of these dishes aren't available at ${restaurant.name} right now. Open the menu to choose others.`);
+      }
+      cart.replace(restaurant, lines);
+      navigate('/order/checkout');
+    } catch (err) {
+      setError(err.message);
+      setReordering(null);
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="profile-page">
+        <div className="profile-page-header">
+          <h1>Your orders</h1>
+          <p className="subtitle">Sign in to see your orders and track deliveries.</p>
+        </div>
+        <button className="btn-primary" onClick={openSignIn}>Sign in</button>
+      </div>
+    );
+  }
+
+  const shown = (orders || []).filter((o) => isFinished(o.status) === (filter === 'history'));
 
   return (
     <div className="profile-page">
       <div className="profile-page-header">
-        <h1>Your Orders</h1>
-        <p className="subtitle">Track, reorder, and review your past meals</p>
+        <h1>Your orders</h1>
       </div>
 
       <div className="orders-filters">
-        {['all', 'delivered', 'cancelled'].map(f => (
-          <button key={f} className={`order-filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-            {f.charAt(0).toUpperCase() + f.slice(1)}
+        {[['active', 'In progress'], ['history', 'Past orders']].map(([value, label]) => (
+          <button key={value} aria-pressed={filter === value}
+            className={`order-filter-btn ${filter === value ? 'active' : ''}`} onClick={() => setFilter(value)}>
+            {label}
           </button>
         ))}
       </div>
 
+      {error && (
+        <p className="notice notice-error orders-error" role="alert"><WarningCircle size={20} weight="fill" /> {error}</p>
+      )}
+      {!orders && !error && <p>Loading your orders…</p>}
+      {orders && shown.length === 0 && (
+        <div className="orders-empty">
+          <h3>{filter === 'active' ? 'Nothing on its way' : 'No past orders yet'}</h3>
+          <p>{filter === 'active' ? 'Orders show up here as soon as you place them.' : 'Delivered and cancelled orders are kept here.'}</p>
+          <Link to="/" className="btn-primary">Find something to eat</Link>
+        </div>
+      )}
+
       <div className="orders-list">
-        {filtered.map(order => (
+        {shown.map((order) => (
           <div key={order.id} className="order-card">
             <div className="order-card-top">
               <div className="order-restaurant-info">
-                <h3>{order.restaurant}</h3>
-                <span className={`order-status ${order.status.toLowerCase()}`}>{order.status}</span>
+                <h3>{order.restaurant.name}</h3>
+                <span className={`order-status ${order.status.toLowerCase()}`}>{statusLabel(order.status)}</span>
               </div>
-              <span className="order-date">{new Date(order.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+              <span className="order-date">{dayAndTime(order.placedAt)}</span>
             </div>
             <div className="order-items-list">
-              {order.items.map((item, i) => (
-                <span key={i} className="order-item-name">{item}</span>
+              {order.items.map((item) => (
+                <span key={item.id} className="order-item-name">{item.quantity} × {item.name}</span>
               ))}
             </div>
             <div className="order-card-bottom">
-              <span className="order-total">${order.total.toFixed(2)}</span>
-              <span className="order-id">{order.id}</span>
+              <span className="order-total">{money(order.total)}</span>
+              <span className="order-id">Order {order.code}</span>
               <div className="order-actions">
-                {order.status === 'Delivered' && !order.rating && (
-                  <button className="btn-rate">Rate Order</button>
-                )}
-                {order.status === 'Delivered' && (
-                  <button className="btn-reorder">Reorder</button>
+                {filter === 'active' ? (
+                  <Link to={`/order/${order.id}`} className="btn-primary">Track order</Link>
+                ) : (
+                  <>
+                    <Link to={`/order/${order.id}`} className="btn-quiet">Details</Link>
+                    <button className="btn-primary" disabled={reordering === order.id} onClick={() => reorder(order)}>
+                      {reordering === order.id ? 'Checking menu…' : 'Order again'}
+                    </button>
+                  </>
                 )}
               </div>
             </div>

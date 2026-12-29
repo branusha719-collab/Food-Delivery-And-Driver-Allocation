@@ -1,336 +1,180 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { CheckCircle, SignOut, WarningCircle } from '@phosphor-icons/react';
+import DriverOrderCard from '../components/DriverOrderCard';
+import { useAuth } from '../context/AuthContext';
 import {
-  Bicycle,
-  Clock,
-  Package,
-  Power,
-  MapPin,
-  CheckCircle,
-  WarningCircle,
-} from "@phosphor-icons/react";
+  acceptDelivery, declineDelivery, driverIdOf, getAssignedOrders,
+  getDriverProfile, updateDriverAvailability, updateOrderStatus,
+} from '../services/driverApi';
+import { watchOrders } from '../services/live';
+import { clock, isToday } from '../lib/order';
+import './Driver.css';
 
-import DriverOrderCard from "../components/DriverOrderCard";
-import {
-  getAssignedOrders,
-  getStoredUser,
-  updateOrderStatus,
-  getDriverProfile,
-  updateDriverAvailability,
-} from "../services/driverApi";
+const Dashboard = ({ user, logout }) => {
+  const [online, setOnline] = useState(null); // null: the server couldn't tell us
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [orders, setOrders] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [message, setMessage] = useState(null); // { text, isError }
+  const [loadError, setLoadError] = useState('');
+  const knownIds = useRef(null);
 
-const DriverDashboard = () => {
-  const [online, setOnline] = useState(false);
-  const [orders, setOrders] = useState([]);
-  const [acceptedOrders, setAcceptedOrders] = useState({});
-  const [loading, setLoading] = useState(false);
-  const [activeOrderId, setActiveOrderId] = useState(null);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const say = (text) => setMessage({ text, isError: false });
+  const fail = (err) => setMessage({ text: err.message, isError: true });
 
-  const user = getStoredUser();
-
-  const loadOrders = useCallback(async () => {
+  const load = useCallback(async () => {
     try {
-      setError("");
-
-      const data = await getAssignedOrders();
-      setOrders(data);
+      const latest = await getAssignedOrders(user);
+      const assigned = latest.filter((o) => o.status === 'DRIVER_ASSIGNED');
+      const isNew = knownIds.current && assigned.find((o) => !knownIds.current.has(o.id));
+      if (isNew) setMessage({ text: `New delivery from ${isNew.restaurant.name}.`, isError: false });
+      knownIds.current = new Set(latest.map((o) => o.id));
+      setOrders(latest);
+      setLoadError('');
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Unable to load assigned orders."
-      );
+      setLoadError(err.message);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    const initializeDashboard = async () => {
-      const storedUser = getStoredUser();
+    getDriverProfile()
+      .then((profile) => setOnline(Boolean(profile.isOnline)))
+      .catch(() => setOnline(null))
+      .finally(() => setProfileLoaded(true));
+    load();
+    return watchOrders({ driverId: driverIdOf(user), onChange: load });
+  }, [user, load]);
 
-      if (!storedUser || storedUser.role !== "driver") {
-        window.location.href = "/driver/login";
-        return;
-      }
+  const active = (orders || [])
+    .filter((o) => o.status === 'DRIVER_ASSIGNED' || o.status === 'PICKED_UP')
+    // Food already in the bag comes first, then the longest waiting.
+    .sort((a, b) => (b.status === 'PICKED_UP') - (a.status === 'PICKED_UP') || a.placedAt - b.placedAt);
+  const deliveredToday = (orders || [])
+    .filter((o) => o.status === 'DELIVERED' && isToday(o.times.DELIVERED))
+    .sort((a, b) => b.times.DELIVERED - a.times.DELIVERED);
 
-      try {
-        const profile = await getDriverProfile();
-        setOnline(Boolean(profile?.isOnline));
-      } catch (err) {
-        console.error("Unable to load driver profile:", err);
-      }
+  // Keeps the count visible when the driver is in another tab.
+  useEffect(() => {
+    const title = document.title;
+    document.title = active.length ? `(${active.length}) Deliveries – Foodgy` : 'Deliveries – Foodgy';
+    return () => { document.title = title; };
+  }, [active.length]);
 
-      await loadOrders();
-    };
-
-    initializeDashboard();
-  }, [loadOrders]);
-
-  const handleAccept = (orderId) => {
-    setAcceptedOrders((previous) => ({
-      ...previous,
-      [orderId]: true,
-    }));
-
-    setSuccess("Delivery accepted successfully.");
-
-    setTimeout(() => {
-      setSuccess("");
-    }, 3000);
-  };
-
-  const handleStatusUpdate = async (orderId, status) => {
+  const act = async (order, action, done) => {
+    setBusyId(order.id);
     try {
-      setLoading(true);
-      setActiveOrderId(orderId);
-      setError("");
-      setSuccess("");
-
-      await updateOrderStatus(orderId, status);
-
-      setSuccess(
-        status === "PICKED_UP"
-          ? "Order marked as picked up."
-          : "Order marked as delivered."
-      );
-
-      await loadOrders();
-
-      setAcceptedOrders((previous) => {
-        const updated = { ...previous };
-        delete updated[orderId];
-        return updated;
-      });
+      await action(order.id);
+      say(done);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Unable to update order status."
-      );
-    } finally {
-      setLoading(false);
-      setActiveOrderId(null);
+      fail(err);
     }
+    await load();
+    setBusyId(null);
   };
 
   const toggleOnline = async () => {
+    setBusyId('availability');
     try {
-      setLoading(true);
-      setError("");
-      setSuccess("");
-
-      const newStatus = !online;
-
-      const driver = await updateDriverAvailability(newStatus);
-
-      setOnline(Boolean(driver?.isOnline));
-
-      setSuccess(
-        newStatus
-          ? "You are now online and ready to accept deliveries."
-          : "You are now offline."
-      );
-
-      setTimeout(() => {
-        setSuccess("");
-      }, 3000);
+      const driver = await updateDriverAvailability(!online);
+      setOnline(Boolean(driver.isOnline));
+      setMessage(null);
+      await load();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Unable to update availability."
-      );
-    } finally {
-      setLoading(false);
+      fail(err);
     }
+    setBusyId(null);
   };
 
-  const assignedOrders = orders.filter(
-    (order) =>
-      order.status === "DRIVER_ASSIGNED" ||
-      order.status === "PICKED_UP"
-  );
-
-  const deliveredOrders = orders.filter(
-    (order) => order.status === "DELIVERED"
-  );
-
-  const pickedUpOrders = orders.filter(
-    (order) => order.status === "PICKED_UP"
-  );
-
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="mb-1 text-sm font-medium text-orange-500">
-              Delivery Partner
-            </p>
+    <div className="driver">
+      <header className="driver-bar">
+        <span className="brand-logo-text">Foodgy</span>
+        <span className="driver-name">{user.name}</span>
+        <button className="driver-signout" onClick={logout}>
+          <SignOut size={20} /> <span>Sign out</span>
+        </button>
+      </header>
 
-            <h1 className="text-3xl font-bold text-gray-900">
-              Driver Dashboard
-            </h1>
-
-            <p className="mt-1 text-gray-500">
-              Welcome back{user?.name ? `, ${user.name}` : ""}.
-            </p>
-          </div>
-
-          <button
-            onClick={toggleOnline}
-            disabled={loading}
-            className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition ${
-              online
-                ? "bg-green-600 text-white hover:bg-green-700"
-                : "bg-gray-800 text-white hover:bg-gray-900"
-            } ${
-              loading
-                ? "cursor-not-allowed opacity-60"
-                : ""
-            }`}
-          >
-            <Power size={20} weight="bold" />
-
-            {online ? "Online" : "Go Online"}
-          </button>
-        </div>
-
-        {success && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-700">
-            <CheckCircle size={20} weight="fill" />
-            {success}
-          </div>
-        )}
-
-        {error && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
-            <WarningCircle size={20} weight="fill" />
-            {error}
-          </div>
-        )}
-
-        {!online && (
-          <div className="mb-6 rounded-2xl border border-yellow-200 bg-yellow-50 p-5">
-            <div className="flex items-start gap-3">
-              <Clock
-                size={24}
-                weight="fill"
-                className="mt-0.5 text-yellow-600"
-              />
-
-              <div>
-                <h3 className="font-semibold text-yellow-800">
-                  You are currently offline
-                </h3>
-
-                <p className="mt-1 text-sm text-yellow-700">
-                  Go online to start accepting delivery assignments.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
-              <Package size={24} weight="fill" />
-            </div>
-
-            <p className="text-sm text-gray-500">
-              Active Deliveries
-            </p>
-
-            <p className="mt-1 text-2xl font-bold text-gray-900">
-              {assignedOrders.length}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-              <Bicycle size={24} weight="fill" />
-            </div>
-
-            <p className="text-sm text-gray-500">
-              Picked Up
-            </p>
-
-            <p className="mt-1 text-2xl font-bold text-gray-900">
-              {pickedUpOrders.length}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-600">
-              <CheckCircle size={24} weight="fill" />
-            </div>
-
-            <p className="text-sm text-gray-500">
-              Completed
-            </p>
-
-            <p className="mt-1 text-2xl font-bold text-gray-900">
-              {deliveredOrders.length}
-            </p>
-          </div>
-        </div>
-
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">
-              Assigned Deliveries
-            </h2>
-
-            <p className="mt-1 text-sm text-gray-500">
-              Manage your active delivery orders.
-            </p>
-          </div>
-
-          <button
-            onClick={loadOrders}
-            disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Refresh
-          </button>
-        </div>
-
-        {assignedOrders.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
-            <MapPin
-              size={42}
-              weight="duotone"
-              className="mx-auto mb-3 text-gray-400"
-            />
-
-            <h3 className="text-lg font-semibold text-gray-800">
-              No active deliveries
-            </h3>
-
-            <p className="mt-1 text-sm text-gray-500">
-              New delivery assignments will appear here.
-            </p>
-          </div>
+      <main className="driver-main">
+        {profileLoaded && (online === null ? (
+          <p className="notice">
+            Your online status isn't available from the server right now. Deliveries assigned to you still appear here.
+          </p>
         ) : (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {assignedOrders.map((order) => (
-              <DriverOrderCard
-                key={order._id}
-                order={order}
-                accepted={Boolean(acceptedOrders[order._id])}
-                onAccept={handleAccept}
-                onStatusUpdate={handleStatusUpdate}
-                loading={
-                  loading && activeOrderId === order._id
-                }
-              />
-            ))}
-          </div>
+          <section className={`shift ${online ? 'shift-on' : ''}`}>
+            <div>
+              <h1>{online ? "You're online" : "You're offline"}</h1>
+              <p>{online ? 'New deliveries are sent to you automatically.' : 'Go online to get deliveries.'}</p>
+            </div>
+            <button role="switch" aria-checked={online} aria-label="Online" className="shift-switch"
+              onClick={toggleOnline} disabled={busyId === 'availability'}>
+              <span />
+            </button>
+          </section>
+        ))}
+
+        <div role="status">
+          {message && (
+            <p className={`notice ${message.isError ? 'notice-error' : 'notice-ok'}`}>
+              {message.isError ? <WarningCircle size={20} weight="fill" /> : <CheckCircle size={20} weight="fill" />}
+              {message.text}
+            </p>
+          )}
+        </div>
+        {loadError && (
+          <p className="notice notice-error" role="alert">
+            <WarningCircle size={20} weight="fill" />
+            <span>{loadError} <button className="link-button" onClick={load}>Try again</button></span>
+          </p>
         )}
-      </div>
+
+        {!orders && !loadError && <p>Loading your deliveries…</p>}
+
+        {orders && active.length === 0 && (
+          <section className="driver-empty">
+            <h2>No deliveries right now</h2>
+            <p>{online === false
+              ? "You won't get any until you go online."
+              : 'The next one will show up here by itself. No need to refresh.'}</p>
+          </section>
+        )}
+
+        {active.map((order) => (
+          <DriverOrderCard
+            key={`${order.id}-${order.status}`}
+            order={order}
+            busy={busyId === order.id}
+            onAccept={(o) => act(o, acceptDelivery, `Accepted. Head to ${o.restaurant.name}.`)}
+            onDecline={(o) => act(o, declineDelivery, "Declined. We'll offer it to another driver.")}
+            onPickedUp={(o) => act(o, (id) => updateOrderStatus(id, 'PICKED_UP'), 'Picked up. The customer can see you’re on the way.')}
+            onDelivered={(o) => act(o, (id) => updateOrderStatus(id, 'DELIVERED'), `Order ${o.code} delivered.`)}
+          />
+        ))}
+
+        {deliveredToday.length > 0 && (
+          <section className="driver-done">
+            <h2>Delivered today: {deliveredToday.length}</h2>
+            <ul>
+              {deliveredToday.map((order) => (
+                <li key={order.id}>
+                  <time>{clock(order.times.DELIVERED)}</time>
+                  <span><strong>{order.restaurant.name}</strong>{order.address}</span>
+                  <span className="job-code">{order.code}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </main>
     </div>
   );
+};
+
+const DriverDashboard = () => {
+  const { user, logout } = useAuth();
+  if (user?.role !== 'driver') return <Navigate to="/driver/login" replace />;
+  return <Dashboard user={user} logout={logout} />;
 };
 
 export default DriverDashboard;
