@@ -249,7 +249,7 @@ These are the roles in our proposal. The Git history shows who committed which f
 2. Use exact addresses and live traffic instead of area centres and estimates.
 3. Add managed backups and a second server before any real use.
 4. Compare prompt versions on a fixed set of questions.
-5. Add automated tests for the customer app, and test on real phones, Safari and Firefox.
+5. Add automated tests for the customer app, and test on real phones and a real Safari.
 
 ## 14. Conclusion
 
