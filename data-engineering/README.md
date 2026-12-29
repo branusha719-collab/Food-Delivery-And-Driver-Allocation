@@ -105,7 +105,7 @@ file with only orders. To see the right format, run the sample and use its own o
 MongoDB is good for the app. PostgreSQL is good for questions such as "which restaurant earns the
 most?". The easiest way is Docker. In the repo's main folder, with `POSTGRES_PASSWORD` in `.env`:
 
-    docker compose up -d
+    docker compose up -d --build
     docker compose run --rm --build etl
     docker compose run --rm etl python -m pipeline.verify
     docker compose exec postgres psql -U app -d analytics -f /sql/examples.sql
@@ -126,7 +126,7 @@ old rows, so nothing doubles, and if it fails halfway the old data stays. The ta
 ### Demo data for a presentation
 
 An empty app is hard to present. This fills MongoDB with 400 orders from the past 30 days, 25
-customers, 12 drivers and some reviews:
+customers, 12 drivers and some reviews (after `docker compose up -d --build`):
 
     docker compose run --rm seed
     docker compose run --rm seed python -m app.scripts.seed_demo
