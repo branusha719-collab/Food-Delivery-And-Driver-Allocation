@@ -1,17 +1,39 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useDialog } from '../lib/useDialog';
 
 const CartContext = createContext();
 const KEY = 'foodgy_cart';
 const EMPTY = { restaurant: null, items: [] };
+const MAX_QUANTITY = 50; // the server's limit for one dish
 
 export const useCart = () => useContext(CartContext);
 
 const readCart = () => {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || EMPTY;
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return saved?.items?.length ? saved : EMPTY;
   } catch {
     return EMPTY;
   }
+};
+
+const ReplaceCart = ({ from, to, onKeep, onReplace }) => {
+  const ref = useDialog(onKeep);
+  return (
+    <div className="modal-overlay" onClick={onKeep}>
+      <div ref={ref} className="modal-box" role="dialog" aria-modal="true" aria-labelledby="replace-title"
+        onClick={(e) => e.stopPropagation()}>
+        <h3 id="replace-title">Start a new cart?</h3>
+        <p className="modal-text">
+          Your cart has items from {from}. Adding this clears them and starts an order from {to}.
+        </p>
+        <div className="modal-actions">
+          <button className="btn-quiet" onClick={onKeep}>Keep my cart</button>
+          <button className="btn-primary" onClick={onReplace}>Start new cart</button>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 /** One cart, from one restaurant at a time. It survives a page refresh. */
@@ -21,10 +43,17 @@ export const CartProvider = ({ children }) => {
 
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(cart)); }, [cart]);
 
+  // Keep a second tab in step, so it can't overwrite this cart with an old one.
+  useEffect(() => {
+    const update = (event) => { if (event.key === KEY) setCart(readCart()); };
+    window.addEventListener('storage', update);
+    return () => window.removeEventListener('storage', update);
+  }, []);
+
   const setQuantity = (item, quantity) =>
     setCart((current) => {
       const items = current.items
-        .map((i) => (i.id === item.id ? { ...i, quantity } : i))
+        .map((i) => (i.id === item.id ? { ...i, quantity: Math.min(quantity, MAX_QUANTITY) } : i))
         .filter((i) => i.quantity > 0);
       return items.length ? { ...current, items } : EMPTY;
     });
@@ -58,22 +87,8 @@ export const CartProvider = ({ children }) => {
     <CartContext.Provider value={value}>
       {children}
       {pending && (
-        <div className="modal-overlay" onClick={() => setPending(null)}>
-          <div className="modal-box" role="dialog" aria-modal="true" aria-labelledby="replace-title"
-            onClick={(e) => e.stopPropagation()}>
-            <h3 id="replace-title">Start a new cart?</h3>
-            <p className="modal-text">
-              Your cart has items from {cart.restaurant?.name}. Adding this clears them and starts
-              an order from {pending.restaurant.name}.
-            </p>
-            <div className="modal-actions">
-              <button className="btn-quiet" onClick={() => setPending(null)}>Keep my cart</button>
-              <button className="btn-primary" autoFocus onClick={() => { setCart(pending); setPending(null); }}>
-                Start new cart
-              </button>
-            </div>
-          </div>
-        </div>
+        <ReplaceCart from={cart.restaurant?.name} to={pending.restaurant.name}
+          onKeep={() => setPending(null)} onReplace={() => { setCart(pending); setPending(null); }} />
       )}
     </CartContext.Provider>
   );

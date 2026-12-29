@@ -97,7 +97,7 @@ const Dashboard = ({ user, logout }) => {
       <header className="driver-bar">
         <span className="brand-logo-text">Foodgy</span>
         <span className="driver-name">{user.name}</span>
-        <button className="driver-signout" onClick={logout}>
+        <button className="driver-signout" aria-label="Sign out" onClick={logout}>
           <SignOut size={20} /> <span>Sign out</span>
         </button>
       </header>

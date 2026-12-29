@@ -9,7 +9,8 @@
   margin-top: 100px;
 }
 
-.empty-cart h2 {
+.empty-cart h1 {
+  font-size: 24px;
   margin-bottom: var(--spacing-lg);
   color: var(--on-surface-variant);
 }
@@ -58,6 +59,11 @@
   accent-color: var(--primary);
 }
 
+.address-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .address-option strong {
   display: block;
 }
@@ -79,6 +85,11 @@
 
 .address-form .wide {
   grid-column: 1 / -1;
+}
+
+.address-form .btn-quiet {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
 .checkout-summary {
@@ -122,6 +133,7 @@
 }
 
 .summary-name {
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 

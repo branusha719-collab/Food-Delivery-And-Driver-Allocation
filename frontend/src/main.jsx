@@ -12,7 +12,8 @@ import { CartProvider } from './context/CartContext'
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <MotionConfig reducedMotion="user">
-    <BrowserRouter>
+    {/* Without transitions, fast typing in the search box (kept in the URL) loses no letters. */}
+    <BrowserRouter useTransitions={false}>
       <AuthProvider>
         <CartProvider>
           <App />

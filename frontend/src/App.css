@@ -11,12 +11,13 @@
   max-width: 1600px;
   margin: 0 auto;
   width: 100%;
+  padding-bottom: 96px; /* The page can scroll clear of the chat button */
 }
 
 @media (max-width: 1024px) {
   .main-content {
     padding-top: 130px; /* Account for wrapped header on mobile */
-    padding-bottom: 70px; /* Account for bottom nav */
+    padding-bottom: 160px; /* Account for bottom nav and chat button */
   }
 }
 

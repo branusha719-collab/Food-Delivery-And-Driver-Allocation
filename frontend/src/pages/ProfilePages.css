@@ -30,6 +30,14 @@
   color: var(--on-surface-variant);
 }
 
+.empty-state svg {
+  margin: 0 auto;
+}
+
+.empty-state .btn-primary {
+  margin-top: 20px;
+}
+
 .empty-state h3 {
   margin-top: 16px;
   font-size: 20px;
@@ -41,23 +49,6 @@
   font-size: 14px;
 }
 
-.btn-primary-link {
-  display: inline-block;
-  margin-top: 20px;
-  padding: 12px 28px;
-  background: var(--on-surface);
-  color: var(--surface-container-lowest);
-  border-radius: var(--rounded-full);
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-  transition: opacity 0.2s;
-}
-
-.btn-primary-link:hover {
-  opacity: 0.85;
-}
-
 /* ===== Orders Page ===== */
 .orders-filters {
   display: flex;
@@ -66,6 +57,7 @@
 }
 
 .order-filter-btn {
+  min-height: 40px;
   padding: 8px 20px;
   border: 1px solid var(--outline-variant);
   border-radius: var(--rounded-full);
@@ -110,8 +102,9 @@
 
 .order-restaurant-info {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
 }
 
 .order-restaurant-info h3 {
@@ -120,6 +113,7 @@
 }
 
 .order-status {
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
   padding: 3px 10px;
@@ -259,8 +253,8 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   background: rgba(255,255,255,0.9);
   border: none;
   border-radius: var(--rounded-full);
@@ -268,7 +262,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #ef4444;
+  color: #ba1a1a;
   transition: background 0.2s;
 }
 
@@ -334,71 +328,6 @@
   background: var(--surface-container);
 }
 
-/* ===== Payments Page ===== */
-.payments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: var(--spacing-lg);
-}
-
-.payment-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  background: var(--surface-container-lowest);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-lg);
-  transition: box-shadow 0.2s;
-}
-
-.payment-card.default {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
-}
-
-.payment-card:hover {
-  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-}
-
-.payment-icon {
-  color: var(--on-surface-variant);
-}
-
-.payment-details {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.payment-label {
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.payment-expiry {
-  font-size: 13px;
-  color: var(--on-surface-variant);
-}
-
-.payment-default-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #16a34a;
-  margin-top: 2px;
-}
-
-.payment-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .btn-set-default {
   padding: 6px 14px;
   border: 1px solid var(--outline-variant);
@@ -415,9 +344,9 @@
   background: var(--surface-container-low);
 }
 
-.btn-remove-payment, .btn-remove-addr, .btn-edit-addr {
-  width: 32px;
-  height: 32px;
+.btn-remove-addr, .btn-edit-addr {
+  width: 40px;
+  height: 40px;
   border: none;
   background: transparent;
   border-radius: var(--rounded-full);
@@ -429,16 +358,16 @@
   transition: all 0.2s;
 }
 
-.btn-remove-payment:hover, .btn-remove-addr:hover {
-  background: #fee2e2;
-  color: #ef4444;
+.btn-remove-addr:hover {
+  background: var(--error-container);
+  color: var(--on-error-container);
 }
 
 .btn-edit-addr:hover {
   background: var(--surface-container-low);
 }
 
-.btn-add-payment {
+.btn-add-address {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -456,13 +385,13 @@
   margin-bottom: var(--spacing-xl);
 }
 
-.btn-add-payment:hover {
+.btn-add-address:hover {
   border-color: var(--primary);
   background: var(--surface-container-low);
 }
 
-/* ===== Add Form (Payments & Addresses) ===== */
-.add-payment-form {
+/* ===== Address Form ===== */
+.address-card-form {
   background: var(--surface-container-lowest);
   border: 1px solid var(--outline-variant);
   border-radius: var(--rounded-lg);
@@ -470,7 +399,7 @@
   margin-bottom: var(--spacing-xl);
 }
 
-.add-payment-form h3 {
+.address-card-form h3 {
   font-size: 18px;
   font-weight: 600;
   margin-bottom: 20px;
@@ -513,99 +442,12 @@
 
 .form-field input:focus,
 .form-field select:focus {
-  outline: none;
   border-color: var(--primary);
 }
 
 .form-actions {
   display: flex;
   gap: 12px;
-}
-
-.btn-save {
-  padding: 12px 28px;
-  background: var(--on-surface);
-  color: var(--surface-container-lowest);
-  border: none;
-  border-radius: var(--rounded-full);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.btn-save:hover {
-  opacity: 0.85;
-}
-
-.btn-cancel {
-  padding: 12px 28px;
-  background: transparent;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-full);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--on-surface);
-  transition: background 0.2s;
-}
-
-.btn-cancel:hover {
-  background: var(--surface-container-low);
-}
-
-/* ===== Wallet ===== */
-.wallet-section {
-  margin-top: var(--spacing-xl);
-}
-
-.wallet-section h2 {
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-
-.wallet-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border-radius: var(--rounded-lg);
-  color: white;
-}
-
-.wallet-balance {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.wallet-amount {
-  display: block;
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.wallet-label {
-  font-size: 12px;
-  opacity: 0.7;
-}
-
-.btn-add-money {
-  padding: 10px 20px;
-  background: rgba(255,255,255,0.15);
-  border: 1px solid rgba(255,255,255,0.3);
-  border-radius: var(--rounded-full);
-  color: white;
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.btn-add-money:hover {
-  background: rgba(255,255,255,0.25);
 }
 
 /* ===== Addresses Page ===== */
@@ -638,6 +480,7 @@
 }
 
 .address-details {
+  overflow-wrap: anywhere;
   flex: 1;
   min-width: 0;
 }
@@ -660,7 +503,7 @@
   gap: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #16a34a;
+  color: var(--success);
 }
 
 .address-full {
@@ -732,6 +575,7 @@
 
 .settings-row {
   display: flex;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
@@ -743,79 +587,26 @@
 }
 
 .settings-row-label {
+  display: block;
   font-weight: 600;
   font-size: 15px;
 }
 
 .settings-row-desc {
+  display: block;
   font-size: 13px;
   color: var(--on-surface-variant);
   margin-top: 2px;
 }
 
 .settings-row-value {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
   color: var(--on-surface-variant);
-}
-
-.settings-row-edit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.settings-input {
-  padding: 8px 12px;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-md);
-  font-size: 14px;
-  font-family: var(--font-body);
-  width: 200px;
-}
-
-.settings-input:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.btn-edit-sm {
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: transparent;
-  border-radius: var(--rounded-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--on-surface-variant);
-  transition: background 0.2s;
-}
-
-.btn-edit-sm:hover {
-  background: var(--surface-container-low);
-}
-
-.btn-save-sm {
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: var(--on-surface);
-  color: white;
-  border-radius: var(--rounded-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
 }
 
 /* Toggle Switch */
-.toggle-row {
-  cursor: default;
-}
-
 .toggle-switch {
   position: relative;
   width: 48px;
@@ -836,7 +627,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--outline-variant);
+  background-color: var(--outline);
   border-radius: 26px;
   transition: 0.3s;
 }
@@ -848,9 +639,14 @@
   width: 20px;
   left: 3px;
   bottom: 3px;
-  background-color: white;
+  background-color: var(--surface-container-lowest);
   border-radius: 50%;
   transition: 0.3s;
+}
+
+.toggle-switch input:focus-visible + .toggle-slider {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .toggle-switch input:checked + .toggle-slider {
@@ -859,53 +655,6 @@
 
 .toggle-switch input:checked + .toggle-slider::before {
   transform: translateX(22px);
-}
-
-.settings-select {
-  padding: 8px 14px;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-md);
-  font-size: 14px;
-  font-family: var(--font-body);
-  background: var(--surface-container-low);
-  color: var(--on-surface);
-  cursor: pointer;
-}
-
-.settings-select:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.settings-action-btn {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 16px 20px;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--outline-variant);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--on-surface);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.settings-action-btn:last-child {
-  border-bottom: none;
-}
-
-.settings-action-btn:hover {
-  background: var(--surface-container-low);
-}
-
-.settings-action-btn.danger {
-  color: #ef4444;
-}
-
-.settings-action-btn.danger:hover {
-  background: #fef2f2;
 }
 
 /* ===== Mobile Responsiveness ===== */
@@ -926,10 +675,6 @@
     grid-column: span 1;
   }
 
-  .favorites-grid {
-    grid-template-columns: 1fr;
-  }
-
   .order-card-top {
     flex-direction: column;
     gap: 8px;
@@ -939,28 +684,14 @@
     flex-wrap: wrap;
   }
 
-  .payment-card, .address-card {
+  .address-card {
     flex-wrap: wrap;
   }
 
-  .payment-actions, .address-actions {
+  .address-actions {
     width: 100%;
     justify-content: flex-end;
     margin-top: 8px;
-  }
-
-  .wallet-card {
-    flex-direction: column;
-    gap: 16px;
-    text-align: center;
-  }
-
-  .wallet-balance {
-    flex-direction: column;
-  }
-
-  .settings-input {
-    width: 140px;
   }
 
   .address-type-picker {

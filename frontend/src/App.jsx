@@ -11,7 +11,6 @@ import Checkout from './pages/Checkout'
 import OrderTracker from './pages/OrderTracker'
 import Orders from './pages/Orders'
 import Favorites from './pages/Favorites'
-import Payments from './pages/Payments'
 import Addresses from './pages/Addresses'
 import Settings from './pages/Settings'
 import DriverDashboard from './pages/DriverDashboard'
@@ -47,7 +46,6 @@ function App() {
         {/* Profile Routes */}
         <Route path="/profile/orders" element={<Orders />} />
         <Route path="/profile/favorites" element={<Favorites />} />
-        <Route path="/profile/payments" element={<Payments />} />
         <Route path="/profile/addresses" element={<Addresses />} />
         <Route path="/profile/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />

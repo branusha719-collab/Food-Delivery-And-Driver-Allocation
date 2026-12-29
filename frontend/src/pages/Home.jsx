@@ -7,12 +7,13 @@ import Photo from '../components/Photo';
 import { getRestaurants } from '../services/api';
 import './Home.css';
 
+const scrollStyle = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 const maxMinutes = (r) => parseInt(r.deliveryTime.split('-')[1], 10);
 
 const FILTERS = [
   { id: 'top_rated', label: 'Rated 4.5 and up', has: (r) => r.rating, test: (r) => r.rating >= 4.5 },
-  { id: 'fast_delivery', label: 'Under 30 minutes', has: (r) => r.deliveryTime, test: (r) => maxMinutes(r) <= 30 },
-  { id: 'free_delivery', label: 'Free delivery', has: (r) => r.offer, test: (r) => r.offer === 'Free Delivery' }
+  { id: 'fast_delivery', label: 'Under 30 minutes', has: (r) => r.deliveryTime, test: (r) => maxMinutes(r) <= 30 }
 ];
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -84,7 +85,7 @@ const Home = () => {
 
   return (
     <div className="home-page">
-      {!query && <Hero dishes={heroDishes} onStart={() => listRef.current.scrollIntoView({ behavior: 'smooth' })} />}
+      {!query && <Hero dishes={heroDishes} onStart={() => listRef.current.scrollIntoView({ behavior: scrollStyle() })} />}
 
       {cuisines.length > 1 && (
         <section className="cuisines" aria-label="Cuisines">
@@ -119,7 +120,8 @@ const Home = () => {
       )}
 
       <section className="restaurants-section" ref={listRef}>
-        <h2 className="section-title">{query ? `Results for “${params.get('q').trim()}”` : 'Restaurants'}</h2>
+        {query ? <h1 className="section-title">Results for “{params.get('q').trim()}”</h1>
+          : <h2 className="section-title">Restaurants</h2>}
 
         {error && (
           <p className="notice notice-error" role="alert">

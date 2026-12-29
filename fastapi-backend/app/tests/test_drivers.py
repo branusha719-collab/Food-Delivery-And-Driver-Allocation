@@ -114,3 +114,10 @@ def test_allocator_is_pluggable_and_failures_are_contained(world, monkeypatch):
 
     monkeypatch.setattr(allocation, "select_driver", broken)
     assert world.ready_order()["status"] == "READY"
+
+
+def test_customer_sees_who_is_delivering_but_no_contact_details(world):
+    world.driver()
+    order_id = world.ready_order()["_id"]
+    shown = world.call("GET", f"/api/orders/{order_id}", world.customer)["data"]["driver"]
+    assert shown["name"] and set(shown) <= {"name", "vehicleType", "rating"}

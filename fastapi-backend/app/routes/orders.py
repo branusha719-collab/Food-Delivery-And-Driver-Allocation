@@ -68,7 +68,12 @@ def _list(db, user, params: ListParams, filters: dict):
 
 
 def _one(db, message, order):
-    return success(message, order_service.with_restaurants(db, [order])[0])
+    body = order_service.with_restaurants(db, [order])[0]
+    if order.get("driverId"):
+        # Only what the order page shows: no phone, email or location.
+        body["driver"] = db.users.find_one({"_id": object_id(str(order["driverId"]))},
+                                           {"_id": 0, "name": 1, "vehicleType": 1, "rating": 1})
+    return success(message, body)
 
 
 @router.post("/orders", status_code=201)
