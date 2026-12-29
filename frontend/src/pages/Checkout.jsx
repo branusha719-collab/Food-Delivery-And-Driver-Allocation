@@ -19,11 +19,11 @@ const AddressForm = ({ onDone }) => {
     <form className="address-form" onSubmit={(e) => { e.preventDefault(); addAddress(fields); onDone(); }}>
       <label className="field wide">
         Flat, building and street
-        <input required minLength={5} autoComplete="street-address" {...bind('address')} />
+        <input required minLength={5} maxLength={200} pattern=".*\S.*" title="Enter your address" autoComplete="street-address" {...bind('address')} />
       </label>
       <label className="field">
         City
-        <input required autoComplete="address-level2" {...bind('city')} />
+        <input required maxLength={60} pattern=".*\S.*" title="Enter your city" autoComplete="address-level2" {...bind('city')} />
       </label>
       <label className="field">
         PIN code
@@ -64,7 +64,7 @@ const Checkout = () => {
   if (cart.items.length === 0) {
     return (
       <div className="checkout-page empty-cart">
-        <h2>Your cart is empty</h2>
+        <h1>Your cart is empty</h1>
         <Link className="btn-primary" to="/">Find something to eat</Link>
       </div>
     );

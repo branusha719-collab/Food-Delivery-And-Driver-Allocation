@@ -14,6 +14,7 @@
 }
 
 :root {
+  --success: #1f7a4d;
   --surface: #f7f7f5;
   --surface-dim: #d7dae3;
   --surface-bright: #ffffff;
@@ -69,6 +70,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+  --success: #6fd8a0;
   --surface: #10141a;
   --surface-dim: #10141a;
   --surface-bright: #363941;
@@ -304,7 +307,7 @@ input:-webkit-autofill:focus {
 }
 
 .rate-stars button {
-  padding: 4px;
+  padding: 10px;
   background: none;
   border: none;
   color: var(--secondary);

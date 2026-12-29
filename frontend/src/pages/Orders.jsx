@@ -85,7 +85,8 @@ const Orders = () => {
       </div>
 
       {error && (
-        <p className="notice notice-error orders-error" role="alert"><WarningCircle size={20} weight="fill" /> {error}</p>
+        <p className="notice notice-error orders-error" role="alert"><WarningCircle size={20} weight="fill" />
+          <span>{error} {!orders && <button className="link-button" onClick={load}>Try again</button>}</span></p>
       )}
       {!orders && !error && <p>Loading your orders…</p>}
       {orders && shown.length === 0 && (

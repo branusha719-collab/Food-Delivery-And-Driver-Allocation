@@ -20,7 +20,7 @@ const Favorites = () => {
           <Heart size={64} weight="thin" />
           <h3>No favorites yet</h3>
           <p>Open a restaurant and tap the heart to save it here.</p>
-          <Link to="/" className="btn-primary-link">See restaurants</Link>
+          <Link to="/" className="btn-primary">See restaurants</Link>
         </div>
       ) : (
         <div className="favorites-grid">

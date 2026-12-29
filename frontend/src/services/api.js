@@ -52,6 +52,7 @@ export async function request(path, { method = 'GET', body } = {}) {
     // An expired session: let the app sign the person out.
     if (response.status === 401 && token && !path.startsWith('/api/auth/')) {
       window.dispatchEvent(new Event('foodgy-session-expired'));
+      throw new ApiError('Your session has ended. Sign in again to continue.', 401);
     }
     throw new ApiError(result.message || 'Something went wrong. Try again.', response.status);
   }
@@ -108,7 +109,8 @@ const fromFastApi = (raw) => ({
   rating: Number(raw.rating) || null,
   deliveryTime: raw.deliveryTime || '',
   distance: raw.distance || '',
-  offer: raw.badge || '',
+  // Every order has a delivery fee, so "Free Delivery" from the sample data isn't shown.
+  offer: raw.badge === 'Free Delivery' ? '' : raw.badge || '',
   menu: (raw.menu || []).map((item) => toMenuItem(item, item.price)),
 });
 

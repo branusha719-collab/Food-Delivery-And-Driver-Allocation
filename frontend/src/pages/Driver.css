@@ -80,7 +80,7 @@
   padding: 4px;
   border: none;
   border-radius: 22px;
-  background: var(--on-surface-variant);
+  background: var(--outline);
   cursor: pointer;
   transition: background 0.2s;
 }

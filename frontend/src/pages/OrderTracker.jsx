@@ -87,7 +87,8 @@ const OrderTracker = () => {
     try {
       await cancelOrder(order.id);
     } catch (err) {
-      setCancelError(err.message);
+      setCancelError(err.status === 409
+        ? "The restaurant has already started on this order, so it can't be cancelled." : err.message);
     }
     await load();
     setCancelling(false);
