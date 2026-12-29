@@ -55,5 +55,42 @@ services:
     environment: *api-env
     command: ["python", "-m", "app.scripts.seed_restaurants"]
 
+  # Analysis database. The app never uses it, so api and web don't wait for it.
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set POSTGRES_PASSWORD}
+      POSTGRES_DB: analytics
+    # Small settings, so it also fits on a server with 1-2 GB of memory.
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "work_mem=4MB",
+              "-c", "maintenance_work_mem=32MB", "-c", "max_connections=20"]
+    mem_limit: 256m
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./data-engineering/sql:/sql:ro
+    # No "ports": only reachable by the other containers.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "analytics"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+  # Copies clean data from MongoDB to PostgreSQL. Runs only when asked:
+  #   docker compose run --rm etl
+  etl:
+    build: ./data-engineering
+    image: ${IMAGE_PREFIX:-food-delivery}-etl:${IMAGE_TAG:-local}
+    profiles: [tools]
+    depends_on:
+      mongo: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    environment:
+      MONGODB_URL: mongodb://app:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/analytics
+
 volumes:
   mongo-data:
+  postgres-data:
