@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Clock, Heart, MapPin, Minus, Plus, Star } from '@phosphor-icons/react';
+import { ArrowRight, Heart, Minus, Plus, Star } from '@phosphor-icons/react';
 import Photo from '../components/Photo';
 import { useCart } from '../context/CartContext';
 import { getRestaurant } from '../services/api';
@@ -38,7 +38,7 @@ const Restaurant = () => {
   if (!restaurant) {
     return (
       <div className="restaurant-page" role="status" aria-label="Loading menu">
-        <div className="skeleton restaurant-hero" />
+        <div className="skeleton kitchen-skeleton" />
         <div className="menu-section menu-grid">
           {Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton menu-skeleton" />)}
         </div>
@@ -52,30 +52,32 @@ const Restaurant = () => {
 
   return (
     <div className="restaurant-page">
-      <div className="restaurant-hero">
-        <Photo key={restaurant.id} src={restaurant.image} fallback={restaurant.menu[0]?.image}
-          name={restaurant.name} className="hero-img" />
-        <div className="restaurant-info-card card-level-1">
-          <div className="info-header">
+      <header className="kitchen bleed">
+        <div className="kitchen-inner">
+          <div className="kitchen-copy">
             <h1>{restaurant.name}</h1>
-            {restaurant.rating && (
-              <div className="rating-badge large"><Star size={16} weight="fill" /> {restaurant.rating}</div>
-            )}
-            <button className="favorite-btn" aria-pressed={isFavorite}
-              aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
-              onClick={() => toggleFavorite(restaurant)}>
-              <Heart size={24} weight={isFavorite ? 'fill' : 'regular'} />
-            </button>
+            <p>
+              {[restaurant.cuisine || restaurant.description, restaurant.deliveryTime, restaurant.address
+                || (restaurant.distance && `${restaurant.distance} away`)].filter(Boolean).join(', ')}
+            </p>
+            <div className="kitchen-actions">
+              {restaurant.rating && <span className="kitchen-rating"><Star size={20} weight="fill" /> {restaurant.rating}</span>}
+              <button className="favorite-btn" aria-pressed={isFavorite} onClick={() => toggleFavorite(restaurant)}>
+                <Heart size={22} weight={isFavorite ? 'fill' : 'bold'} /> {isFavorite ? 'Saved' : 'Save'}
+              </button>
+            </div>
           </div>
-          <p className="cuisine-tags">{restaurant.description}</p>
-          <div className="info-meta">
-            {(restaurant.address || restaurant.distance) && (
-              <span><MapPin size={16} /> {restaurant.address || `${restaurant.distance} away`}</span>
-            )}
-            {restaurant.deliveryTime && <span><Clock size={16} /> {restaurant.deliveryTime}</span>}
+          <div className="kitchen-plates" aria-hidden="true">
+            {restaurant.menu.filter((item) => item.image).slice(0, 3).map((item, index) => (
+              <motion.div key={item.id} className={`kitchen-plate kitchen-plate-${index}`}
+                initial={{ x: 260, rotate: 120 }} animate={{ x: 0, rotate: 0 }}
+                transition={{ delay: index * 0.09, type: 'spring', stiffness: 70, damping: 14 }}>
+                <Photo src={item.image.replace(/\/preview$/, '')} fallback={item.image} name={item.name} className="kitchen-photo" />
+              </motion.div>
+            ))}
           </div>
         </div>
-      </div>
+      </header>
 
       <div className="menu-section">
         {categories.length > 1 && (
@@ -92,25 +94,21 @@ const Restaurant = () => {
         {menu.length === 0 && <p>This restaurant hasn't added any dishes yet.</p>}
 
         <div className="menu-grid">
-          {menu.map((item, index) => {
+          {menu.map((item) => {
             const quantity = cart.restaurant?.id === restaurant.id ? cart.quantityOf(item.id) : 0;
             return (
-              <motion.div key={item.id}
-                className={`menu-item-card card-level-1 ${item.available ? '' : 'sold-out'} ${item.image ? '' : 'no-photo'}`}
-                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                transition={{ delay: (index % 3) * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
-                <div className="menu-item-content">
-                  {item.dietary && (
-                    <div className="dietary-badge" data-type={item.dietary} title={item.dietary}>
-                      <div className="inner-dot"></div>
-                    </div>
-                  )}
-                  <h3>{item.name}</h3>
-                  <p className="item-price">{money(item.price)}</p>
-                  <p className="item-desc">{item.description}</p>
-                </div>
-                <div className="menu-item-image">
-                  {item.image && <Photo src={item.image} name={item.name} className="menu-photo" />}
+              <article key={item.id} className={`menu-item-card ${item.available ? '' : 'sold-out'}`}>
+                <Photo src={(item.image || '').replace(/\/preview$/, '')} fallback={item.image} name={item.name} className="menu-photo" />
+                <h3>{item.name}</h3>
+                {item.dietary && (
+                  <p className="item-diet">
+                    <span className="dietary-badge" data-type={item.dietary}><span className="inner-dot" /></span>
+                    {item.dietary === 'Veg' ? 'Vegetarian' : 'Not vegetarian'}
+                  </p>
+                )}
+                <p className="item-desc">{item.description}</p>
+                <div className="item-foot">
+                  <span className="item-price">{money(item.price)}</span>
                   {!item.available ? (
                     <span className="sold-out-label">Sold out</span>
                   ) : quantity === 0 ? (
@@ -129,7 +127,7 @@ const Restaurant = () => {
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </article>
             );
           })}
         </div>

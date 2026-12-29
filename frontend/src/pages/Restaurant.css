@@ -2,71 +2,9 @@
   padding-bottom: 80px; /* Space for floating cart */
 }
 
-.restaurant-hero {
-  position: relative;
-  height: 340px;
-  width: 100%;
-}
-
-.hero-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.restaurant-info-card {
-  position: absolute;
-  bottom: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 90%;
-  max-width: 800px;
-  padding: var(--spacing-lg) var(--spacing-xl);
-  border-radius: var(--rounded-xl);
-  text-align: center;
-}
-
-.info-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xs);
-}
-
-.info-header h1 {
-  font-size: 36px;
-}
-
-.rating-badge.large {
-  font-size: 16px;
-  padding: 4px 10px;
-}
-
-.cuisine-tags {
-  font-size: 16px;
-  color: var(--on-surface-variant);
-  margin-bottom: var(--spacing-md);
-}
-
-.info-meta {
-  display: flex;
-  justify-content: center;
-  gap: var(--spacing-xl);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--on-surface);
-}
-
-.info-meta span {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
 .menu-section {
-  max-width: 1400px;
-  margin: 100px auto 0;
+  max-width: 1880px;
+  margin: 64px auto 0;
   padding: 0 var(--spacing-xl);
 }
 
@@ -75,128 +13,7 @@
   flex-wrap: wrap;
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-xl);
-  justify-content: center;
-}
-
-.menu-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
-  gap: var(--spacing-lg);
-}
-
-.menu-item-card {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--spacing-md);
-  transition: box-shadow 0.2s;
-}
-
-.menu-item-card:hover {
-  box-shadow: 0 16px 36px -8px rgba(30, 34, 41, 0.08);
-}
-
-.menu-item-content {
-  flex: 1;
-  padding-right: var(--spacing-md);
-}
-
-.dietary-badge {
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--outline);
-  border-radius: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--spacing-xs);
-}
-
-.dietary-badge[data-type="Veg"] {
-  border-color: var(--tertiary);
-}
-
-.dietary-badge[data-type="Veg"] .inner-dot {
-  background-color: var(--tertiary);
-}
-
-.dietary-badge[data-type="Non-Veg"] {
-  border-color: #8D5B4C; /* Brown */
-}
-
-.dietary-badge[data-type="Non-Veg"] .inner-dot {
-  background-color: #8D5B4C;
-}
-
-.inner-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.menu-item-content h3 {
-  font-size: 18px;
-  margin-bottom: 4px;
-}
-
-.item-price {
-  font-family: var(--font-display);
-  font-weight: 600;
-  color: var(--on-surface);
-  margin-bottom: var(--spacing-sm);
-}
-
-.item-desc {
-  font-size: 14px;
-  color: var(--on-surface-variant);
-  line-height: 1.4;
-}
-
-.menu-skeleton {
-  height: 172px;
-  border-radius: var(--rounded-lg);
-}
-
-.menu-item-image {
-  position: relative;
-  width: 140px;
-  height: 140px;
-  flex-shrink: 0;
-}
-
-.menu-item-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--rounded-md);
-}
-
-.add-btn {
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--surface-container-lowest);
-  border: 1px solid var(--outline-variant);
-  color: var(--primary);
-  font-weight: 700;
-  font-size: 14px;
-  padding: 10px 20px;
-  border-radius: var(--rounded-full);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(30,34,41, 0.1);
-  transition: all 0.2s;
-}
-
-.add-btn:hover {
-  background-color: var(--primary);
-  color: var(--on-primary);
-}
-
-.add-btn:active {
-  transform: translateX(-50%) scale(0.95);
+  justify-content: flex-start;
 }
 
 .floating-cart {
@@ -241,50 +58,6 @@
   border-radius: var(--rounded-full);
 }
 
-/* Swiggy/Zomato-style quantity control on menu items */
-.qty-control-btn {
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  background: var(--primary);
-  border-radius: var(--rounded-full, 999px);
-  animation: pop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 4px 12px rgba(30,34,41, 0.15);
-  overflow: hidden;
-}
-
-.qty-control-btn button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 10px 14px;
-  color: var(--on-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
-}
-
-.qty-control-btn button:hover {
-  background: rgba(255,255,255,0.15);
-}
-
-.qty-control-btn button:active {
-  background: rgba(255,255,255,0.25);
-}
-
-.qty-control-btn .qty-value {
-  padding: 0 6px;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--on-primary);
-  min-width: 20px;
-  text-align: center;
-}
-
 .restaurant-message {
   max-width: 640px;
   margin: 0 auto;
@@ -295,84 +68,286 @@
   margin: 8px 0 24px;
 }
 
+@keyframes pop {
+  from { scale: 0.8; }
+}
+
+.kitchen {
+  overflow: hidden;
+  background: #ffc42e;
+  color: #3a0d28;
+}
+
+.kitchen-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 1880px;
+  min-height: 400px;
+  margin: 0 auto;
+  padding: 48px var(--spacing-xl);
+}
+
+.kitchen-copy {
+  position: relative;
+  z-index: 1;
+  width: 50%;
+}
+
+.kitchen h1 {
+  font-size: clamp(44px, 6vw, 110px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.kitchen p {
+  margin: 20px 0 26px;
+  font-size: 19px;
+}
+
+.kitchen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kitchen-rating,
 .favorite-btn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: var(--rounded-full);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.kitchen-rating {
+  background: #3a0d28;
+  color: #ffc42e;
+}
+
+.favorite-btn {
+  border: 2px solid #3a0d28;
   background: none;
-  border: none;
-  border-radius: 50%;
-  color: var(--primary);
+  color: #3a0d28;
   cursor: pointer;
 }
 
-.menu-photo.photo-fallback {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--rounded-md);
+.favorite-btn[aria-pressed='true'] {
+  background: #d4420c;
+  border-color: #d4420c;
+  color: #fff;
 }
 
-.sold-out .menu-item-content,
-.sold-out .menu-photo {
-  opacity: 0.6;
+.kitchen :focus-visible {
+  outline-color: #3a0d28;
+}
+
+.kitchen-plates {
+  position: absolute;
+  inset: 0 0 0 50%;
+}
+
+.kitchen-plate {
+  position: absolute;
+  aspect-ratio: 1;
+}
+
+.kitchen-plate-0 { width: 400px; top: 40px; left: 24%; z-index: 1; }
+.kitchen-plate-1 { width: 250px; top: -70px; left: 2%; }
+.kitchen-plate-2 { width: 280px; bottom: -80px; right: -2%; }
+
+.kitchen-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 10px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 30px 50px -26px rgba(90, 40, 0, 0.7);
+}
+
+.kitchen-skeleton {
+  height: 400px;
+  border-radius: 0;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 44px 28px;
+}
+
+.menu-skeleton {
+  height: 360px;
+  border-radius: 24px;
+}
+
+.menu-item-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.menu-photo {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 24px;
+}
+
+.menu-item-card h3 {
+  margin: 16px 0 6px;
+  font-size: 22px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.item-diet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--on-surface-variant);
+}
+
+.dietary-badge {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #a3401f;
+  border-radius: 3px;
+  color: #a3401f;
+}
+
+.dietary-badge[data-type='Veg'] {
+  border-color: #1f7a4d;
+  color: #1f7a4d;
+}
+
+.inner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.item-desc {
+  flex: 1;
+  margin: 8px 0 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.item-price {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.add-btn,
+.qty-control-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  border: none;
+  border-radius: var(--rounded-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.add-btn {
+  padding: 0 22px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.add-btn:active {
+  transform: scale(0.94);
+}
+
+.qty-control-btn {
+  gap: 0;
+  animation: pop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qty-control-btn button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.qty-value {
+  min-width: 22px;
+  text-align: center;
+}
+
+.sold-out .menu-photo,
+.sold-out .item-price {
+  opacity: 0.5;
 }
 
 .sold-out-label {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 6px;
-  text-align: center;
-  font-size: 14px;
   font-weight: 700;
-  background: var(--surface-container-highest);
-}
-
-/* Dishes without a photo only need room for the button */
-.no-photo .menu-item-image {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: 124px;
-  height: auto;
-}
-
-.no-photo .add-btn,
-.no-photo .qty-control-btn,
-.no-photo .sold-out-label {
-  position: static;
-  transform: none;
+  color: var(--on-surface-variant);
 }
 
 @media (max-width: 1024px) {
-  .restaurant-hero {
-    height: 260px;
-  }
-
-  .restaurant-info-card {
-    padding: var(--spacing-md);
-  }
-
-  .info-header h1 {
-    font-size: 26px;
-  }
-
-  .info-meta {
-    flex-wrap: wrap;
-    gap: 4px var(--spacing-md);
-  }
-
   .menu-section {
-    margin-top: 72px;
     padding: 0 var(--spacing-md);
   }
 
-  /* Sit above the bottom navigation */
+  .kitchen-inner {
+    padding-inline: var(--spacing-md);
+  }
+
   .floating-cart {
-    bottom: 84px;
+    bottom: 92px; /* above the bottom bar */
   }
 }
 
-@keyframes pop {
-  from { scale: 0.8; }
+@media (max-width: 760px) {
+  .kitchen-inner {
+    display: block;
+    min-height: 0;
+    padding: 32px 20px 210px;
+  }
+
+  .kitchen-copy {
+    width: 100%;
+  }
+
+  .kitchen-plates {
+    inset: auto 0 0;
+    height: 190px;
+  }
+
+  .kitchen-plate-0 { width: 210px; top: 10px; left: calc(50% - 105px); }
+  .kitchen-plate-1 { width: 140px; top: 50px; left: -30px; }
+  .kitchen-plate-2 { width: 140px; top: 50px; right: -30px; bottom: auto; }
+
+  .kitchen-photo {
+    border-width: 6px;
+  }
 }

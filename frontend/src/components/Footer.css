@@ -1,6 +1,6 @@
 .site-footer {
-  background: #1d1916;
-  color: #d9d3cd;
+  background: #3a0d28;
+  color: #e6cddb;
 }
 
 .footer-inner {
@@ -17,7 +17,7 @@
   font-size: 44px;
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: #ff8a5c;
+  color: #ffc42e;
 }
 
 .site-footer h2 {
@@ -34,7 +34,7 @@
 
 .site-footer .footer-note {
   font-size: 14px;
-  color: #b3aaa2;
+  color: #cfb0c1;
 }
 
 .site-footer nav {
@@ -48,7 +48,7 @@
 }
 
 .site-footer nav a:hover {
-  color: #ff8a5c;
+  color: #ffc42e;
 }
 
 @media (max-width: 1024px) {
