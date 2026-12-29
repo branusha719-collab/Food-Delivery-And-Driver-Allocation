@@ -25,6 +25,12 @@ def _reset_genai_service(monkeypatch):
         delattr(app.state, "genai_service")
 
 
+def test_phone_redaction_keeps_database_ids():
+    order_id = "6b336c88429441645bae2761"
+    assert sanitize_text(f"Order {order_id}, call 9876543210") == (
+        f"Order {order_id}, call [REDACTED_PHONE]")
+
+
 def test_pii_sanitizer_strips_keys_and_patterns():
     raw = {
         "orderId": "ord123",
