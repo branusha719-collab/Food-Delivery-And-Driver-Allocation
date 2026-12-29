@@ -1,0 +1,74 @@
+.logo {
+  display: inline-block;
+  color: inherit;
+  line-height: 0;
+}
+
+.logo svg {
+  width: auto;
+  height: 1.42em;
+  overflow: visible; /* the pin jumps out of the word */
+}
+
+.logo-letter { fill: currentColor; }
+.logo-tip, .logo-bun { fill: #ffab1a; }
+.logo-patty { fill: #a3401f; }
+.logo-leaf { fill: #3fa34d; }
+.logo-seeds { fill: none; stroke: #fff4d9; stroke-width: 5; stroke-linecap: round; }
+.logo-ring { fill: none; stroke: #ffab1a; stroke-width: 6; opacity: 0; }
+
+.logo-pin, .logo-bun, .logo-leaf, .logo-patty, .logo-ring, .logo-letter {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.logo-ring { transform-origin: 50% 50%; }
+
+/* Up, layers apart, stacked again, and down on the map */
+.logo-play .logo-pin { animation: logo-pin 1.5s both; }
+.logo-play .logo-bun { animation: logo-bun 1.5s both; }
+.logo-play .logo-leaf { animation: logo-leaf 1.5s both; }
+.logo-play .logo-patty { animation: logo-patty 1.5s both; }
+.logo-play .logo-ring { animation: logo-ring 1.5s both; }
+.logo-play .logo-letter { animation: logo-letter 0.4s calc(0.96s + var(--order) * 0.045s) ease-in-out; }
+
+@keyframes logo-pin {
+  0% { transform: none; animation-timing-function: ease-out; }
+  8% { transform: scale(1.1, 0.86); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  28%, 54% { transform: translateY(-34px); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  66% { transform: none; }
+  71% { transform: scale(1.16, 0.8); }
+  81% { transform: translateY(-7px) scale(0.96, 1.05); }
+  90% { transform: scale(1.04, 0.97); }
+  100% { transform: none; }
+}
+
+@keyframes logo-bun {
+  0%, 14%, 62%, 100% { transform: none; }
+  34% { transform: translateY(-30px) rotate(-13deg); }
+  46% { transform: translateY(-26px) rotate(6deg); }
+}
+
+@keyframes logo-leaf {
+  0%, 16%, 58%, 100% { transform: none; }
+  36%, 44% { transform: translateY(-17px) rotate(5deg); }
+}
+
+@keyframes logo-patty {
+  0%, 18%, 54%, 100% { transform: none; }
+  37%, 43% { transform: translateY(-8px) rotate(-3deg); }
+}
+
+@keyframes logo-ring {
+  0%, 65% { opacity: 0; transform: scale(0.2); }
+  68% { opacity: 1; }
+  92%, 100% { opacity: 0; transform: scale(1.9); }
+}
+
+@keyframes logo-letter {
+  40% { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-play * { animation: none !important; }
+}

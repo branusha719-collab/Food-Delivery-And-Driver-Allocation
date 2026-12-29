@@ -425,29 +425,3 @@ body { overflow-wrap: break-word; } .ticket > *, .dish-text { min-width: 0; }
 @media (min-width: 560px) and (max-width: 1100px) { .board { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .filters { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); } }
 
-/* Logo: the F is a fork, as tall as a capital letter. */
-.logo {
-  display: inline-flex;
-  align-items: baseline;
-  font-family: 'Epilogue Variable', sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  white-space: nowrap;
-  color: inherit;
-}
-
-.logo-fork {
-  width: 0.47em;
-  height: 0.735em;
-  margin-right: 0.035em;
-  transform: translateY(0.01em);
-}
-
-.logo-dot {
-  width: 0.17em;
-  height: 0.17em;
-  margin-left: 0.07em;
-  border-radius: 50%;
-  background: #ffb000;
-}
