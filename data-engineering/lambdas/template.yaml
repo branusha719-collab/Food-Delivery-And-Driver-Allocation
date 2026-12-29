@@ -22,7 +22,6 @@ Conditions:
 Globals:
   Function:
     Runtime: python3.13
-    CodeUri: build/
     Timeout: 300
     MemorySize: 1024
     Layers: [!Ref PandasLayerArn]
@@ -42,6 +41,7 @@ Resources:
     Type: AWS::Serverless::Function
     Condition: ExportFromLambda
     Properties:
+      CodeUri: build/
       Handler: handler.export_snapshot
       Environment:
         Variables:
@@ -60,6 +60,7 @@ Resources:
   ProcessUpload:
     Type: AWS::Serverless::Function
     Properties:
+      CodeUri: build/
       Handler: handler.process_upload
       Policies:
         # The name is written out (not !Ref) to avoid a circular dependency.
