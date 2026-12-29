@@ -40,6 +40,7 @@ demo starts, and hide the browser's bookmarks bar.
       seconds, but the model predicts a real delivery. Under **Orders placed in the app** the error therefore
       looks huge. In the demo, show the figures for **Generated demo orders** and say why.
 - [ ] In AWS, open three tabs: EC2 instance, S3 bucket (`processed/`), CloudWatch dashboard `foodgy`.
+      The bucket's name and the menu at the top right contain the account number, so zoom in below them.
 - [ ] Laptops on power, notifications off, browser zoom around 110%.
 
 ### Windows to keep open
