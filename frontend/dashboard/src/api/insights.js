@@ -17,4 +17,4 @@ export const getReport = (id) => request(`/api/reports/${id}`);
 export const getReportPdf = (id) => requestFile(`/api/reports/${id}/pdf`);
 
 export const writeContent = (body) => request("/api/genai/content", { method: "POST", body });
-export const askAssistant = (question) => request("/api/genai/assistant", { method: "POST", body: { question } });
+export const askAssistant = (question, history = []) => request("/api/genai/assistant", { method: "POST", body: { question, history } });

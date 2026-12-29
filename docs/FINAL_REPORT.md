@@ -226,7 +226,7 @@ small server because it is cheap and easy to explain. It is also a single point 
 Automated tests cover the backend, models, pipeline and dashboard logic, and GitHub runs them on every pull
 request. Counts, commands and results are in [TESTING.md](TESTING.md).
 
-In the final round, 169 backend tests, 26 dashboard tests and 1,754 end-to-end API checks passed. About 370
+In the final round, 171 backend tests, 27 dashboard tests and 1,754 end-to-end API checks passed. About 370
 browser cases on the dashboard found no accessibility violations and no console errors. The errors found on
 the way were fixed first. Open problems are listed in [TESTING.md](TESTING.md#known-open-problems).
 

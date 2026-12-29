@@ -83,7 +83,7 @@ describe("auth roles (backend uses lowercase)", () => {
   });
 });
 
-import { actionLabel, dayLabel, fileProblem, fillDays, hourLabel, peak, sourceLabel, tidyAnswer, toAuditRow, todayIst } from "../src/lib/insights.js";
+import { recentTurns, actionLabel, dayLabel, fileProblem, fillDays, hourLabel, peak, sourceLabel, tidyAnswer, toAuditRow, todayIst } from "../src/lib/insights.js";
 describe("analytics", () => {
   test("fills days without orders, ending today in India", () => {
     const rows = fillDays([{ date: "2026-12-28", orders: 4, revenuePaise: 90000 }], 3, "2026-12-29");
@@ -181,4 +181,10 @@ describe("found while testing in a browser", () => {
     const rows = [["nearest", { total_travel_km: { mean: 2098 } }], ["ml_dispatch", { total_travel_km: { mean: 2668 } }]];
     expect(bestValue(rows, "total_travel_km")).toBe(2098);
   });
+});
+
+test("the assistant gets the last three finished questions and answers", () => {
+  const chat = [1, 2, 3, 4].flatMap((n) => [{ from: "user", text: `q${n}` }, { from: "reply", text: `a${n}` }]);
+  expect(recentTurns([...chat, { from: "user", text: "open" }])).toEqual([
+    { question: "q2", answer: "a2" }, { question: "q3", answer: "a3" }, { question: "q4", answer: "a4" }]);
 });

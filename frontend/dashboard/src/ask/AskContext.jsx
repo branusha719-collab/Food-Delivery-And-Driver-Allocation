@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { askAssistant } from "../api/insights.js";
-import { sourceLabel, tidyAnswer } from "../lib/insights.js";
+import { recentTurns, sourceLabel, tidyAnswer } from "../lib/insights.js";
 
 // Lives above the routes, so the conversation stays while moving between pages.
 const AskCtx = createContext(null);
@@ -14,6 +14,8 @@ export function AskProvider({ children }) {
   const [busy, setBusy] = useState(false);
   const session = useRef(0);
   const nextId = useRef(0);
+  const shown = useRef([]);
+  shown.current = messages;
   const inputRef = useRef(null);
   const opener = useRef(null);
 
@@ -50,7 +52,7 @@ export function AskProvider({ children }) {
     };
     setBusy(true);
     try {
-      const data = await askAssistant(question);
+      const data = await askAssistant(question, recentTurns(shown.current));
       add({ from: "reply", text: tidyAnswer(data.answer) || "I don't have an answer for that.", source: sourceLabel(data.providerUsed) });
     } catch (e) {
       add({ from: "error", text: e.status === 429 ? "That was a lot of questions at once. Wait a few seconds and try again." : e.message, question });

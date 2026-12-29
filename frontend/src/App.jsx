@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import Header from './components/Header'
+import Footer from './components/Footer'
 import Assistant from './components/Assistant'
 import { features } from './services/api'
 import Home from './pages/Home'
@@ -26,6 +27,7 @@ const CustomerLayout = () => {
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
         <Outlet />
       </motion.main>
+      <Footer />
       {features.assistant && <Assistant />}
     </div>
   )

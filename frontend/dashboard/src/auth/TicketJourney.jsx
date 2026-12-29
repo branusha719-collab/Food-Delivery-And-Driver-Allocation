@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, CookingPot, HouseLine, Moped, Package, Pause, Play, Receipt } from "@phosphor-icons/react";
+import { Check, CookingPot, HouseLine, Moped, Package, Receipt } from "@phosphor-icons/react";
 
 const STAGES = [
   { label: "New", icon: Receipt, stamp: "New order" },
@@ -15,13 +15,12 @@ const LAST = STAGES.length - 1;
 export default function TicketJourney() {
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [stage, setStage] = useState(still ? 3 : 0);
-  const [playing, setPlaying] = useState(!still);
 
   useEffect(() => {
-    if (!playing) return undefined;
+    if (still) return undefined;
     const t = setTimeout(() => setStage((s) => (s + 1) % STAGES.length), stage === LAST ? 3600 : 2200);
     return () => clearTimeout(t);
-  }, [playing, stage]);
+  }, [still, stage]);
 
   // Dishes are ticked off while cooking, and all done from then on.
   return (
@@ -47,11 +46,6 @@ export default function TicketJourney() {
           ))}
         </ol>
       </div>
-      {!still && (
-        <button type="button" className="journey-toggle" aria-label={playing ? "Pause animation" : "Play animation"} onClick={() => setPlaying(!playing)}>
-          {playing ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />}
-        </button>
-      )}
     </div>
   );
 }
