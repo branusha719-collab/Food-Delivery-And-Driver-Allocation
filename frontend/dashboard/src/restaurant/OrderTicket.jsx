@@ -1,7 +1,7 @@
 import { useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { RESTAURANT_ACTIONS, STATUS } from "../lib/status.js";
-import { minutesSince, money } from "../lib/format.js";
+import { duration, minutesSince, money } from "../lib/format.js";
 
 export default function OrderTicket({ order, onAct, busy, readOnly }) {
   const [confirming, setConfirming] = useState(null);
@@ -13,9 +13,8 @@ export default function OrderTicket({ order, onAct, busy, readOnly }) {
     <article className={`ticket ${late ? "ticket-late" : ""}`} aria-label={`Order ${order.ref}`}>
       <header>
         <h3 className="ticket-no">#{order.ref}</h3>
-        <span className={late ? "age age-late" : "age"}>{late ? `Waiting ${age} min` : `${age} min ago`}</span>
+        <span className={late ? "age age-late" : "age"}>{late ? `Waiting ${duration(age)}` : age ? `${duration(age)} ago` : "Just now"}</span>
       </header>
-      <p className="customer">Customer {order.customerId}</p>
       <ul className="lines">
         {order.items.map((i, k) => <li key={k}><span className="qty">{i.quantity}×</span> {i.name}</li>)}
       </ul>
@@ -35,19 +34,10 @@ export default function OrderTicket({ order, onAct, busy, readOnly }) {
       )}
       {confirming && (
         <div className="reject">
-          <p className="confirm-text">{confirming.to === STATUS.REJECTED ? `Cancel order #${order.ref}? This can't be undone.` : `Confirm action for order #${order.ref}?`}</p>
-          {confirming.to === STATUS.REJECTED && (
-            <input 
-              type="text" 
-              placeholder="Reason for cancellation (optional)" 
-              className="reject-reason"
-              onChange={(e) => confirming.reason = e.target.value}
-              style={{ width: '100%', padding: '8px', marginBottom: '12px', border: '1px solid var(--border)', borderRadius: '4px' }}
-            />
-          )}
+          <p className="confirm-text">Reject order #{order.ref}? This can't be undone.</p>
           <div className="actions two">
-            <button className="btn btn-danger" disabled={busy} onClick={() => onAct(order, confirming.to, confirming.reason)}>Yes, confirm</button>
-            <button className="btn btn-ghost" onClick={() => setConfirming(null)}>Cancel</button>
+            <button className="btn btn-danger" disabled={busy} onClick={() => onAct(order, confirming.to)}>Yes, reject</button>
+            <button className="btn btn-ghost" autoFocus disabled={busy} onClick={() => setConfirming(null)}>Keep order</button>
           </div>
         </div>
       )}

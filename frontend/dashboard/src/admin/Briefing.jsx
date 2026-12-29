@@ -1,6 +1,7 @@
 import PageHead from "../components/PageHead.jsx";
 import { useState } from "react";
 import { request } from "../api/client.js";
+import { MODEL_NOTICE, sourceLabel, tidyBriefing } from "../lib/insights.js";
 
 export default function Briefing() {
   const [data, setData] = useState(null);
@@ -30,10 +31,10 @@ export default function Briefing() {
       {data && (
         <section>
           <h2>Summary</h2>
-          <p className="lead">{data.summary}</p>
+          <p className="lead">{tidyBriefing(data.summary)}</p>
           <h2>Recommended actions</h2>
-          <ol className="steps">{data.recommendations.map((r) => <li key={r}>{r}</li>)}</ol>
-          <p className="muted">Source: {data.providerUsed}. {data.syntheticModelNotice}</p>
+          <ol className="steps">{data.recommendations.map((r) => <li key={r}>{tidyBriefing(r)}</li>)}</ol>
+          <p className="source">Written by: {sourceLabel(data.providerUsed)}. {MODEL_NOTICE}</p>
         </section>
       )}
     </>

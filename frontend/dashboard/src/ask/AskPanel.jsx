@@ -4,8 +4,8 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useAsk } from "./AskContext.jsx";
 
 const SUGGESTIONS = {
-  admin: ["How many orders are in progress?", "What are the latest orders?", "Which restaurants are active?"],
-  restaurant: ["How are my orders doing?", "Which dishes are on my menu?", "What is my rating?"],
+  admin: ["How many orders are in progress?", "How many deliveries were late?", "Which restaurants are rated best?"],
+  restaurant: ["How are my orders doing?", "Which dishes are on my menu?", "How is my restaurant rated?"],
 };
 
 /** A side panel, so the page it is asked about stays readable. Replies are plain text. */
@@ -25,11 +25,11 @@ export default function AskPanel() {
   const last = messages.at(-1);
 
   return (
-    <aside id="ask" className={open ? "ask open" : "ask"} role="dialog" aria-labelledby="ask-title">
-      <header className="ask-head">
+    <div id="ask" className={open ? "ask open" : "ask"} role="dialog" aria-labelledby="ask-title">
+      <div className="ask-head">
         <div><h2 id="ask-title">Ask Foodgy</h2><p>{user?.role === "admin" ? "About orders and restaurants" : "About your orders and menu"}</p></div>
         <button className="icon-btn" aria-label="Close" onClick={close}><X size={20} weight="bold" /></button>
-      </header>
+      </div>
 
       <div className="ask-list" ref={listRef}>
         {!messages.length && (
@@ -63,6 +63,6 @@ export default function AskPanel() {
         <button className="btn btn-primary" aria-label="Send question" disabled={busy || draft.trim().length < 2}><ArrowUp size={20} weight="bold" /></button>
       </form>
       <p className="sr-only" aria-live="polite">{busy ? "Looking that up" : last && last.from !== "user" ? last.text : ""}</p>
-    </aside>
+    </div>
   );
 }

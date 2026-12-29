@@ -26,12 +26,11 @@ export function useRestaurant() {
     setPicked(null);
   }, []);
 
+  // The backend only answers for the account's own restaurant, so there is nothing to switch to.
   if (FEATURES.auth) {
-    if (!lockedId) return { restaurant: picked, select, clear, locked: false, unlinked: false };
+    if (!lockedId) return { restaurant: null, select, clear, locked: true, unlinked: true };
     const name = (names.data ?? []).find((r) => r.id === lockedId)?.name;
-    const own = { id: lockedId, name: name || "Your restaurant" };
-    // Allow user to switch restaurants for demo purposes
-    return { restaurant: picked || own, own, select, clear, locked: false, unlinked: false };
+    return { restaurant: { id: lockedId, name: name || "Your restaurant" }, select, clear, locked: true, unlinked: false };
   }
   return { restaurant: picked, select, clear, locked: false, unlinked: false };
 }

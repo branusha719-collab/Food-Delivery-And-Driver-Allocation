@@ -1,9 +1,9 @@
-export default function DataTable({ columns, rows, total, page, pageSize, sort, dir, onSort, onPage, loading, error, empty = "Nothing matches these filters." }) {
+export default function DataTable({ columns, rows, total, page, pageSize, sort, dir, onSort, onPage, loading, error, onRetry, empty = "Nothing matches these filters." }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
     <div className="table-wrap">
-      {error && <div className="alert" role="alert">{error.message}</div>}
-      <div className="scroll">
+      {error && <div className="alert" role="alert">{error.message}{onRetry && <button className="btn" onClick={onRetry}>Try again</button>}</div>}
+      <div className="scroll" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead>
             <tr>
@@ -28,14 +28,14 @@ export default function DataTable({ columns, rows, total, page, pageSize, sort, 
           </tbody>
         </table>
       </div>
-      <div className="pager">
+      {(rows.length > 0 || (!loading && !error)) && <div className="pager">
         <span>{total} result{total === 1 ? "" : "s"}</span>
         <div>
           <button className="btn btn-ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
           <span className="page-num">Page {page} of {pages}</span>
           <button className="btn btn-ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

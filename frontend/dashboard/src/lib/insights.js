@@ -1,4 +1,5 @@
 import { STATUS_LABEL } from "./status.js";
+import { money } from "./format.js";
 
 const DAY = 86400000;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -24,6 +25,12 @@ export const hourLabel = (hour) => `${hour % 12 || 12} ${hour < 12 ? "am" : "pm"
 
 /** The highest row, or null when every row is zero. */
 export const peak = (rows, key) => rows.reduce((best, row) => (row[key] > (best?.[key] ?? 0) ? row : best), null);
+
+/** Shown with every model result: the models learned from generated data. */
+export const MODEL_NOTICE = "The model learned from generated Bengaluru data. Use its results as a demonstration, not as live figures.";
+
+/** The lowest average of one figure over [name, metrics] rows. Used where less is better. */
+export const bestValue = (rows, key) => Math.min(...rows.map(([, m]) => m[key]?.mean ?? Infinity));
 
 /** Says plainly who wrote a text: a language model, or the server's own template. */
 export function sourceLabel(providerUsed) {
@@ -55,8 +62,8 @@ export function fileProblem(file) {
   return "";
 }
 
-const label = (status) => (STATUS_LABEL[status] ?? "Cancelled").toLowerCase();
-const STATUSES = new RegExp(`\\b(${[...Object.keys(STATUS_LABEL), "CANCELLED"].join("|")})\\b`, "g");
+const label = (status) => STATUS_LABEL[status].toLowerCase();
+const STATUSES = new RegExp(`\\b(${Object.keys(STATUS_LABEL).join("|")})\\b`, "g");
 
 /** Assistant replies can carry raw order ids and status codes. Write them the way the screens do. */
 export const tidyAnswer = (text) => String(text || "")
@@ -64,10 +71,17 @@ export const tidyAnswer = (text) => String(text || "")
     [...counts.matchAll(/'([A-Z_]+)':\s*(\d+)/g)].map(([, s, n]) => `${n} ${label(s)}`).join(", "))
   .replace(STATUSES, label)
   .replace(/\b[a-f\d]{24}\b/gi, (id) => `#${id.slice(-6).toUpperCase()}`)
-  .replace(/\b(\d+) (available menu item|menu item|item|order)\(s\)/g, (_, n, noun) => plural(Number(n), noun))
+  .replace(/\b(\d+) (available menu item|menu item|item|order|review)\(s\)/g, (_, n, noun) => plural(Number(n), noun))
   .replace(/Your authorized account scope shows (\d+ orders?) with status counts ([^.]*)\./, (_, total, counts) =>
     `Your account shows ${total}${counts ? `: ${counts}` : ""}.`)
   .trim();
+
+/** The briefing's built-in template writes figures the way the database does. */
+export const tidyBriefing = (text) => tidyAnswer(String(text || "")
+  .replace(/READY for dispatch/g, "ready for dispatch")
+  .replace(/(\d+) READY order\(s\) have/, "Orders waiting for pickup: $1, with")
+  .replace(/₹(\d+(?:\.\d+)?)/g, (_, rupees) => money(Number(rupees) * 100))
+  .replace(/peak IST hours \[([\d, ]+)\]/, (_, hours) => `busiest at ${hours.split(",").map((h) => hourLabel(Number(h))).join(", ")}`));
 
 export const AUDIT_ACTIONS = [
   "LOGIN_SUCCESS", "LOGIN_FAILED", "ORDER_STATUS_CHANGED", "ORDER_CANCELLED", "DRIVER_ASSIGNED",
@@ -80,6 +94,11 @@ export const actionLabel = (action) => String(action || "").replace(/[_.]/g, " "
 // Audit log: { id, at, actorName, actorRole, action, target, detail }
 const text = (v) => (v == null || v === "" ? "" : typeof v === "object"
   ? Object.entries(v).map(([k, x]) => `${k}: ${text(x)}`).join(", ") : String(v));
+const FIELD_NAMES = { isActive: "account status", restaurantId: "restaurant", vehicleType: "vehicle" };
+/** "Changed: isActive" and "menu_items: 3 rows accepted" as people write them. */
+const plainDetail = (s) => (s.startsWith("Changed: ")
+  ? s.replace(/\w+/g, (word) => FIELD_NAMES[word] ?? word)
+  : s.replace(/^menu_items:/, "Menu items:").replace(/^orders_history:/, "Past orders:"));
 export const toAuditRow = (raw) => ({
   id: String(raw.id),
   at: raw.at,
@@ -87,5 +106,5 @@ export const toAuditRow = (raw) => ({
   role: raw.actorRole || "",
   action: actionLabel(raw.action),
   target: tidyAnswer(text(raw.target)),
-  detail: tidyAnswer(text(raw.detail)),
+  detail: plainDetail(tidyAnswer(text(raw.detail))),
 });
