@@ -1,49 +1,95 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Photo from './Photo';
-import { Scooter } from './Logo';
 import { useCart } from '../context/CartContext';
 import { money } from '../lib/order';
 import './HeroStage.css';
 
-const STAY_MS = 3200;
-const RADIUS = 29.5; // where the dishes wait, in percent of the round
-const large = (src) => (src || '').replace(/\/preview$/, '');
-
-/** Where a dish waits beside the road, as an offset from the middle. */
-const stopAt = (index, count) => {
-  const angle = (index / count) * Math.PI * 2;
-  return { x: `${(Math.sin(angle) * RADIUS).toFixed(2)}cqw`, y: `${(-Math.cos(angle) * RADIUS).toFixed(2)}cqw` };
+/** Dishes with a good photo from above, and what goes into them (from their recipes). */
+const RECIPES = {
+  53368: ['prawn', 'red-pepper', 'carrots', 'egg', 'garlic', 'onion'],                  // Singapore noodles
+  53550: ['strawberries', 'mint', 'egg', 'strawberries', 'mint', 'strawberries'],       // Strawberry tart
+  53358: ['coriander', 'green-chilli', 'onion', 'garlic', 'lemon', 'coriander'],         // Chicken mandi
+  53182: ['yellow-pepper', 'lemon', 'red-pepper', 'parsley', 'garlic', 'onion'],        // Seafood rice
+  53498: ['lime', 'basil', 'red-pepper', 'ginger', 'onion', 'garlic'],                  // Red curry
 };
 
-/** The scooter rides round the block. The dish it stops at is served in the middle. */
-const HeroStage = ({ picks, onBrowse }) => {
+// Where each ingredient floats around the plate (percent of the stage), its size and its tilt.
+const SPOTS = [
+  { x: -39, y: -27, size: 27, tilt: -14 },
+  { x: 36, y: -33, size: 25, tilt: 12 },
+  { x: 43, y: 8, size: 22, tilt: -10 },
+  { x: 27, y: 38, size: 25, tilt: 16 },
+  { x: -23, y: 40, size: 22, tilt: -18 },
+  { x: -44, y: 13, size: 21, tilt: 10 },
+];
+
+const GATHER_MS = 1900;  // the ingredients float in and wait
+const COOK_MS = 1150;    // they drop on the plate one after another
+const SERVE_MS = 4200;   // the finished dish stays
+const DROP_GAP = 0.11;   // seconds between two drops
+
+const photoOf = (dish) => `/dishes/${dish.id}.webp`; // our own copy, so it is there in time
+const at = (spot, far = 1) => ({ x: `${spot.x * far}cqw`, y: `${spot.y * far}cqw` });
+
+/** Dishes from the open menus that we have a recipe for. */
+const dishesFrom = (restaurants) => Object.keys(RECIPES).flatMap((id) => {
+  for (const restaurant of restaurants) {
+    const dish = restaurant.menu.find((item) => String(item.id) === id && item.available);
+    if (dish) return [{ restaurant, dish, ingredients: RECIPES[id] }];
+  }
+  return [];
+});
+
+const ingredient = {
+  away: (spot) => ({ ...at(spot, 2.3), scale: 1.5, rotate: spot.tilt * 9, opacity: 0 }),
+  gather: ({ index, ...spot }) => ({
+    ...at(spot), scale: 1, rotate: spot.tilt, opacity: 1,
+    transition: { type: 'spring', stiffness: 62, damping: 12, delay: index * 0.09, opacity: { duration: 0.2, delay: index * 0.09 } },
+  }),
+  cook: ({ index, ...spot }) => ({
+    x: [null, `${spot.x * 0.8}cqw`, '0cqw'], y: [null, `${spot.y * 0.8 - 13}cqw`, '0cqw'],
+    scale: [null, 1.12, 0.2], rotate: spot.tilt + 200, opacity: [1, 1, 0],
+    transition: { duration: 0.55, delay: index * DROP_GAP, times: [0, 0.42, 1], ease: ['easeOut', 'easeIn'], opacity: { duration: 0.55, delay: index * DROP_GAP, times: [0, 0.9, 1] } },
+  }),
+};
+
+/** Ingredients fly in, drop on the plate and become the finished dish. */
+const HeroStage = ({ restaurants, onBrowse }) => {
   const still = useReducedMotion();
   const cart = useCart();
-  const count = picks.length;
-  const [stop, setStop] = useState(0);        // the stop the scooter rides to; keeps counting up
-  const [served, setServed] = useState(null); // the stop it has reached
-  const [ride, setRide] = useState(1.4);      // seconds
-  const [chosen, setChosen] = useState(false); // the round ends once somebody picks a dish
-  const [paused, setPaused] = useState(false);
+  const dishes = useMemo(() => dishesFrom(restaurants), [restaurants]);
+  const [turn, setTurn] = useState(0);
+  const [phase, setPhase] = useState('gather'); // gather, cook, serve
+  const [loaded, setLoaded] = useState([]);     // dishes whose photo is ready
+  const [hold, setHold] = useState(false);      // the pointer or keyboard is on the buttons
+  const step = still ? 'serve' : phase;
+  const count = dishes.length;
+  const pick = dishes[turn % count];
+  const ready = loaded.includes(pick?.dish.id);
 
   useEffect(() => {
-    if (still || paused || chosen || count < 2 || served !== stop) return undefined;
-    const timer = setTimeout(() => { setRide(1.4); setStop(stop + 1); }, STAY_MS);
+    if (still || !count) return undefined;
+    if (phase === 'serve' && (hold || count < 2)) return undefined;
+    if (phase === 'gather' && !ready) return undefined; // never cook without the photo
+    const [wait, next] = { gather: [GATHER_MS, 'cook'], cook: [COOK_MS, 'serve'], serve: [SERVE_MS, 'gather'] }[phase];
+    const timer = setTimeout(() => {
+      if (phase === 'serve') setTurn((n) => n + 1);
+      setPhase(next);
+    }, wait);
     return () => clearTimeout(timer);
-  }, [stop, served, paused, chosen, still, count]);
+  }, [phase, turn, hold, still, count, ready]);
 
-  const goTo = (index) => {
-    const steps = (index - (stop % count) + count) % count;
-    setChosen(true);
-    setRide(0.8 + steps * 0.35);
-    setStop(stop + steps);
-  };
-
-  const shown = still ? stop : served;
-  const active = shown === null ? 0 : shown % count;
-  const pick = picks[active];
+  // Load this photo and the next one early, so that they are there when the ingredients land.
+  useEffect(() => {
+    if (!count) return;
+    [turn, turn + 1].map((n) => dishes[n % count].dish).forEach((dish) => {
+      const photo = new Image();
+      photo.onload = photo.onerror = () => setLoaded((ids) => (ids.includes(dish.id) ? ids : [...ids, dish.id]));
+      photo.src = photoOf(dish);
+    });
+  }, [turn, dishes, count]);
 
   return (
     <section className="hero bleed">
@@ -51,59 +97,50 @@ const HeroStage = ({ picks, onBrowse }) => {
         <div className="hero-copy">
           <h1>Hungry? It's already on the way.</h1>
           {pick && (
-            <div onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
-              onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+            <div onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}
+              onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
               <p className="hero-dish">
                 <Link to={`/restaurant/${pick.restaurant.id}`}>{pick.dish.name}</Link>
                 <span>{pick.restaurant.name}, {pick.restaurant.deliveryTime}</span>
               </p>
               <div className="hero-actions">
-                <button className="hero-add" onClick={() => { cart.add(pick.restaurant, pick.dish); setChosen(true); }}>
+                <button className="hero-add" onClick={() => cart.add(pick.restaurant, pick.dish)}>
                   Add for {money(pick.dish.price)}
                 </button>
-                <button className="hero-browse" onClick={onBrowse}>See all restaurants</button>
+                <button className="hero-browse" onClick={onBrowse}>See restaurants</button>
               </div>
             </div>
           )}
         </div>
 
-        <div className="round">
-          <svg className="road" viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="40.5" className="road-bed" />
-            <circle cx="50" cy="50" r="40.5" className="road-line" />
-          </svg>
-
-          {picks.map((p, index) => (
-            <button key={p.dish.id} className={`stop ${shown !== null && index === active ? 'stop-served' : ''}`}
-              style={{ '--x': stopAt(index, count).x, '--y': stopAt(index, count).y }}
-              aria-label={`Show ${p.dish.name}`} aria-pressed={index === active} onClick={() => goTo(index)}>
-              <Photo src={p.dish.image} name={p.dish.name} className="stop-photo" />
-            </button>
-          ))}
-
-          <div className="centre-plate" aria-hidden="true">
+        {pick && (
+          <div className="stage" aria-hidden="true">
             <AnimatePresence>
-              {pick && shown !== null && (
-                <motion.div key={shown} className="served"
-                  initial={still ? false : { ...stopAt(active, count), scale: 0.28, rotate: -40 }}
-                  animate={{ x: '0cqw', y: '0cqw', scale: 1, rotate: 0, zIndex: 2 }}
-                  exit={{ ...stopAt(active, count), scale: 0.28, rotate: 40, zIndex: 1, transition: { duration: 0.5, ease: [0.5, 0, 0.2, 1] } }}
-                  transition={{ type: 'spring', stiffness: 150, damping: 15, mass: 0.9 }}>
-                  <Photo src={large(pick.dish.image)} fallback={pick.dish.image} name={pick.dish.name} className="served-photo" />
+              <motion.div key={turn} className="stage-plate"
+                initial={still ? false : { x: '95cqw', rotate: 160 }} animate={{ x: '0cqw', rotate: 0 }}
+                exit={{ x: '-150cqw', rotate: -200, transition: { duration: 0.75, ease: [0.6, 0, 0.9, 0.5] } }}
+                transition={{ type: 'spring', stiffness: 70, damping: 15 }}>
+                <motion.div className="plate"
+                  animate={step === 'cook' ? { scale: [1, 0.965, 1.01, 0.97, 1.015, 0.975, 1] } : { scale: step === 'serve' ? 1.2 : 1 }}
+                  transition={still ? { duration: 0 } : step === 'cook' ? { duration: 0.75, delay: 0.45 } : { type: 'spring', stiffness: 130, damping: 11 }}>
+                  <motion.div className="plate-food" initial={false}
+                    animate={step === 'gather' ? { clipPath: 'circle(0% at 50% 50%)', rotate: -50, scale: 0.8 }
+                      : { clipPath: 'circle(51% at 50% 50%)', rotate: 0, scale: 1 }}
+                    transition={still ? { duration: 0 } : { duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+                    <Photo src={photoOf(pick.dish)} fallback={pick.dish.image} name={pick.dish.name} className="plate-photo" />
+                  </motion.div>
                 </motion.div>
-              )}
+              </motion.div>
             </AnimatePresence>
-          </div>
 
-          {count > 0 && (
-            <motion.div className={`rider ${served === stop ? '' : 'riding'}`} aria-hidden="true"
-              initial={{ rotate: still ? 0 : -75 }} animate={{ rotate: (stop / count) * 360 }}
-              transition={still ? { duration: 0 } : { duration: ride, ease: [0.45, 0.05, 0.25, 1] }}
-              onAnimationComplete={() => setServed(stop)}>
-              <Scooter className="rider-scooter" />
-            </motion.div>
-          )}
-        </div>
+            {!still && pick.ingredients.map((name, index) => (
+              <motion.img key={`${turn}-${index}`} src={`/ingredients/${name}.webp`} alt="" className="ingredient"
+                style={{ width: `${SPOTS[index].size}cqw`, height: `${SPOTS[index].size}cqw`, marginLeft: `${-SPOTS[index].size / 2}cqw`, marginTop: `${-SPOTS[index].size / 2}cqw` }}
+                custom={{ ...SPOTS[index], index }} variants={ingredient}
+                initial="away" animate={step === 'gather' ? 'gather' : 'cook'} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

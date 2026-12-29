@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Bell, CookingPot, ForkKnife, HouseLine, Moped, Plus, Star, WarningCircle
+  Bell, CaretLeft, CaretRight, CookingPot, ForkKnife, HouseLine, Moped, Plus, Star, WarningCircle
 } from '@phosphor-icons/react';
 import { cn } from "@/lib/utils";
 import HeroStage from '../components/HeroStage';
@@ -20,7 +20,14 @@ const FILTERS = [
   { id: 'fast_delivery', label: 'Under 30 minutes', has: (r) => r.deliveryTime, test: (r) => maxMinutes(r) <= 30 }
 ];
 
-const dishOf = (restaurant) => restaurant?.menu.find((item) => item.image)?.image;
+const SHELF_SIZE = 8;  // restaurants in one sliding row
+const FIRST_FEW = 6;   // restaurants in the list before "Show all"
+
+/** The photo of dish number `n`, or of the first dish if the menu is shorter. */
+const dishOf = (restaurant, n = 0) => {
+  const photos = (restaurant?.menu || []).map((item) => item.image).filter(Boolean);
+  return photos[n] || photos[0];
+};
 
 // The menu lists small previews. The same address without /preview is full size.
 const large = (src) => (src || '').replace(/\/preview$/, '');
@@ -76,6 +83,40 @@ const RestaurantCard = ({ restaurant }) => (
   </Link>
 );
 
+/** A short row of restaurants that slides sideways. */
+const Shelf = ({ title, restaurants, photoOf }) => {
+  const row = useRef(null);
+  const id = `shelf-${title.replace(/\W+/g, '-').toLowerCase()}`;
+  const slide = (way) => row.current.scrollBy({ left: way * row.current.clientWidth * 0.8, behavior: scrollStyle() });
+  return (
+    <section className="shelf" aria-labelledby={id}>
+      <div className="shelf-head">
+        <h2 id={id}>{title}</h2>
+        <div className="shelf-arrows">
+          <button aria-label={`${title}: back`} onClick={() => slide(-1)}><CaretLeft size={20} weight="bold" /></button>
+          <button aria-label={`${title}: forward`} onClick={() => slide(1)}><CaretRight size={20} weight="bold" /></button>
+        </div>
+      </div>
+      <div className="shelf-row" ref={row}>
+        {restaurants.map((restaurant) => {
+          const photo = dishOf(restaurant, photoOf) || restaurant.image;
+          return (
+            <Link key={restaurant.id} to={`/restaurant/${restaurant.id}`} className="shelf-card">
+              <Photo src={large(photo)} fallback={photo} name={restaurant.name} className="shelf-photo" />
+              <h3>{restaurant.name}</h3>
+              <p>
+                {restaurant.rating && <><Star size={15} weight="fill" /> <strong>{restaurant.rating}</strong> </>}
+                {restaurant.deliveryTime}
+              </p>
+              <p className="shelf-kind">{restaurant.cuisine}</p>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+
 const JOURNEY = [
   { icon: Bell, title: 'The kitchen says yes', text: 'You see it the second your order is accepted.' },
   { icon: CookingPot, title: 'Your food is cooked', text: 'The page moves on by itself. No refreshing.' },
@@ -110,6 +151,7 @@ const Home = () => {
   const [activeFilters, setActiveFilters] = useState([]);
   const [restaurants, setRestaurants] = useState(null);
   const [error, setError] = useState('');
+  const [showAll, setShowAll] = useState(false);
   const listRef = useRef(null);
 
   const load = useCallback(() => {
@@ -126,6 +168,11 @@ const Home = () => {
   );
   const picks = useMemo(() => picksFrom(restaurants || []), [restaurants]);
   const showList = () => listRef.current.scrollIntoView({ behavior: scrollStyle() });
+  const topRated = useMemo(() => [...(restaurants || [])].sort((a, b) => b.rating - a.rating).slice(0, SHELF_SIZE), [restaurants]);
+  const fastest = useMemo(
+    () => (restaurants || []).filter((r) => r.deliveryTime).sort((a, b) => maxMinutes(a) - maxMinutes(b)).slice(0, SHELF_SIZE),
+    [restaurants]
+  );
   const filters = FILTERS.filter((f) => all.some(f.has));
 
   const matches = all.filter((r) => {
@@ -134,6 +181,13 @@ const Home = () => {
     if (cuisine && r.cuisine !== cuisine) return false;
     return FILTERS.every((f) => !activeFilters.includes(f.id) || f.test(r));
   });
+
+  // The whole list only comes on request. A search, cuisine or filter already keeps it short.
+  const narrowed = Boolean(query || cuisine || activeFilters.length);
+  // Start with restaurants that the rows above have not shown yet.
+  const shown = new Set([...topRated, ...fastest]);
+  const unseenFirst = [...matches].sort((a, b) => shown.has(a) - shown.has(b));
+  const visible = narrowed ? matches : unseenFirst.slice(0, showAll ? undefined : FIRST_FEW);
 
   const toggleFilter = (id) =>
     setActiveFilters((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]));
@@ -146,10 +200,12 @@ const Home = () => {
 
   return (
     <div className="home-page">
-      {!query && <HeroStage picks={picks.slice(0, 6)} onBrowse={showList} />}
+      {!query && <HeroStage restaurants={all} onBrowse={showList} />}
 
       {cuisines.length > 1 && (
-        <section className="cuisines" aria-label="Cuisines">
+        <section className="cuisines-section" aria-labelledby="cuisines-title">
+          <h2 id="cuisines-title">What are you craving?</h2>
+          <div className="cuisines">
           {['', ...cuisines].map((name) => {
             const count = name ? all.filter((r) => r.cuisine === name).length : all.length;
             const photo = dishOf(all.find((r) => r.cuisine === name));
@@ -162,15 +218,18 @@ const Home = () => {
               </button>
             );
           })}
+          </div>
         </section>
       )}
 
+      {!query && all.length > SHELF_SIZE && <Shelf title="Top rated near you" restaurants={topRated} photoOf={3} />}
       {!query && picks.length > 3 && <Picks picks={picks} />}
+      {!query && fastest.length > SHELF_SIZE / 2 && all.length > SHELF_SIZE && <Shelf title="Quickest to your door" restaurants={fastest} photoOf={5} />}
 
       <section className="restaurants-section" ref={listRef}>
         <div className="list-head">
         {query ? <h1 className="section-title">Results for “{params.get('q').trim()}”</h1>
-          : <h2 className="section-title">{cuisine ? `${cuisine} restaurants` : 'All restaurants'}</h2>}
+          : <h2 className="section-title">{cuisine ? `${cuisine} restaurants` : 'More to explore'}</h2>}
           {filters.length > 0 && (
           <div className="filter-pills" role="group" aria-label="Filters">
             {filters.map((filter) => (
@@ -212,10 +271,13 @@ const Home = () => {
         )}
 
         <div className="restaurant-grid">
-          {matches.map((restaurant) => (
+          {visible.map((restaurant) => (
             <RestaurantCard key={restaurant.id} restaurant={restaurant} />
           ))}
         </div>
+        {visible.length < matches.length && (
+          <button className="show-all" onClick={() => setShowAll(true)}>Show all {matches.length} restaurants</button>
+        )}
       </section>
 
       {!query && all.length > 0 && <Journey onStart={showList} />}

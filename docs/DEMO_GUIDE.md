@@ -62,7 +62,33 @@ given out at that moment. A location expires after 5 minutes. The driver page re
 leave it open and keep the phone awake. Without a recent location the system takes the first available
 driver, and the audit log says so.
 
+### Starting without generated orders
+
+The live site can also start empty, so that every order in the demo is a real one placed on stage. Then:
+
+- **Skip** `seed_demo` in the list above. The Overview fills up from your first order.
+- Place **two or three** orders, and leave one in progress, so the assistant has something to count.
+- A demo order is delivered in seconds, so **Models** shows a huge error under **Orders placed in the app**.
+  Say why, and point at the test results above it instead of **Generated demo orders**.
+- **Hotspots**, **Late risk**, **Experiments** and **Ask Foodgy** work without any orders.
+
 ## 2. The demo
+
+### What makes Foodgy different
+
+> "Most delivery projects stop when the order arrives. Foodgy explains its decisions and checks its own
+> predictions."
+
+| Claim | Show it |
+|---|---|
+| **It explains its choice.** Every automatic driver choice is stored with its reason. | **Audit log**, line **Driver assigned**: distance, minutes and predicted late risk |
+| **It checks itself.** The prediction is saved when the order is placed and compared with the real time after delivery. | **Models**, "How accurate are the models?" |
+| **It tests its own idea.** Four ways of choosing a driver get exactly the same orders, traffic and weather. | **Experiments**, **Compare strategies** |
+| **The AI does not make up numbers.** Figures come from the database; the AI only writes the sentences. | **Ask Foodgy**, **Reports** |
+
+Do not claim that the machine learning beats every rule. It clearly beats first come, first served, and is
+about equal to choosing the nearest driver. Saying so is a strength: we measured it.
+
 
 | Time | Who | Do this | Say this |
 |---|---|---|---|
