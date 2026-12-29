@@ -116,6 +116,7 @@ def assistant(
         user=user,
         order_id=data.orderId,
         restaurant_id=data.restaurantId,
+        history=[m.model_dump() for m in data.history],
     )
     return success("Assistant response generated", result)
 

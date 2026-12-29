@@ -16,6 +16,13 @@ export const tidyAnswer = (text) => String(text || '')
 
 const ABOUT_ORDERS = /\b(orders?|deliver\w*|arriv\w*|late|track\w*|driver)\b/i;
 
+/** The last three questions and answers, so the assistant understands follow-up questions. */
+export const recentTurns = (messages) => messages.flatMap((message, index) => {
+  const question = messages[index - 1];
+  return message.from === 'reply' && question?.from === 'user'
+    ? [{ question: question.text, answer: message.text.slice(0, 2000) }] : [];
+}).slice(-3);
+
 /** Three starting questions that fit the page the person is on. */
 export const suggestionsFor = ({ orderId, restaurantId }) => {
   if (orderId) return ['Where is my order?', 'When will it arrive?', 'What did I order?'];

@@ -1,5 +1,6 @@
 .chat-button {
   position: fixed;
+  box-shadow: 0 0 0 2px var(--surface-container-lowest), 0 12px 28px -8px rgba(0, 0, 0, 0.45);
   right: 24px;
   bottom: 24px;
   z-index: 900;

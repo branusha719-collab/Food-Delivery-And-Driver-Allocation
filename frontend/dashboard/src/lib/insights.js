@@ -108,3 +108,10 @@ export const toAuditRow = (raw) => ({
   target: tidyAnswer(text(raw.target)),
   detail: plainDetail(tidyAnswer(text(raw.detail))),
 });
+
+/** The last three questions and answers, so the assistant understands follow-up questions. */
+export const recentTurns = (messages) => messages.flatMap((message, index) => {
+  const question = messages[index - 1];
+  return message.from === 'reply' && question?.from === 'user'
+    ? [{ question: question.text, answer: message.text.slice(0, 2000) }] : [];
+}).slice(-3);

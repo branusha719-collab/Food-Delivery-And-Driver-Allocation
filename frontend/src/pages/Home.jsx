@@ -1,9 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowDown, Clock, ForkKnife, Star, WarningCircle } from '@phosphor-icons/react';
+import {
+  ArrowRight, Bell, Clock, CookingPot, ForkKnife, HouseLine, MagnifyingGlass, Moped, Plus, Star, WarningCircle
+} from '@phosphor-icons/react';
 import { cn } from "@/lib/utils";
 import Photo from '../components/Photo';
+import { useCart } from '../context/CartContext';
+import { AREAS } from '../lib/areas';
+import { money } from '../lib/order';
 import { getRestaurants } from '../services/api';
 import './Home.css';
 
@@ -19,26 +24,119 @@ const FILTERS = [
 const EASE = [0.22, 1, 0.36, 1];
 const dishOf = (restaurant) => restaurant?.menu.find((item) => item.image)?.image;
 
-/** Plates from tonight's real menus, floating beside the headline. */
-const Hero = ({ dishes, onStart }) => (
-  <section className="hero">
-    <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: EASE }}>
-      <h1>Hungry?<br />It's already<br />on the way.</h1>
-      <p>Order from kitchens near you and follow every step, from the stove to your door.</p>
-      <button className="hero-button" onClick={onStart}>
-        Browse restaurants <ArrowDown size={18} weight="bold" />
-      </button>
-    </motion.div>
-    <div className="hero-plates" aria-hidden="true">
-      {dishes.map((src, index) => (
-        <motion.div key={src} className={`plate plate-${index + 1}`}
-          initial={{ opacity: 0, scale: 0.5, rotate: -60 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ delay: 0.15 + index * 0.12, duration: 0.9, ease: EASE }}>
-          {/* The menu lists small previews. The same address without /preview is full size. */}
-          <Photo src={src.replace(/\/preview$/, '')} fallback={src} name=" " className="plate-photo" />
+// The menu lists small previews. The same address without /preview is full size.
+const large = (src) => (src || '').replace(/\/preview$/, '');
+
+/** The first dish with a photo from each of the best rated restaurants. */
+const picksFrom = (restaurants) => [...restaurants]
+  .sort((a, b) => b.rating - a.rating)
+  .map((restaurant) => ({ restaurant, dish: restaurant.menu.find((item) => item.image && item.available) }))
+  .filter((pick, index, all) => pick.dish && all.findIndex((p) => p.dish?.name === pick.dish.name) === index)
+  .slice(0, 8);
+
+/** Plates from the real menus, floating beside the headline. */
+const Hero = ({ dishes, restaurants, onStart, onSearch }) => {
+  const [text, setText] = useState('');
+  const dishCount = restaurants.reduce((sum, r) => sum + r.menu.length, 0);
+  return (
+    <section className="hero bleed">
+      <div className="hero-inner">
+        <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE }}>
+          <h1>Hungry?<br />It's already<br />on the way.</h1>
+          <p>Order from kitchens near you and follow every step, from the stove to your door.</p>
+          <form className="hero-search" role="search"
+            onSubmit={(e) => { e.preventDefault(); if (text.trim()) onSearch(text.trim()); else onStart(); }}>
+            <MagnifyingGlass size={22} weight="bold" />
+            <input aria-label="What are you craving?" placeholder="What are you craving?" value={text}
+              onChange={(e) => setText(e.target.value)} />
+            <button>Find food</button>
+          </form>
+          {restaurants.length > 0 && (
+            <ul className="hero-facts">
+              <li><strong>{restaurants.length}</strong> restaurants</li>
+              <li><strong>{dishCount}</strong> dishes</li>
+              <li><strong>{AREAS.length}</strong> areas of Bengaluru</li>
+            </ul>
+          )}
         </motion.div>
-      ))}
+        <div className="hero-plates" aria-hidden="true">
+          {dishes.map((src, index) => (
+            <motion.div key={src} className={`plate plate-${index + 1}`}
+              initial={{ opacity: 0, scale: 0.5, rotate: -60 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ delay: 0.15 + index * 0.12, duration: 0.9, ease: EASE }}>
+              <Photo src={large(src)} fallback={src} name=" " className="plate-photo" />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+      <div className="ticker" aria-hidden="true">
+        {[0, 1].map((copy) => (
+          <div key={copy} className="ticker-row">
+            {restaurants.slice(0, 14).map((r) => r.menu[1] && <span key={r.id}>{r.menu[1].name}</span>)}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const Picks = ({ picks }) => {
+  const cart = useCart();
+  return (
+    <section className="picks" aria-labelledby="picks-title">
+      <h2 id="picks-title" className="section-title">Tonight's picks</h2>
+      <p className="section-note">One dish from each of our best rated kitchens.</p>
+      <div className="picks-row">
+        {picks.map(({ restaurant, dish }, index) => {
+          const quantity = cart.restaurant?.id === restaurant.id ? cart.quantityOf(dish.id) : 0;
+          return (
+            <motion.article key={restaurant.id} className="pick"
+              initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+              transition={{ delay: Math.min(index, 4) * 0.07, duration: 0.5, ease: EASE }}>
+              <Link to={`/restaurant/${restaurant.id}`} className="pick-link">
+                <Photo src={large(dish.image)} fallback={dish.image} name={dish.name} className="pick-photo" />
+                <h3>{dish.name}</h3>
+                <span>{restaurant.name}</span>
+              </Link>
+              <div className="pick-foot">
+                <strong>{money(dish.price)}</strong>
+                <button aria-label={`Add ${dish.name}`} onClick={() => cart.add(restaurant, dish)}>
+                  <Plus size={16} weight="bold" /> {quantity ? `Add (${quantity})` : 'Add'}
+                </button>
+              </div>
+            </motion.article>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+
+const JOURNEY = [
+  { icon: Bell, title: 'The kitchen says yes', text: 'You see it the second your order is accepted.' },
+  { icon: CookingPot, title: 'Your food is cooked', text: 'The page moves on by itself. No refreshing.' },
+  { icon: Moped, title: 'A driver is matched', text: 'Chosen for distance, workload and time.' },
+  { icon: HouseLine, title: 'It reaches your door', text: 'With an arrival estimate from the first minute.' },
+];
+
+/** What happens after ordering, with a rider travelling along the road. */
+const Journey = ({ onStart }) => (
+  <section className="journey bleed">
+    <div className="journey-inner">
+      <h2>From the stove<br />to your street.</h2>
+      <div className="journey-road" aria-hidden="true"><span className="journey-rider"><Moped size={30} weight="fill" /></span></div>
+      <ol>
+        {JOURNEY.map(({ icon: Icon, title, text }, index) => (
+          <motion.li key={title} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ delay: index * 0.12, duration: 0.5, ease: EASE }}>
+            <span className="journey-icon"><Icon size={30} weight="fill" /></span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </motion.li>
+        ))}
+      </ol>
+      <button className="hero-button" onClick={onStart}>Choose a restaurant <ArrowRight size={18} weight="bold" /></button>
     </div>
   </section>
 );
@@ -65,6 +163,8 @@ const Home = () => {
     [restaurants]
   );
   const heroDishes = cuisines.slice(0, 5).map((name) => dishOf(all.find((r) => r.cuisine === name))).filter(Boolean);
+  const picks = useMemo(() => picksFrom(restaurants || []), [restaurants]);
+  const showList = () => listRef.current.scrollIntoView({ behavior: scrollStyle() });
   const filters = FILTERS.filter((f) => all.some(f.has));
 
   const matches = all.filter((r) => {
@@ -85,29 +185,39 @@ const Home = () => {
 
   return (
     <div className="home-page">
-      {!query && <Hero dishes={heroDishes} onStart={() => listRef.current.scrollIntoView({ behavior: scrollStyle() })} />}
+      {!query && (
+        <Hero dishes={heroDishes} restaurants={all} onStart={showList}
+          onSearch={(text) => { setParams({ q: text }); window.scrollTo(0, 0); }} />
+      )}
 
       {cuisines.length > 1 && (
         <section className="cuisines" aria-label="Cuisines">
-          {['', ...cuisines].map((name, index) => (
-            <motion.button key={name} aria-pressed={cuisine === name}
-              className={cn("cuisine", cuisine === name && "active")}
-              onClick={() => setCuisine(name)}
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 * index, duration: 0.35, ease: EASE }}>
-              <span className="cuisine-plate">
-                {name ? <Photo src={dishOf(all.find((r) => r.cuisine === name))} name={name} className="cuisine-photo" />
-                  : <ForkKnife size={30} weight="fill" />}
-              </span>
-              {name || 'All'}
-            </motion.button>
-          ))}
+          {['', ...cuisines].map((name, index) => {
+            const count = name ? all.filter((r) => r.cuisine === name).length : all.length;
+            const photo = dishOf(all.find((r) => r.cuisine === name));
+            return (
+              <motion.button key={name} aria-pressed={cuisine === name}
+                className={cn("cuisine", cuisine === name && "active")}
+                onClick={() => { setCuisine(name); if (!query) showList(); }}
+                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05 * index, duration: 0.4, ease: EASE }}>
+                {name ? <Photo src={large(photo)} fallback={photo} name={name} className="cuisine-photo" />
+                  : <ForkKnife className="cuisine-all" size={44} weight="fill" />}
+                <span className="cuisine-label"><strong>{name || 'All'}</strong>{count} {count === 1 ? 'place' : 'places'}</span>
+              </motion.button>
+            );
+          })}
         </section>
       )}
 
-      {filters.length > 0 && (
-        <section className="filters-section" aria-label="Filters">
-          <div className="filter-pills">
+      {!query && picks.length > 3 && <Picks picks={picks} />}
+
+      <section className="restaurants-section" ref={listRef}>
+        <div className="list-head">
+        {query ? <h1 className="section-title">Results for “{params.get('q').trim()}”</h1>
+          : <h2 className="section-title">{cuisine ? `${cuisine} restaurants` : 'All restaurants'}</h2>}
+          {filters.length > 0 && (
+          <div className="filter-pills" role="group" aria-label="Filters">
             {filters.map((filter) => (
               <button key={filter.id} aria-pressed={activeFilters.includes(filter.id)}
                 className={cn("filter-pill", activeFilters.includes(filter.id) && "active-filter")}
@@ -116,12 +226,8 @@ const Home = () => {
               </button>
             ))}
           </div>
-        </section>
       )}
-
-      <section className="restaurants-section" ref={listRef}>
-        {query ? <h1 className="section-title">Results for “{params.get('q').trim()}”</h1>
-          : <h2 className="section-title">Restaurants</h2>}
+        </div>
 
         {error && (
           <p className="notice notice-error" role="alert">
@@ -159,6 +265,10 @@ const Home = () => {
             <Link to={`/restaurant/${restaurant.id}`} className="restaurant-card card-level-1">
               <div className="card-image-wrapper">
                 <Photo src={restaurant.image} fallback={dishOf(restaurant)} name={restaurant.name} className="restaurant-image" />
+                <div className="card-shade">
+                  <h3 className="restaurant-name">{restaurant.name}</h3>
+                  <span>{restaurant.description}</span>
+                </div>
                 <div className="card-badges">
                   {restaurant.offer && <span className="discount-badge">{restaurant.offer}</span>}
                   {restaurant.deliveryTime && (
@@ -167,22 +277,23 @@ const Home = () => {
                 </div>
               </div>
               <div className="card-content">
-                <div className="card-header">
-                  <h3 className="restaurant-name">{restaurant.name}</h3>
-                  {restaurant.rating && (
-                    <div className="rating-badge"><Star size={14} weight="fill" /> {restaurant.rating}</div>
-                  )}
+                <div className="card-dishes">
+                  {restaurant.menu.slice(0, 3).map((item) => (
+                    <Photo key={item.id} src={item.image} name={item.name} className="card-dish" />
+                  ))}
+                  {restaurant.menu.length > 3 && <span className="card-dish card-more">+{restaurant.menu.length - 3}</span>}
                 </div>
-                <div className="restaurant-meta">{restaurant.description}</div>
-                <div className="featured-dish">
-                  {restaurant.address || restaurant.menu.slice(0, 2).map((item) => item.name).join(', ')}
-                </div>
+                {restaurant.rating && (
+                  <div className="rating-badge"><Star size={15} weight="fill" /> {restaurant.rating}</div>
+                )}
               </div>
             </Link>
             </motion.div>
           ))}
         </div>
       </section>
+
+      {!query && all.length > 0 && <Journey onStart={showList} />}
     </div>
   );
 };

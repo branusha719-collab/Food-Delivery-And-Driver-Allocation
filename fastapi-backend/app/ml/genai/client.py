@@ -11,7 +11,10 @@ logger = logging.getLogger(__name__)
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 MAX_RESPONSE_CHARS = 16000
-MAX_OUTPUT_TOKENS = 1024
+MAX_OUTPUT_TOKENS = 2048
+# Google limits each model separately, so when one is busy or used up the next one often answers.
+BACKUP_MODELS = "gemini-2.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash-lite"
+TRY_NEXT_MODEL = {404, 429, 500, 503}
 
 
 @dataclass(frozen=True)
@@ -38,7 +41,7 @@ class GenAIClient:
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
         model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
         try:
-            timeout = float(os.getenv("GENAI_TIMEOUT_SEC", "10.0"))
+            timeout = float(os.getenv("GENAI_TIMEOUT_SEC", "7.0"))
         except ValueError:
             timeout = 10.0
         timeout = max(0.5, min(timeout, 60.0))
@@ -70,7 +73,9 @@ class GenAIClient:
                 fallback_reason="missing_api_key",
             )
 
-        url = f"{GEMINI_BASE_URL}/{model}:generateContent"
+        backups = os.getenv("GEMINI_BACKUP_MODELS", BACKUP_MODELS).split(",")
+        models = list(dict.fromkeys([model, *(m.strip() for m in backups if m.strip())]))
+        response = None
         request_body = {
             "systemInstruction": {"parts": [{"text": system_instruction}]},
             "contents": [
@@ -91,14 +96,27 @@ class GenAIClient:
         }
 
         try:
-            if self._http_client is not None:
-                response = self._http_client.post(
-                    url, json=request_body, headers=headers, timeout=timeout
-                )
-            else:
-                with httpx.Client(timeout=timeout) as client:
-                    response = client.post(url, json=request_body, headers=headers)
+            for model in models:
+                url = f"{GEMINI_BASE_URL}/{model}:generateContent"
+                try:
+                    if self._http_client is not None:
+                        response = self._http_client.post(
+                            url, json=request_body, headers=headers, timeout=timeout
+                        )
+                    else:
+                        with httpx.Client(timeout=timeout) as client:
+                            response = client.post(url, json=request_body, headers=headers)
+                except httpx.TimeoutException:
+                    if model in models[1:]:   # two slow models: don't keep the person waiting
+                        raise
+                    logger.warning("Gemini model %s was too slow.", model)
+                    continue
+                if response.status_code not in TRY_NEXT_MODEL:
+                    break
+                logger.warning("Gemini model %s returned HTTP %s.", model, response.status_code)
 
+            if response is None:
+                raise httpx.TimeoutException("No model answered in time")
             if response.status_code != 200:
                 logger.warning("Gemini API returned HTTP %s; using deterministic fallback.", response.status_code)
                 return GenAIResult(

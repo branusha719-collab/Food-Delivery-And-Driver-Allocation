@@ -422,3 +422,60 @@ def test_prompt_injection_resistance_and_rate_and_size_limits(world, monkeypatch
     world.call("POST", "/api/genai/assistant", world.customer, 200, json={"question": "Hi 2"})
     rl_res = world.call("POST", "/api/genai/assistant", world.customer, 429, json={"question": "Hi 3"})
     assert rl_res["errorCode"] == "RATE_LIMIT_EXCEEDED"
+
+
+def _gemini(monkeypatch, handler):
+    monkeypatch.setenv("GENAI_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    app.state.genai_service = GenAIService(GenAIClient(http_client=_MockHttpClient(handler)))
+
+
+def _reply(text):
+    return httpx.Response(200, json={"candidates": [{"content": {"parts": [
+        {"text": json.dumps({"answer": text})}]}}]})
+
+
+def test_assistant_knows_menus_and_hides_driver_names_from_the_model(world, monkeypatch):
+    driver = world.driver()
+    order_id = world.ready_order()["_id"]
+    world.call("POST", f"/api/drivers/orders/{order_id}/accept", driver)
+    world.move(order_id, "PICKED_UP", driver)
+    world.move(order_id, "DELIVERED", driver)
+    name = "Zubin Q"
+    world.db.users.update_one({"role": "driver"}, {"$set": {"name": name}})
+    sent = []
+
+    def handler(url, body, headers, timeout):
+        sent.append(json.loads(body["contents"][0]["parts"][0]["text"]))
+        return _reply("The best is Driver-1. Driver-9 is unknown.")
+
+    _gemini(monkeypatch, handler)
+    ask = lambda who, **body: world.call("POST", "/api/genai/assistant", who, 200, json=body)["data"]
+
+    answer = ask(world.admin, question="Who is the best driver?")
+    assert answer["answer"] == f"The best is {name}. a driver is unknown."
+    assert name not in json.dumps(sent[-1]) and sent[-1]["observedFacts"]["customers"] == 2
+
+    history = [{"question": "Any biryani?", "answer": "Yes, at Spice."}]
+    shown = ask(world.customer, question="How much is it?", history=history)["observedFacts"]
+    facts = sent[-1]["observedFacts"]
+    assert "Biryani 349.0" in json.dumps(facts["restaurantsAndDishesWithPricesInRupees"])
+    assert sent[-1]["earlierMessages"] == history
+    assert not {"customers", "last30Days", "topDriversLast30Days"} & set(facts)   # admin figures only
+    assert "restaurantsAndDishesWithPricesInRupees" not in shown
+
+    ask(world.kitchen, question="How are sales?")
+    assert not {"customers", "topDriversLast30Days"} & set(sent[-1]["observedFacts"])
+
+
+def test_a_busy_gemini_model_is_replaced_by_the_next(world, monkeypatch):
+    tried = []
+
+    def handler(url, body, headers, timeout):
+        tried.append(url.split("/")[-1])
+        return httpx.Response(429) if len(tried) == 1 else _reply("Hello!")
+
+    _gemini(monkeypatch, handler)
+    data = world.call("POST", "/api/genai/assistant", world.customer, 200, json={"question": "hi"})["data"]
+    assert data["answer"] == "Hello!" and data["providerUsed"] == "gemini"
+    assert len(tried) == 2 and tried[0] != tried[1] and data["modelName"] in tried[1]

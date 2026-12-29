@@ -5,7 +5,7 @@ import { ArrowClockwise, ArrowUp, CaretRight, ChatCircleDots, WarningCircle, X }
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { askAssistant } from '../services/api';
-import { contextFor, orderLinks, suggestionsFor, tidyAnswer } from '../lib/assistant';
+import { contextFor, orderLinks, recentTurns, suggestionsFor, tidyAnswer } from '../lib/assistant';
 import './Assistant.css';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -176,6 +176,8 @@ const useChat = (page, userId) => {
   const [busy, setBusy] = useState(false);
   const session = useRef(0);
   const nextId = useRef(0);
+  const shown = useRef([]);
+  shown.current = messages;
 
   useEffect(() => {
     session.current += 1;
@@ -192,7 +194,7 @@ const useChat = (page, userId) => {
     };
     setBusy(true);
     try {
-      const data = await askAssistant(question, context);
+      const data = await askAssistant(question, { ...context, history: recentTurns(shown.current) });
       add({
         from: 'reply',
         text: tidyAnswer(data.answer) || "I don't have an answer for that.",

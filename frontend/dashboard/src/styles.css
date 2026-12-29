@@ -376,7 +376,6 @@ h3 { font: 700 1rem/1.3 var(--cond); margin: 1.5rem 0 .6rem; } h3 + .hint { marg
 .track li { display: grid; justify-items: center; gap: .6rem; width: 5.5rem; font-size: clamp(.9rem, 1.6cqw, 1.15rem); font-weight: 600; text-align: center; } .track li i { display: grid; place-items: center; width: 52px; height: 52px; border: 3px solid #fff; border-radius: 50%; background: var(--brand); transition: background-color .35s, color .35s, scale .5s cubic-bezier(.34,1.5,.5,1); }
 .track .past i { background: #fff; color: var(--brand); } .track .now i { background: var(--side); border-color: var(--side); color: #fff; scale: 1.22; } .track li > span { transition: translate .4s; white-space: nowrap; } .track .now > span { translate: 0 4px; }
 .track-line { position: absolute; top: 24px; left: 2.75rem; right: 2.75rem; height: 4px; background: #8f2a05; } .track-line span { display: block; height: 100%; background: #fff; transform-origin: left; transition: transform .9s cubic-bezier(.22,1,.36,1); }
-.journey-toggle { position: absolute; top: clamp(1.1rem, 2.6vw, 4rem); right: clamp(1.1rem, 3vw, 5rem); display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #a93306; color: #fff; cursor: pointer; } .journey-toggle:hover { background: var(--side); } .journey-toggle:focus-visible { outline-color: #fff; }
 @keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-6deg); } }
 .signin .login { width: min(420px, 100%); padding: 0; gap: 1.1rem; } .signin .login h1 { font-size: 2.2rem; } .signin .login .muted { margin: -.6rem 0 .4rem; } .signin .login label { color: var(--ink); font-weight: 600; } .signin .login input { min-height: 50px; padding: 0 .9rem; font-size: 1rem; font-weight: 400; } .signin .login .btn { min-height: 50px; font-size: 1rem; }
 
@@ -394,7 +393,7 @@ h3 { font: 700 1rem/1.3 var(--cond); margin: 1.5rem 0 .6rem; } h3 + .hint { marg
   .signin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .signin-side { container-type: inline-size; grid-template: auto auto auto / minmax(0, 1fr); row-gap: 1.25rem; padding: 1.25rem 1.25rem 1.5rem; } .paper-wrap { display: none; }
   .signin-copy h1 { font-size: clamp(2.1rem, 9cqw, 3.4rem); } .signin-copy h1 { text-wrap: balance; } .signin-copy h1 br { display: none; } .signin-copy p { display: none; }
-  .track li { width: 3.6rem; align-content: start; gap: .5rem; font-size: .8rem; } .track li > span { white-space: normal; line-height: 1.25; } .track li i { width: 40px; height: 40px; } .track li svg { width: 19px; } .track-line { top: 18px; left: 1.8rem; right: 1.8rem; } .journey-toggle { top: .8rem; right: .8rem; }
+  .track li { width: 3.6rem; align-content: start; gap: .5rem; font-size: .8rem; } .track li > span { white-space: normal; line-height: 1.25; } .track li i { width: 40px; height: 40px; } .track li svg { width: 19px; } .track-line { top: 18px; left: 1.8rem; right: 1.8rem; }
   .signin-form { align-items: start; padding: 2rem 1.25rem; }
 }
 @media (max-width: 640px) {

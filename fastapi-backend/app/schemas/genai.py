@@ -10,10 +10,18 @@ class OpsBriefingRequest(BaseModel):
     includeHotspots: bool = True
 
 
+class EarlierMessage(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    question: str = Field(max_length=600)
+    answer: str = Field(max_length=2000)
+
+
 class AssistantQueryRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     question: str = Field(min_length=2, max_length=600)
+    history: list[EarlierMessage] = Field(default_factory=list, max_length=4)
     orderId: str | None = Field(default=None, min_length=1, max_length=64)
     restaurantId: str | None = Field(default=None, min_length=1, max_length=64)
 
