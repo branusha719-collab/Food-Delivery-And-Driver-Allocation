@@ -23,7 +23,7 @@ document was written for.
 | Suite | File | Tests | Covers |
 |---|---|---:|---|
 | Backend | `test_orders.py` | 12 | Prices, order steps, permissions, cancelling |
-| | `test_drivers.py` | 7 | Going online, accept, decline, reassign |
+| | `test_drivers.py` | 8 | Going online, accept, decline, reassign |
 | | `test_records.py` | 4 | Create, read, update, delete |
 | | `test_analytics_reports.py` | 19 | Figures, reports, PDF, AI drafts |
 | | `test_uploads.py` | 18 | CSV and Excel checks, bad rows, repeats |
@@ -38,7 +38,7 @@ document was written for.
 | | `test_phase5_stage5d_simulation.py` | 15 | Simulation API |
 | Live predictions | `test_live_predictions.py` | 23 | Weather, areas, estimates, driver choice, accuracy page, few-shot examples |
 | Robustness | `test_robustness.py` | 15 | Strange input, two edits at once, access that ends |
-| **Backend total** | `fastapi-backend/app/tests/` | **168** | |
+| **Backend total** | `fastapi-backend/app/tests/` | **169** | |
 | Data engineering | `test_pipeline.py` | 7 | Quality rules, privacy, Lambda, Spark equals pandas |
 | | `test_files.py` | 4 | Excel and CSV input |
 | | `test_postgres.py` | 4 | Loading twice, failed load, example SQL |
@@ -124,18 +124,18 @@ python scripts/api_test.py
 
 | Suite | Passed | Failed | Skipped |
 |---|---|---|---|
-| Backend and ML (pytest) | 168 | 0 | 0 |
+| Backend and ML (pytest) | 169 | 0 | 0 |
 | Data engineering (pytest, on a laptop) | 20 | 0 | 7. The Spark, PostgreSQL and Node tests run in GitHub Actions. |
 | Dashboard (Vitest) | 26 | 0 | 0 |
 | End-to-end API checks (`scripts/api_test.py`) | 1,754 | 0 after fixes | 0 |
-| Smoke test, live site | *TODO-RESULTS* | *TODO-RESULTS* | – |
-| GitHub Actions run on `main` | *TODO-RESULTS* (link) | | |
+| Smoke test, live site | 7 | 0 | – |
+| GitHub Actions run on `main` | [latest runs](https://github.com/branusha719-collab/Food-Delivery-And-Driver-Allocation/actions/workflows/ci.yml?query=branch%3Amain) | | |
 
 | QA area | Cases | Result |
 |---|---|---|
 | API: login, 657 permission checks, 81 status changes, simultaneous requests, dispatch, ML, uploads, load, restart | 1,754 checks | All pass after fixes |
 | Restaurant and admin dashboard, in a browser at 6 screen widths | About 370 | No accessibility violations found by axe, no console errors |
-| Customer and driver app | *TODO-RESULTS* | *TODO-RESULTS* |
+| Customer and driver app | About 250 checks: browsing, cart, checkout, tracking, driver, errors, assistant, dark mode, keyboard | 0 after fixes |
 
 ### Main bugs found and fixed
 
