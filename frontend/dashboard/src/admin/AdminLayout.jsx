@@ -7,6 +7,7 @@ const NAV = [
   { to: "/admin/briefing", label: "AI briefing" },
   { to: "/admin/experiments", label: "Experiments" },
   { to: "/admin/risk", label: "Late risk" },
+  { to: "/admin/models", label: "Models" },
   { to: "/admin/reports", label: "Reports" },
   { to: "/admin/users", label: "Users" },
   { to: "/admin/drivers", label: "Drivers" },

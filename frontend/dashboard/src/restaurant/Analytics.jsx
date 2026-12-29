@@ -32,6 +32,12 @@ function Charts({ id }) {
     days[day] = (days[day] ?? 0) + o.totalAmount / 100;
     o.items.forEach((i) => { items[i.name] = (items[i.name] ?? 0) + i.quantity; });
   });
+  // Minutes from PREPARING to READY, for orders that recorded both.
+  const prep = (data?.items ?? []).flatMap((o) => {
+    const at = (s) => o.statusHistory?.find((h) => h.status === s)?.at;
+    return at("PREPARING") && at("READY") ? [(new Date(at("READY")) - new Date(at("PREPARING"))) / 60000] : [];
+  });
+  const avgPrep = prep.length ? (prep.reduce((a, b) => a + b, 0) / prep.length).toFixed(1) : null;
   const sales = Object.entries(days).map(([name, value]) => ({ name, value }));
   const top = Object.entries(items).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 5);
   const total = (data?.items ?? []).reduce((n, o) => n + o.totalAmount, 0);
@@ -40,6 +46,8 @@ function Charts({ id }) {
     <>
       <h1>Analytics</h1>
       <p className="muted">Latest {data?.items.length ?? 0} delivered orders, worth {money(total)}.</p>
+      <p>Average preparation time: {avgPrep ? `${avgPrep} min (${prep.length} orders)` : "no data yet"}</p>
+      <button className="btn btn-ghost" onClick={() => window.print()}>Print / Save as PDF</button>
       <Chart title="Sales by day (₹)" rows={sales} />
       <Chart title="Top items (quantity)" rows={top} />
     </>
