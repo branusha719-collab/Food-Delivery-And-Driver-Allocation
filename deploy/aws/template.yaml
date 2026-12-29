@@ -9,8 +9,14 @@ Parameters:
   VpcId: { Type: "AWS::EC2::VPC::Id" }
   RepoUrl: { Type: String, Default: "https://github.com/branusha719-collab/Food-Delivery-And-Driver-Allocation.git" }
   Branch: { Type: String, Default: ai-ml }
+  AlertEmail: { Type: String, NoEcho: true, Description: Where alarm emails are sent }
 
 Resources:
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref AlertEmail }]
+
   Logs:
     Type: AWS::Logs::LogGroup
     Properties: { LogGroupName: /foodgy/app, RetentionInDays: 7 }
@@ -167,6 +173,8 @@ Resources:
   ErrorAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
       AlarmName: foodgy-server-errors
       AlarmDescription: More than 5 failed requests in 5 minutes
       Namespace: Foodgy
@@ -181,6 +189,8 @@ Resources:
   ServerAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
       AlarmName: foodgy-server-down
       Namespace: AWS/EC2
       MetricName: StatusCheckFailed
