@@ -29,14 +29,9 @@ export const RESTAURANT_ACTIONS = {
   ],
   [STATUS.ACCEPTED]: [
     { label: "Start preparing", to: STATUS.PREPARING, tone: "primary" },
-    { label: "Cancel", to: STATUS.REJECTED, tone: "danger", confirm: true }
   ],
   [STATUS.PREPARING]: [
     { label: "Mark ready", to: STATUS.READY, tone: "primary" },
-    { label: "Cancel", to: STATUS.REJECTED, tone: "danger", confirm: true }
-  ],
-  [STATUS.READY]: [
-    { label: "Cancel", to: STATUS.REJECTED, tone: "danger", confirm: true }
   ],
 };
 
