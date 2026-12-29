@@ -160,7 +160,7 @@ def for_user(db, user: dict, registry) -> tuple[dict, dict]:
     role = user["role"]
     facts, names = {"howTheAppWorks": HELP[role]}, {}
     if role in ("customer", "admin"):
-        facts["deliveryFeeRupees"] = _rupees(int(os.getenv("DEFAULT_DELIVERY_FEE_PAISE", "350")))
+        facts["deliveryFeeRupees"] = _rupees(int(os.getenv("DEFAULT_DELIVERY_FEE_PAISE", "4000")))
     if role == "customer":
         facts["restaurantsAndDishesWithPricesInRupees"] = menus(db)
     if role in ("restaurant", "admin"):

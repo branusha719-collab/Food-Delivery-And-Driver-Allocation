@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import AskPanel from "../ask/AskPanel.jsx";
 import { useAsk } from "../ask/AskContext.jsx";
 import { FEATURES } from "../config.js";
+import Logo from "./Logo.jsx";
 
 /** `nav` is a list of groups: { title, items: [{ to, label, icon, end }] } */
 export default function Shell({ title, nav, children, right }) {
@@ -26,7 +27,7 @@ export default function Shell({ title, nav, children, right }) {
     <div className={canAsk && ask.open ? "layout asking" : "layout"}>
       <a className="skip" href="#main">Skip to content</a>
       <header className={menuOpen ? "topbar menu-open" : "topbar"} onKeyDown={onMenuKey}>
-        <div className="brand">Foodgy<small>{title}</small></div>
+        <div className="brand"><Logo /><small>{title}</small></div>
         {canAsk && (
           <button className="ask-button" aria-expanded={ask.open} aria-controls="ask" onClick={ask.toggle}>
             <ChatCircleDots size={20} weight="fill" aria-hidden="true" />Ask Foodgy

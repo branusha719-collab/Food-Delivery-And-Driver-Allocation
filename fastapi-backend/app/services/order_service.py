@@ -12,7 +12,7 @@ from app.utils.errors import ApiError
 
 def _delivery_fee() -> int:
     """Delivery fee in minor units (hundredths)."""
-    return int(os.getenv("DEFAULT_DELIVERY_FEE_PAISE", "350"))
+    return int(os.getenv("DEFAULT_DELIVERY_FEE_PAISE", "4000"))
 
 
 def find_restaurant(db, value):

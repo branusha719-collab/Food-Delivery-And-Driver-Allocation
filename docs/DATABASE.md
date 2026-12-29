@@ -10,8 +10,8 @@ Foodgy uses two databases for two jobs.
 | Personal data | Yes (name, email, address) | No names, emails or addresses. IDs remain. |
 | If it stops | The app stops | The app keeps working |
 
-Money is a whole number of paise in both databases (2599 means ₹25.99). The one exception is the menu
-price in MongoDB, which is in rupees (25.99) and is converted when an order is priced. Times are UTC.
+Money is a whole number of paise in both databases (30900 means ₹309). The one exception is the menu
+price in MongoDB, which is in rupees (309) and is converted when an order is priced. Times are UTC.
 
 ## 1. MongoDB (`food_delivery`)
 

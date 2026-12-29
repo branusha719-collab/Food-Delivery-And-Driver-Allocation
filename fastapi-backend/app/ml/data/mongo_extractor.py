@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
+from app.ml.config import to_model_price
 from app.ml.data.geo import BANGALORE_ZONES, haversine_km, nearest_zone
 
 
@@ -146,7 +147,7 @@ def extract_orders_dataframe(db, sla_default_min: float = 40.0) -> pd.DataFrame:
             "online_drivers_in_zone": int(order.get("onlineDriversInZone", 5)),
             "item_count": item_count,
             "unique_item_count": len(items),
-            "subtotal_paise": int(order.get("subtotal", 0)),
+            "subtotal_paise": to_model_price(order.get("subtotal", 0)),
             "delivery_fee_paise": int(order.get("deliveryFee", 0)),
             "total_amount_paise": int(order.get("totalAmount", 0)),
             "restaurant_active_orders": int(order.get("restaurantActiveOrders", 0)),

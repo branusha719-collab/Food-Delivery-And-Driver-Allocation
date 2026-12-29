@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import './Driver.css';
+import Logo from '../components/Logo';
 
 const DriverLogin = () => {
   const { user, login, logout } = useAuth();
@@ -30,7 +31,7 @@ const DriverLogin = () => {
   return (
     <main className="driver-login">
       <form onSubmit={handleSubmit}>
-        <span className="brand-logo-text">Foodgy</span>
+        <Logo className="brand-logo-text" />
         <h1>Driver sign in</h1>
         {error && (
           <p className="notice notice-error" role="alert"><WarningCircle size={20} weight="fill" /> {error}</p>

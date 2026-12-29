@@ -19,6 +19,7 @@ from app.ml.config import (
     DEFAULT_SYNTHETIC_ORDERS,
     SEED_RESTAURANTS_PATH,
     VEHICLE_BASE_SPEED_KMH,
+    training_price,
 )
 from app.ml.data.geo import (
     BANGALORE_ZONES,
@@ -206,7 +207,7 @@ def generate_synthetic_dataset(
         subtotal_paise = 0
         for m_idx in chosen_items:
             qty = int(rng.choice([1, 2, 3], p=[0.74, 0.20, 0.06]))
-            price_paise = round(float(menu[int(m_idx)]["price"]) * 100)
+            price_paise = round(training_price(menu[int(m_idx)]["price"]) * 100)
             item_count += qty
             subtotal_paise += price_paise * qty
 

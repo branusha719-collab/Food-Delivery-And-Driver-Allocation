@@ -24,7 +24,7 @@ export const isFinished = (status) => status === 'DELIVERED' || isStopped(status
 /** Short code shown to both the customer and the driver, so they can match it. */
 export const orderCode = (id) => String(id).slice(-6).toUpperCase();
 
-const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', trailingZeroDisplay: 'stripIfInteger' });
 export const money = (amount) => rupees.format(amount || 0);
 
 export const clock = (date) =>

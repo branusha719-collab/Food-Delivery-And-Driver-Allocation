@@ -70,6 +70,7 @@
 }
 
 .dark {
+  --logo-body: #fff;
   color-scheme: dark;
   --success: #6fd8a0;
   --surface: #10141a;
@@ -334,4 +335,41 @@ input:-webkit-autofill:focus {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Logo: the scooter stands on the baseline and its wheels are as tall as the small letters. */
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Epilogue Variable', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--primary);
+}
+
+.logo-scooter {
+  width: 1.13em;
+  height: 0.92em;
+  margin: 0 0.035em 0 0.015em;
+  transform: translateY(0.015em);
+}
+
+.logo-box {
+  fill: var(--logo-box, #ffc42e);
+}
+
+.logo-body {
+  stroke: var(--logo-body, #3a0d28);
+  stroke-width: 8;
+}
+
+a:hover > .logo .logo-scooter {
+  animation: vroom 0.5s ease-in-out;
+}
+
+@keyframes vroom {
+  30% { transform: translate(-0.05em, 0.015em) rotate(-7deg); }
+  70% { transform: translate(0.05em, 0.015em) rotate(2deg); }
 }

@@ -7,7 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY index.html vite.config.js ./
 COPY public ./public
 COPY src ./src
-ARG VITE_DELIVERY_FEE=3.5
+ARG VITE_DELIVERY_FEE=40
 ENV VITE_BACKEND=fastapi VITE_DELIVERY_FEE=$VITE_DELIVERY_FEE
 RUN npm run build
 

@@ -19,7 +19,7 @@ export const features = {
   areas: IS_FASTAPI,
 };
 
-export const DELIVERY_FEE = Number(import.meta.env.VITE_DELIVERY_FEE ?? (IS_FASTAPI ? 3.5 : 40));
+export const DELIVERY_FEE = Number(import.meta.env.VITE_DELIVERY_FEE ?? 40);
 
 export const isFastApi = IS_FASTAPI;
 

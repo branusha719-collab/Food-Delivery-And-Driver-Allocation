@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { pickAddress, useAddresses } from '../lib/addresses';
 import './Header.css';
+import Logo from './Logo';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const Header = () => {
     <header className="site-header glass-surface">
       <div className="header-container">
         <Link to="/" className="brand-logo-container">
-          <span className="brand-logo-text">Foodgy</span>
+          <Logo className="brand-logo-text" />
         </Link>
         
         {/* Address Dropdown */}

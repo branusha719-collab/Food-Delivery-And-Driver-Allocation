@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from app.ml.config import DEFAULT_RANDOM_SEED, SEED_RESTAURANTS_PATH, VEHICLE_BASE_SPEED_KMH
+from app.ml.config import DEFAULT_RANDOM_SEED, SEED_RESTAURANTS_PATH, VEHICLE_BASE_SPEED_KMH, training_price
 from app.ml.data.geo import BANGALORE_ZONES, ZONE_BY_ID, haversine_km
 from app.ml.data.synthetic_generator import CUISINE_PREP_BASE_MIN, load_enriched_restaurants
 from app.ml.dispatch.compatibility import MLSignalEnricher
@@ -123,7 +123,7 @@ def build_controlled_scenario(
         for m_idx in chosen_m:
             qty = int(rng.choice([1, 2, 3], p=[0.74, 0.20, 0.06]))
             item_count += qty
-            subtotal_paise += round(float(menu[int(m_idx)]["price"]) * 100) * qty
+            subtotal_paise += round(training_price(menu[int(m_idx)]["price"]) * 100) * qty
 
         # Destination coordinates (78% intra-zone, 22% nearby zone)
         if rng.random() < 0.78:

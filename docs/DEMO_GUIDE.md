@@ -70,7 +70,7 @@ driver, and the audit log says so.
 | 0:45 | Arpitha | **A:** open **La Trattoria**, press **Add** on a dish, **Checkout**. Point at the estimated arrival, then **Place order**. | "The arrival range comes from our model. The weather is measured now; distance and traffic are estimates. The server decides the price." |
 | 1:30 | Abhishek | **B:** the order appears under **New**. Press **Accept order**, **Start preparing**, **Mark ready**. Point at window A. | "The customer's page changes by itself, through a WebSocket." |
 | 2:15 | Arpitha | **C:** **Accept delivery**, **I've picked it up**, **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system scored the drivers who shared a location, and offered the order to the best one. If the driver declines, it asks another." |
-| 3:00 | Nandana | **B:** **Menu**. Type the name `Paneer Tikka`, price `12.99`, press **Write description**. Read it, press **Add item**. Then **Edit** the price, **Save changes**, and **Delete** the dish. | "This is create, read, update and delete. The AI writes a draft; a person decides to save it." |
+| 3:00 | Nandana | **B:** **Menu**. Type the name `Paneer Tikka`, price `249`, press **Write description**. Read it, press **Add item**. Then **Edit** the price, **Save changes**, and **Delete** the dish. | "This is create, read, update and delete. The AI writes a draft; a person decides to save it." |
 | 3:45 | Nandana | **B:** put `/admin` at the end of the address and press Enter. The page says "You don't have access to this area". | "The page is blocked here, and the server also checks the role on every request." |
 | 4:15 | Abhishek | **D:** **Overview**. Point at sales, busy hours and stages. Then **Audit log**: the line **Driver assigned** explains why this driver was chosen. | "Late means more than 5 minutes over the promised time. The log shows the reason for each automatic choice." |
 | 5:00 | Srivallaba | **D:** **Data upload**, **Menu items**, choose [`menu-upload-demo.csv`](demo/menu-upload-demo.csv), **Upload file**. | "Five rows: two saved, two rejected with a reason, one duplicate removed. pandas does the checking." |
@@ -103,8 +103,8 @@ docker run --rm --memory 3g -v C:/path/to/tlc-data:/data food-delivery-spark tlc
 | Step | You should see |
 |---|---|
 | Upload | "2 of 5 rows saved"; row 5: must be a number from 0.01 to 10,000; row 6: no active restaurant has this name |
-| Predict, starting values | 55.8 min, risk score 38 / 100, Medium |
-| Predict, distance 12 | 78.35 min, risk score 61 / 100, High |
+| Predict, starting values | 55.32 min, risk score 56 / 100, High |
+| Predict, distance 12 | 77.32 min, risk score 77 / 100, High |
 | Compare strategies | Average delivery: nearest 37.3, balanced 37.4, ML-assisted 37.9, first come first served 67.8. Late: ML-assisted 3.1%, nearest 4.3%. |
 
 The experiment page uses three simulated shifts. The report uses ten, so the numbers differ a little.

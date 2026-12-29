@@ -1,56 +1,50 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Photo from './Photo';
+import { Scooter } from './Logo';
 import { useCart } from '../context/CartContext';
 import { money } from '../lib/order';
 import './HeroStage.css';
 
-const CHANGE_MS = 5000;
+const STAY_MS = 3200;
+const RADIUS = 29.5; // where the dishes wait, in percent of the round
 const large = (src) => (src || '').replace(/\/preview$/, '');
 
-/** Small drawings that fly out when the dish changes: leaf, tomato, chilli, onion, carrot. */
-const BITS = [
-  <path key="leaf" d="M4 28C2 12 14 3 30 3c1 16-8 28-22 27M6 30 20 14" fill="#7cc46a" stroke="#2f6b2a" strokeWidth="2" />,
-  <g key="tomato"><circle cx="17" cy="17" r="14" fill="#ff5a3c" stroke="#fff" strokeWidth="3" /><path d="M17 8v18M8 17h18" stroke="#ffd2c4" strokeWidth="3" strokeLinecap="round" /></g>,
-  <path key="chilli" d="M5 6c3 14 11 22 25 23-3-3-3-6-6-11S14 7 5 6Zm0 0L2 2" fill="#e01f2d" stroke="#7a0b14" strokeWidth="2" strokeLinecap="round" />,
-  <g key="onion" fill="none" stroke="#a8488a" strokeWidth="4"><circle cx="17" cy="17" r="13" /><circle cx="17" cy="17" r="5" /></g>,
-  <g key="carrot"><circle cx="17" cy="17" r="14" fill="#f0701a" /><circle cx="17" cy="17" r="8" fill="#ff9a4d" /></g>,
-];
+/** Where a dish waits beside the road, as an offset from the middle. */
+const stopAt = (index, count) => {
+  const angle = (index / count) * Math.PI * 2;
+  return { x: `${(Math.sin(angle) * RADIUS).toFixed(2)}cqw`, y: `${(-Math.cos(angle) * RADIUS).toFixed(2)}cqw` };
+};
 
-// They settle around the rim of the plate, like garnish.
-const FLIGHTS = Array.from({ length: 11 }, (_, i) => {
-  const angle = (i / 11) * Math.PI * 2 + 0.35;
-  const far = 51 + (i % 3) * 5; // percent of the plate's width
-  return { x: `${Math.cos(angle) * far}cqw`, y: `${Math.sin(angle) * far}cqw`, turn: 120 + i * 53, size: 40 + (i % 3) * 16 };
-});
-
-/** One dish at a time on a giant rolling plate, with everything needed to order it. */
+/** The scooter rides round the block. The dish it stops at is served in the middle. */
 const HeroStage = ({ picks, onBrowse }) => {
   const still = useReducedMotion();
   const cart = useCart();
-  const [active, setActive] = useState(0);
-  const [chosen, setChosen] = useState(false); // stops the show once somebody picks a dish
+  const count = picks.length;
+  const [stop, setStop] = useState(0);        // the stop the scooter rides to; keeps counting up
+  const [served, setServed] = useState(null); // the stop it has reached
+  const [ride, setRide] = useState(1.4);      // seconds
+  const [chosen, setChosen] = useState(false); // the round ends once somebody picks a dish
   const [paused, setPaused] = useState(false);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const moveX = useSpring(useTransform(x, (v) => v * 40), { stiffness: 90, damping: 16 });
-  const moveY = useSpring(useTransform(y, (v) => v * 40), { stiffness: 90, damping: 16 });
 
   useEffect(() => {
-    if (still || paused || chosen || picks.length < 2) return undefined;
-    const timer = setTimeout(() => setActive((active + 1) % picks.length), CHANGE_MS);
+    if (still || paused || chosen || count < 2 || served !== stop) return undefined;
+    const timer = setTimeout(() => { setRide(1.4); setStop(stop + 1); }, STAY_MS);
     return () => clearTimeout(timer);
-  }, [active, paused, chosen, still, picks.length]);
+  }, [stop, served, paused, chosen, still, count]);
 
-  useEffect(() => {
-    if (still) return undefined;
-    const move = (e) => { x.set(e.clientX / window.innerWidth - 0.5); y.set(e.clientY / window.innerHeight - 0.5); };
-    window.addEventListener('pointermove', move);
-    return () => window.removeEventListener('pointermove', move);
-  }, [still, x, y]);
+  const goTo = (index) => {
+    const steps = (index - (stop % count) + count) % count;
+    setChosen(true);
+    setRide(0.8 + steps * 0.35);
+    setStop(stop + steps);
+  };
 
+  const shown = still ? stop : served;
+  const active = shown === null ? 0 : shown % count;
   const pick = picks[active];
+
   return (
     <section className="hero bleed">
       <div className="hero-inner">
@@ -69,41 +63,47 @@ const HeroStage = ({ picks, onBrowse }) => {
                 </button>
                 <button className="hero-browse" onClick={onBrowse}>See all restaurants</button>
               </div>
-              <div className="hero-choices" role="group" aria-label="Dishes">
-                {picks.map((p, index) => (
-                  <button key={p.dish.id} aria-label={`Show ${p.dish.name}`} aria-pressed={index === active}
-                    onClick={() => { setActive(index); setChosen(true); }}>
-                    <Photo src={p.dish.image} name={p.dish.name} className="hero-choice" />
-                  </button>
-                ))}
-              </div>
             </div>
           )}
         </div>
-        {pick && (
-          <motion.div className="plate" style={{ x: moveX, y: moveY }} aria-hidden="true">
-            <AnimatePresence initial={!still}>
-              <motion.div key={pick.dish.id} className="plate-turn"
-                initial={{ x: '95%', rotate: 220, scale: 0.7 }} animate={{ x: 0, rotate: 0, scale: 1 }}
-                exit={{ y: '115%', rotate: -120, scale: 0.8 }}
-                transition={{ type: 'spring', stiffness: 62, damping: 13 }}>
-                <Photo src={large(pick.dish.image)} fallback={pick.dish.image} name={pick.dish.name} className="plate-photo" />
-              </motion.div>
+
+        <div className="round">
+          <svg className="road" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="40.5" className="road-bed" />
+            <circle cx="50" cy="50" r="40.5" className="road-line" />
+          </svg>
+
+          {picks.map((p, index) => (
+            <button key={p.dish.id} className={`stop ${shown !== null && index === active ? 'stop-served' : ''}`}
+              style={{ '--x': stopAt(index, count).x, '--y': stopAt(index, count).y }}
+              aria-label={`Show ${p.dish.name}`} aria-pressed={index === active} onClick={() => goTo(index)}>
+              <Photo src={p.dish.image} name={p.dish.name} className="stop-photo" />
+            </button>
+          ))}
+
+          <div className="centre-plate" aria-hidden="true">
+            <AnimatePresence>
+              {pick && shown !== null && (
+                <motion.div key={shown} className="served"
+                  initial={still ? false : { ...stopAt(active, count), scale: 0.28, rotate: -40 }}
+                  animate={{ x: '0cqw', y: '0cqw', scale: 1, rotate: 0, zIndex: 2 }}
+                  exit={{ ...stopAt(active, count), scale: 0.28, rotate: 40, zIndex: 1, transition: { duration: 0.5, ease: [0.5, 0, 0.2, 1] } }}
+                  transition={{ type: 'spring', stiffness: 150, damping: 15, mass: 0.9 }}>
+                  <Photo src={large(pick.dish.image)} fallback={pick.dish.image} name={pick.dish.name} className="served-photo" />
+                </motion.div>
+              )}
             </AnimatePresence>
-            {!still && (
-              <div className="burst" key={pick.dish.id}>
-                {FLIGHTS.map((flight, i) => (
-                  <motion.svg key={i} viewBox="0 0 34 34" width={flight.size} height={flight.size}
-                    initial={{ x: 0, y: 0, scale: 0, rotate: 0 }}
-                    animate={{ x: flight.x, y: flight.y, scale: 1, rotate: flight.turn }}
-                    transition={{ delay: 0.3 + (i % 5) * 0.03, type: 'spring', stiffness: 46, damping: 11 }}>
-                    {BITS[i % BITS.length]}
-                  </motion.svg>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
+          </div>
+
+          {count > 0 && (
+            <motion.div className={`rider ${served === stop ? '' : 'riding'}`} aria-hidden="true"
+              initial={{ rotate: still ? 0 : -75 }} animate={{ rotate: (stop / count) * 360 }}
+              transition={still ? { duration: 0 } : { duration: ride, ease: [0.45, 0.05, 0.25, 1] }}
+              onAnimationComplete={() => setServed(stop)}>
+              <Scooter className="rider-scooter" />
+            </motion.div>
+          )}
+        </div>
       </div>
     </section>
   );

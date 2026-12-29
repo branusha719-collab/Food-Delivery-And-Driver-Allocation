@@ -17,7 +17,7 @@
 .hero-copy {
   position: relative;
   z-index: 2;
-  width: min(48%, 860px);
+  width: min(47%, 820px);
 }
 
 .hero-copy h1 {
@@ -90,83 +90,131 @@
   background: rgba(58, 13, 40, 0.1);
 }
 
-.hero-choices {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 92px;
-  margin-top: 36px;
-}
-
-.hero-choices button {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: #fff;
-  cursor: pointer;
-  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero-choices button[aria-pressed='true'] {
-  width: 90px;
-  height: 90px;
-  border-color: #3a0d28;
-}
-
 .hero :focus-visible {
   outline-color: #3a0d28;
 }
 
-.hero-choice {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-/* Larger than the space it has, so it runs off the bottom edge. */
-.plate {
+/* The block: a road with dishes waiting beside it */
+.round {
   position: absolute;
-  top: 50%;
-  right: -3%;
-  width: min(50%, 960px);
+  top: 54%;
+  right: var(--spacing-xl);
+  width: min(45%, 64vh, 760px);
+  min-width: 380px;
   aspect-ratio: 1;
-  margin-top: max(-23%, -440px);
+  transform: translateY(-50%);
   container-type: inline-size;
 }
 
-.plate-turn {
+.road {
   position: absolute;
   inset: 0;
-  z-index: 1;
 }
 
-.plate-photo {
+.road circle {
+  fill: none;
+}
+
+.road-bed {
+  stroke: #3a0d28;
+  stroke-width: 4.6;
+}
+
+.road-line {
+  stroke: #ffc42e;
+  stroke-width: 0.5;
+  stroke-dasharray: 2.4 2.4;
+}
+
+.stop {
+  position: absolute;
+  top: calc(50% + var(--y));
+  left: calc(50% + var(--x));
+  width: 13cqw;
+  height: 13cqw;
+  margin: -6.5cqw;
+  padding: 0;
+  border: 2px dashed #3a0d28;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.stop-photo,
+.served-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: clamp(10px, 1.3vw, 24px) solid #fff;
+  border: 0.7cqw solid #fff;
   border-radius: 50%;
-  box-shadow: 0 40px 70px -30px rgba(90, 40, 0, 0.7);
 }
 
-.burst {
+.stop-photo {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+}
+
+.stop:hover .stop-photo {
+  transform: scale(1.14);
+}
+
+.stop-served .stop-photo {
+  opacity: 0; /* it is on the table now */
+}
+
+.centre-plate {
   position: absolute;
-  top: 50%;
+  inset: 27.5%;
+  pointer-events: none;
+}
+
+.served {
+  position: absolute;
+  inset: 0;
+}
+
+.served-photo {
+  border-width: 1.3cqw;
+  box-shadow: 0 5cqw 6cqw -3cqw rgba(90, 40, 0, 0.75);
+}
+
+.rider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rider-scooter {
+  position: absolute;
+  bottom: 92.4%;
   left: 50%;
+  width: 14cqw;
+  margin-left: -7cqw;
+  overflow: visible;
+  color: #d4420c;
 }
 
-.burst svg {
-  position: absolute;
-  margin: -24px;
+.rider-scooter {
+  --logo-body: #3a0d28;
+  --logo-box: #fff;
+}
+
+.riding .rider-scooter {
+  animation: bumps 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes bumps {
+  from { transform: rotate(-2.5deg); }
+  to { transform: translateY(-0.5cqw) rotate(1.5deg); }
 }
 
 @media (max-width: 1024px) {
   .hero-inner {
+    min-height: 520px;
     padding-inline: var(--spacing-md);
+  }
+
+  .round {
+    right: var(--spacing-md);
   }
 }
 
@@ -174,7 +222,7 @@
   .hero-inner {
     display: block;
     min-height: 0;
-    padding: 32px 20px 330px;
+    padding: 32px 20px 24px;
   }
 
   .hero-copy {
@@ -191,27 +239,19 @@
     font-size: 16px;
   }
 
-  .hero-choices {
-    gap: 8px;
-    height: 70px;
-    margin-top: 20px;
+  .round {
+    position: relative;
+    min-width: 0;
+    top: 0;
+    right: 0;
+    width: min(87%, 420px);
+    margin: 44px auto 0;
+    transform: none;
   }
 
-  .hero-choices button {
-    width: 46px;
-    height: 46px;
-  }
-
-  .hero-choices button[aria-pressed='true'] {
-    width: 66px;
-    height: 66px;
-  }
-
-  .plate {
-    top: auto;
-    right: calc(50% - 200px);
-    bottom: -110px;
-    width: 400px;
-    margin: 0;
+  .stop {
+    width: 15cqw;
+    height: 15cqw;
+    margin: -7.5cqw;
   }
 }

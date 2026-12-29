@@ -13,6 +13,7 @@ import { watchOrders } from '../services/live';
 import { useDriverLocation } from '../lib/driverLocation';
 import { clock, isToday } from '../lib/order';
 import './Driver.css';
+import Logo from '../components/Logo';
 
 const Dashboard = ({ user, logout }) => {
   const [online, setOnline] = useState(null); // null: the server couldn't tell us
@@ -95,7 +96,7 @@ const Dashboard = ({ user, logout }) => {
   return (
     <div className="driver">
       <header className="driver-bar">
-        <span className="brand-logo-text">Foodgy</span>
+        <Logo className="brand-logo-text" />
         <span className="driver-name">{user.name}</span>
         <button className="driver-signout" aria-label="Sign out" onClick={logout}>
           <SignOut size={20} /> <span>Sign out</span>

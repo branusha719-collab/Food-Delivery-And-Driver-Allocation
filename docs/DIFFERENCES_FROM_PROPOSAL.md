@@ -92,3 +92,11 @@ in the [final report](FINAL_REPORT.md#7-machine-learning-results).
 `backend/` is the Node.js mini project. The proposal planned to rewrite it in Python, and
 `fastapi-backend/` is that rewrite. The old folder stays for reference. The data pipeline's tests also
 use it, because the pipeline can read data from both. It is not part of Docker Compose and not deployed.
+
+## 8. Menu prices and the trained models
+
+Menu prices run from ₹129 to ₹419. The models were trained when the same dishes cost about a
+twelfth of that, so `MODEL_PRICE_SCALE` in `app/ml/config.py` turns an order's value back into the
+units the models learned before every prediction. This keeps the published accuracy figures valid
+without training again. To move an older database to the new prices, run
+`python -m app.scripts.seed_restaurants --prices-only`.

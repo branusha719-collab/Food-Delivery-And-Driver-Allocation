@@ -199,6 +199,7 @@ tbody tr:hover { background: var(--bg); }
 
 .signin { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
 .signin-side .brand { color: #fff; padding: 0; }
+.topbar .brand { --logo-body: #fff; }
 .signin-form { display: grid; place-items: center; padding: 1.5rem; }
 .login { border: 0; background: none; animation: rise .5s .08s cubic-bezier(.22,1,.36,1) backwards; }
 
@@ -424,3 +425,40 @@ body { overflow-wrap: break-word; } .ticket > *, .dish-text { min-width: 0; }
 @media (max-width: 900px) { table { font-size: .88rem; } th, td { padding: .55rem .6rem; } }
 @media (min-width: 560px) and (max-width: 1100px) { .board { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .filters { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); } }
+
+/* Logo: the scooter stands on the baseline and its wheels are as tall as the small letters. */
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Epilogue Variable', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.logo-scooter {
+  width: 1.13em;
+  height: 0.92em;
+  margin: 0 0.035em 0 0.015em;
+  transform: translateY(0.015em);
+}
+
+.logo-box {
+  fill: var(--logo-box, #ffc42e);
+}
+
+.logo-body {
+  stroke: var(--logo-body, #3a0d28);
+  stroke-width: 8;
+}
+
+a:hover > .logo .logo-scooter {
+  animation: vroom 0.5s ease-in-out;
+}
+
+@keyframes vroom {
+  30% { transform: translate(-0.05em, 0.015em) rotate(-7deg); }
+  70% { transform: translate(0.05em, 0.015em) rotate(2deg); }
+}
