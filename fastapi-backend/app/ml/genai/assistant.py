@@ -5,6 +5,86 @@ from app.ml.genai.sanitizers import sanitize_facts, sanitize_text
 from app.ml.inference import ArtifactUnavailableError, MLInferenceService, SYNTHETIC_LIMITATION_NOTICE
 
 
+STATUS_WORDS = {
+    "PLACED": "waiting for the restaurant", "RESTAURANT_ACCEPTED": "accepted by the restaurant",
+    "PREPARING": "being cooked", "READY": "ready and waiting for a driver",
+    "DRIVER_ASSIGNED": "with a driver heading to the restaurant", "PICKED_UP": "on its way",
+    "DELIVERED": "delivered", "REJECTED": "declined by the restaurant", "CANCELLED": "cancelled",
+}
+FINISHED = {"DELIVERED", "REJECTED", "CANCELLED"}
+
+
+def _count(n: int, noun: str) -> str:
+    return f"{n} {noun}" + ("" if n == 1 else "s")
+
+
+def _asks(question: str, *words: str) -> bool:
+    return any(w in question for w in words)
+
+
+def _plain_answer(question: str, facts: dict) -> str:
+    """Answer the common questions from the facts alone, for when no AI service is set up."""
+    q = question.lower()
+    role = facts.get("viewerRole")
+
+    if "order" in facts:
+        o = facts["order"]
+        status = o["status"]
+        text = [f"Your order from {o['restaurant']['name']}" if role == "customer"
+                else f"Order {o['orderId'][-6:].upper()} from {o['restaurant']['name']}"]
+        text[0] += (" was " if status in FINISHED else " is ") + STATUS_WORDS.get(status, status) + "."
+        if role != "customer" or _asks(q, "what", "item", "total", "cost", "paid"):
+            items = ", ".join(f"{i['quantity']} x {i['name']}" for i in o["items"])
+            text.append(f"It has {items}, for ₹{o['totalAmountInr']:.2f} in total.")
+        if status not in FINISHED:
+            eta = (facts.get("mlInsights") or {}).get("eta") or {}
+            if eta.get("available"):
+                text.append(f"It should take about {eta['etaMinutes']:.0f} minutes from when it was placed.")
+            elif _asks(q, "when", "eta", "late", "time", "long", "arrive"):
+                text.append("I don't have an arrival time for it yet.")
+        return " ".join(text)
+
+    summary = facts.get("scopedOrderSummary")
+    about_food = _asks(q, "menu", "veg", "price", "dish", "food", "eat", "recommend", "restaurant", "hungry", "open")
+    restaurant = facts.get("restaurant")
+    if restaurant and (about_food or not summary):
+        dishes = [m for m in restaurant.get("menuItems", []) if m.get("available", True)]
+        if "veg" in q:
+            dishes = [m for m in dishes if str(m.get("dietary", "")).lower() == "veg"]
+            if not dishes:
+                return f"I couldn't find any dishes marked vegetarian at {restaurant['name']}."
+        if _asks(q, "rated", "rating") and restaurant.get("rating"):
+            return f"{restaurant['name']} is rated {restaurant['rating']} out of 5."
+        listed = ", ".join(f"{m['name']} (₹{m['price']})" for m in dishes[:5])
+        more = f" and {len(dishes) - 5} more" if len(dishes) > 5 else ""
+        return f"{restaurant['name']} has {listed}{more}." if listed else f"{restaurant['name']} has no dishes available."
+
+    if summary and about_food and facts.get("availableRestaurants"):
+        best = sorted(facts["availableRestaurants"], key=lambda r: float(r.get("rating") or 0), reverse=True)[:3]
+        listed = ", ".join(f"{r['name']} ({r['rating']})" for r in best)
+        return f"These open restaurants have high ratings: {listed}."
+
+    if not summary or not summary["totalOrders"]:
+        return "You haven't placed any orders yet." if role == "customer" else "There are no orders to report on yet."
+
+    total, by_status = summary["totalOrders"], summary["byStatus"]
+    recent = summary.get("recentOrders") or []
+    if role == "customer" and recent and not _asks(q, "how many", "number of"):
+        last = recent[0]
+        verb = "was" if last["status"] in FINISHED else "is"
+        return (f"Your latest order, from {last['restaurantName']}, {verb} "
+                f"{STATUS_WORDS.get(last['status'], last['status'])}. The total was ₹{last['totalAmountInr']:.2f}.")
+
+    done = by_status.get("DELIVERED", 0)
+    stopped = by_status.get("REJECTED", 0) + by_status.get("CANCELLED", 0)
+    owner = {"customer": "You have placed", "driver": "You have had"}.get(role, "There have been")
+    answer = (f"{owner} {_count(total, 'order')}: {done} delivered, {stopped} declined or cancelled, "
+              f"and {total - done - stopped} in progress.")
+    if role in ("admin", "restaurant") and "late" in q:
+        answer += " The Overview or Analytics page shows how many were late."
+    return answer
+
+
 class GenAIService:
     """Orchestrates authorized fact extraction, sanitization, and provider-independent generation."""
 
@@ -245,55 +325,7 @@ class GenAIService:
         observed_facts = sanitize_facts(raw_facts)
 
         def _fallback() -> dict:
-            q_low = safe_question.lower()
-            lines: list[str] = []
-
-            if "order" in observed_facts:
-                o = observed_facts["order"]
-                lines.append(
-                    f"Order {o['orderId']} at {o['restaurant']['name']} is currently {o['status']} "
-                    f"({o['itemCount']} item(s), total ₹{o['totalAmountInr']:.2f})."
-                )
-                eta = (observed_facts.get("mlInsights") or {}).get("eta") or {}
-                if eta.get("available"):
-                    lines.append(f"Estimated placement ETA is {eta['etaMinutes']:.1f} min.")
-                elif "eta" in q_low or "late" in q_low or "time" in q_low:
-                    lines.append("ML ETA/late-risk predictions are unavailable for this order due to missing telemetry.")
-
-            if "restaurant" in observed_facts:
-                r = observed_facts["restaurant"]
-                avail_items = [m for m in r.get("menuItems", []) if m.get("available", True)]
-                if any(w in q_low for w in ("menu", "veg", "non-veg", "price", "dish", "food", "item")):
-                    preview = ", ".join(
-                        f"{m['name']} ({m['price']})" for m in avail_items[:5]
-                    )
-                    lines.append(
-                        f"{r['name']} has {len(avail_items)} available menu item(s)"
-                        + (f": {preview}." if preview else ".")
-                    )
-                else:
-                    lines.append(
-                        f"Restaurant {r['name']} ({r['categories']}, rating {r['rating']}) "
-                        f"is {'active' if r['active'] else 'inactive'} with {r['menuCount']} menu item(s)."
-                    )
-
-            if "scopedOrderSummary" in observed_facts:
-                s = observed_facts["scopedOrderSummary"]
-                lines.append(
-                    f"Your authorized account scope shows {s['totalOrders']} order(s) "
-                    f"with status counts {s['byStatus']}."
-                )
-                if "availableRestaurants" in observed_facts and any(
-                    w in q_low for w in ("restaurant", "menu", "recommend", "eat", "food")
-                ):
-                    names = [r["name"] for r in observed_facts["availableRestaurants"][:5]]
-                    if names:
-                        lines.append(f"Active restaurants include: {', '.join(names)}.")
-
-            if not lines:
-                lines.append("No matching records are available within your authorized scope.")
-
-            return {"answer": " ".join(lines)}
+            return {"answer": _plain_answer(safe_question, observed_facts)}
 
         system_prompt = (
             "You are an authorized food-delivery assistant. Return JSON with key 'answer' (string). "

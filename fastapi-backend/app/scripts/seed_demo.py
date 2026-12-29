@@ -86,14 +86,14 @@ def plan_steps(rng, target: str) -> list[tuple[str, float]]:
     """[(event, minutes after the previous one)]. OFFER_REJECTED and ACCEPT are driver answers."""
     if target == S.REJECTED:
         return [(S.REJECTED, rng.uniform(1, 8))]
-    accept, prepare = (S.RESTAURANT_ACCEPTED, rng.uniform(1, 6)), (S.PREPARING, rng.uniform(1, 5))
+    accept, prepare = (S.RESTAURANT_ACCEPTED, rng.uniform(1, 3)), (S.PREPARING, rng.uniform(0.5, 2))
     if target == S.CANCELLED:
         return ([accept] if rng.random() < 0.5 else []) + [(S.CANCELLED, rng.uniform(1, 6))]
-    steps = [accept, prepare, (S.READY, rng.triangular(8, 35, 16)), (S.DRIVER_ASSIGNED, 0)]
+    steps = [accept, prepare, (S.READY, rng.triangular(6, 24, 12)), (S.DRIVER_ASSIGNED, 0)]
     if rng.random() < 0.07:                     # the first driver says no, the app asks another
         steps += [("OFFER_REJECTED", rng.uniform(0.5, 3)), (S.DRIVER_ASSIGNED, 0)]
-    steps += [("ACCEPT", rng.uniform(0.3, 2)), (S.PICKED_UP, rng.triangular(3, 15, 6)),
-              (S.DELIVERED, rng.triangular(7, 40, 15))]
+    steps += [("ACCEPT", rng.uniform(0.3, 1.5)), (S.PICKED_UP, rng.triangular(2, 9, 4)),
+              (S.DELIVERED, rng.triangular(5, 26, 9))]
     if target == S.DELIVERED:
         return steps
     if target == S.PLACED:
@@ -200,7 +200,7 @@ def make_review(rng, order, now) -> dict | None:
     written = delivered + timedelta(minutes=rng.uniform(10, 900))
     if order["status"] != S.DELIVERED or written > now or rng.random() > 0.45:
         return None
-    slow = delivered - order["createdAt"] > timedelta(minutes=60)
+    slow = delivered - order["createdAt"] > timedelta(minutes=45)
     rating = pick(rng, {5: 15, 4: 30, 3: 28, 2: 17, 1: 10} if slow
                   else {5: 52, 4: 33, 3: 10, 2: 4, 1: 1})
     return {"_id": new_id(rng, written), "orderId": order["_id"],
