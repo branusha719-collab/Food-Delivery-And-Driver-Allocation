@@ -60,7 +60,8 @@ def build(report: dict) -> bytes:
 
     pdf.write_line(report["title"], 18, "B")
     created = ist.to_ist(report["generatedAt"])
-    pdf.write_line(f"{nice_date(report['periodStart'])} to {nice_date(report['periodEnd'])}, "
+    first, last = nice_date(report["periodStart"]), nice_date(report["periodEnd"])
+    pdf.write_line(f"{first if first == last else f'{first} to {last}'}, "
                    f"created {created:%d %b %Y %H:%M} IST", 9.5, color=GREY)
     pdf.write_line(report["summary"])
     for key in ("highlights", "problems", "recommendations"):

@@ -17,6 +17,26 @@ proxy_set_header X-Real-IP $remote_addr;
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 proxy_set_header X-Forwarded-Proto $scheme;
 
+# Behind Caddy, every request comes from Caddy's own address. Take the visitor's address from
+# X-Forwarded-For, but only when a private (Docker) address sent it.
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+real_ip_header X-Forwarded-For;
+
+# 10 a minute per address after a first burst of 10 (the zone is in default.conf).
+location ~ ^/api/auth/(login|register)$ {
+    limit_req zone=login burst=10 nodelay;
+    limit_req_status 429;
+    error_page 429 @too_many_logins;
+    proxy_pass $api;
+}
+
+location @too_many_logins {
+    default_type application/json;
+    return 429 '{"success":false,"message":"Too many attempts. Wait a minute and try again.","errorCode":"RATE_LIMIT_EXCEEDED","data":null}';
+}
+
 location /api/ {
     proxy_pass $api;
     proxy_read_timeout 120s;   # simulations take a while

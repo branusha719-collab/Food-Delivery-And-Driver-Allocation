@@ -121,6 +121,14 @@ describe("generated text", () => {
   });
 });
 
+import { difference, percent } from "../src/lib/insights.js";
+describe("model accuracy", () => {
+  test("puts shares and differences in words", () => {
+    expect(percent(0.2888)).toBe("29%");
+    expect([5.4, -3, 0, 0.04].map(difference)).toEqual(["5.4 min later", "3 min earlier", "On time", "On time"]);
+  });
+});
+
 describe("audit rows", () => {
   test("reads action codes as words", () => {
     expect(actionLabel("MENU_ITEM_UPDATED")).toBe("Menu item updated");
@@ -130,5 +138,47 @@ describe("audit rows", () => {
     expect(toAuditRow({ id: 1, at: "x", actorName: "Asha", actorRole: "admin", action: "USER_BLOCKED", target: "Ravi", detail: { isActive: false } }))
       .toEqual({ id: "1", at: "x", who: "Asha", role: "admin", action: "User blocked", target: "Ravi", detail: "isActive: false" });
     expect(toAuditRow({ id: 2 })).toMatchObject({ who: "System", action: "", target: "", detail: "" });
+  });
+});
+
+import { ALL_STATUSES, STATUS_LABEL } from "../src/lib/status.js";
+import { csvTime, duration, readable } from "../src/lib/format.js";
+import { invalidField } from "../src/api/client.js";
+import { appUrl } from "../src/auth/roles.js";
+import { bestValue, tidyBriefing } from "../src/lib/insights.js";
+describe("found while testing in a browser", () => {
+  test("cancelled orders have a name, a stage and a filter", () => {
+    expect(ALL_STATUSES).toContain("CANCELLED");
+    ALL_STATUSES.forEach((s) => expect(STATUS_LABEL[s]).toBeTruthy());
+  });
+  test("drivers and customers get a working link to the app", () => {
+    expect(homeFor({ role: "driver" })).toBe("/restaurant"); // shows the message with the link
+    expect(appUrl({ protocol: "https:", hostname: "admin.1-2-3-4.sslip.io", port: "" })).toBe("https://1-2-3-4.sslip.io");
+    expect(appUrl({ protocol: "http:", hostname: "localhost", port: "8081" })).toBe("http://localhost:8080");
+  });
+  test("says which field the server refused", () => {
+    expect(invalidField([{ loc: ["body", "itemCount"], msg: "Input should be less than or equal to 100" }])).toBe("Item count: input should be less than or equal to 100.");
+    expect(invalidField([{ loc: ["body"], msg: "Value error, uniqueItemCount cannot exceed itemCount" }])).toBe("Unique item count cannot exceed item count.");
+    expect(invalidField(null)).toBe("");
+  });
+  test("exports India time, spreadsheet headings and no formulas", () => {
+    expect(csvTime("2026-12-29T09:06:00Z")).toBe("2026-12-29 14:36:00");
+    expect(toCsv([{ a: "\tx" }], [{ key: "a", label: "Amount", csvLabel: "Amount (₹)" }])).toBe('"Amount (₹)"\n"\'\tx"');
+  });
+  test("long waits and model codes are readable", () => {
+    expect([4, 125, 1500, 3000].map(duration)).toEqual(["4 min", "2 h", "1 day", "2 days"]);
+    expect(["trainedAtUtc", "eta_best", "HistGradientBoostingRegressor"].map(readable)).toEqual(["Trained", "ETA best", "Hist gradient boosting regressor"]);
+  });
+  test("audit details name the changed field", () => {
+    expect(toAuditRow({ id: 1, detail: "Changed: isActive, name" }).detail).toBe("Changed: account status, name");
+    expect(toAuditRow({ id: 1, detail: "menu_items: 3 rows accepted, 0 rejected" }).detail).toBe("Menu items: 3 rows accepted, 0 rejected");
+  });
+  test("the briefing reads like a sentence", () => {
+    expect(tidyBriefing("Observed 440 total orders (₹573357.41 gross, 1 READY for dispatch).")).toBe("Observed 440 total orders (₹5,73,357.41 gross, 1 ready for dispatch).");
+    expect(tidyBriefing("1 READY order(s) have 0 drivers; peak IST hours [20, 21].")).toBe("Orders waiting for pickup: 1, with 0 drivers; busiest at 8 pm, 9 pm.");
+  });
+  test("the best strategy is the lowest value, also for distance", () => {
+    const rows = [["nearest", { total_travel_km: { mean: 2098 } }], ["ml_dispatch", { total_travel_km: { mean: 2668 } }]];
+    expect(bestValue(rows, "total_travel_km")).toBe(2098);
   });
 });

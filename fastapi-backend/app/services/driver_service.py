@@ -4,6 +4,8 @@ import os
 
 from pymongo import ReturnDocument
 
+from app.ml.config import BANGALORE_BOUNDS
+from app.ml.data.geo import ZONE_BY_ID
 from app.services import allocation, audit_service
 from app.utils import order_status as S
 from app.utils.common import now, object_id
@@ -15,7 +17,7 @@ MAX_ACTIVE_ORDERS = int(os.getenv("MAX_ACTIVE_ORDERS_PER_DRIVER", "1"))
 OPEN_ASSIGNMENT = {"$in": ["PENDING", "ACCEPTED", "PICKED_UP"]}
 DRIVER_FIELDS = ("name", "email", "role", "isOnline", "isAvailable",
                  "vehicleType", "rating", "currentWorkload",
-                 "latitude", "longitude", "locationUpdatedAt")
+                 "latitude", "longitude", "locationUpdatedAt", "locationSource", "locationArea")
 
 
 def driver_view(driver: dict) -> dict:
@@ -73,7 +75,8 @@ def _safe_release_driver(db, driver_id: str, order_id) -> bool:
         return False
 
 
-def assign_driver(db, order_id, driver_id: str, assigned_by: str) -> dict:
+def assign_driver(db, order_id, driver_id: str, assigned_by: str,
+                  decision: dict | None = None) -> dict:
     """
     Claim the driver first, then the order, using atomic single-document updates
     plus compensating rollbacks (safe on standalone MongoDB & mongomock without
@@ -125,6 +128,7 @@ def assign_driver(db, order_id, driver_id: str, assigned_by: str) -> dict:
         db.driver_assignments.insert_one({
             "orderId": order_id, "driverId": driver_id, "status": "PENDING",
             "assignedBy": assigned_by, "assignedAt": timestamp, "updatedAt": timestamp,
+            **({"decision": decision} if decision else {}),
         })
     except Exception:
         try:
@@ -169,6 +173,7 @@ def auto_allocate(db, order_id):
 
     while candidates:
         chosen = allocation.select_driver(order, restaurant, list(candidates))
+        decision = order.pop("dispatchDecision", None) or {}
         if chosen is None:
             return None
         candidate_ids = {str(d["_id"]) for d in candidates}
@@ -176,8 +181,8 @@ def auto_allocate(db, order_id):
             logger.warning("Allocator returned ineligible driver %s; rejecting choice.", chosen)
             return None
         try:
-            assigned = assign_driver(db, order_id, str(chosen), "auto-allocation")
-            audit_service.driver_assigned(db, assigned)
+            assigned = assign_driver(db, order_id, str(chosen), "auto-allocation", decision)
+            audit_service.driver_assigned(db, assigned, reason=decision.get("summary", ""))
             return assigned
         except ApiError as error:
             if error.error_code != "DRIVER_UNAVAILABLE":
@@ -276,15 +281,24 @@ def update_availability(db, driver: dict, is_online, is_available) -> dict:
     return db.users.find_one({"_id": updated["_id"]})
 
 
-def update_location(db, driver: dict, latitude: float, longitude: float) -> dict:
-    """Persist authenticated driver's own coordinates with a server-side UTC timestamp."""
+def update_location(db, driver: dict, latitude: float | None, longitude: float | None,
+                    area: str | None = None) -> dict:
+    """Save the driver's own position: from the device, or the centre of the area they chose."""
     timestamp = now()
+    if area:
+        latitude, longitude = ZONE_BY_ID[area].lat, ZONE_BY_ID[area].lon
+    b = BANGALORE_BOUNDS
+    if not (b["lat_min"] <= latitude <= b["lat_max"] and b["lon_min"] <= longitude <= b["lon_max"]):
+        raise ApiError(422, "You're outside Bengaluru, where Foodgy delivers",
+                       "OUTSIDE_SERVICE_AREA")
     updated = db.users.find_one_and_update(
         {"_id": driver["_id"], "role": "driver"},
         {"$set": {
             "latitude": float(latitude),
             "longitude": float(longitude),
             "locationUpdatedAt": timestamp,
+            "locationSource": "area" if area else "gps",
+            "locationArea": area,
         }},
         return_document=ReturnDocument.AFTER,
     )

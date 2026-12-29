@@ -80,7 +80,7 @@
   padding: 4px;
   border: none;
   border-radius: 22px;
-  background: var(--on-surface-variant);
+  background: var(--outline);
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -104,6 +104,25 @@
 
 .shift-switch:disabled {
   opacity: 0.6;
+}
+
+/* Where the driver is */
+.driver-place {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.driver-place-note {
+  display: flex;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--on-surface-variant);
+}
+
+.driver-place-note svg {
+  flex: none;
+  margin-top: 2px;
 }
 
 /* A delivery */

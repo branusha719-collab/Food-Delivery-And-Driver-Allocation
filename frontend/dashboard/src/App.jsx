@@ -20,8 +20,6 @@ import DataUpload from "./admin/DataUpload.jsx";
 import Reports from "./reports/Reports.jsx";
 import OwnShell from "./restaurant/OwnShell.jsx";
 
-import DriverDashboard from "./driver/DriverDashboard.jsx";
-
 export default function App() {
   return (
     <Routes>
@@ -31,7 +29,6 @@ export default function App() {
       <Route path="/restaurant/menu" element={<ProtectedRoute role="restaurant"><MenuManager /></ProtectedRoute>} />
       <Route path="/restaurant/analytics" element={<ProtectedRoute role="restaurant"><Analytics /></ProtectedRoute>} />
       <Route path="/restaurant/reports" element={<ProtectedRoute role="restaurant"><OwnShell><Reports /></OwnShell></ProtectedRoute>} />
-      <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<Metrics />} />
         <Route path="hotspots" element={<Hotspots />} />

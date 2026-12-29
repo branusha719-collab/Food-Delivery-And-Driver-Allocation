@@ -38,11 +38,13 @@ const DriverLogin = () => {
         <label className="field">
           Email
           <input type="email" autoComplete="username" required value={email}
+            pattern=".+@.+\..+" title="Use a full email address, like name@example.com"
             onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="field">
           Password
-          <input type="password" autoComplete="current-password" required value={password}
+          <input type="password" autoComplete="current-password" pattern=".{1,72}"
+            title="Passwords have at most 72 characters" required value={password}
             onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button type="submit" className="btn-primary" disabled={loading}>

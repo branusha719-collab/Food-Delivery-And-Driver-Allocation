@@ -15,8 +15,4 @@ export const Cards = ({ items }) => (
   </div>
 );
 
-// "restaurantActiveOrders" -> "Restaurant active orders"
-export const readable = (k) => {
-  const s = k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
-  return s.charAt(0).toUpperCase() + s.slice(1);
-};
+export { readable } from "../lib/format.js";

@@ -1,6 +1,7 @@
 import PageHead, { readable } from "../components/PageHead.jsx";
 import { useState } from "react";
 import { request } from "../api/client.js";
+import Accuracy from "./Accuracy.jsx";
 import { useAsync } from "../lib/useAsync.js";
 
 const START = {
@@ -14,7 +15,9 @@ const show = (v) => {
   if (typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v)) {
     return new Date(v).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   }
+  if (/^\w+$/.test(v) && typeof v === "string") return readable(v); // codes such as PLACED
   if (typeof v === "number") return String(Math.round(v * 1000) / 1000);
+  if (v?.feature) return `${readable(v.feature)} (${show(v.zScore)})`;
   return Array.isArray(v) ? v.map(show).join(", ") : String(v ?? "None");
 };
 const isGroup = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -63,8 +66,9 @@ export default function ModelStatus() {
 
   return (
     <>
-      <PageHead title="Model status" text="Health of the prediction models and a manual anomaly check." />
-      {health.error && <div className="alert" role="alert">{health.error.message}</div>}
+      <PageHead title="Model status" text="How well the prediction models work, their health, and a manual anomaly check." />
+      <Accuracy />
+      {health.error && <div className="alert" role="alert">{health.error.message} <button className="btn" onClick={health.reload}>Try again</button></div>}
       {health.data && <Health data={health.data} />}
 
       <h2>Anomaly check</h2>

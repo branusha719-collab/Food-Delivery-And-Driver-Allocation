@@ -10,6 +10,7 @@ import { useAsync } from "../lib/useAsync.js";
 import { request } from "../api/client.js";
 import { writeContent } from "../api/insights.js";
 import { sourceLabel } from "../lib/insights.js";
+import { money } from "../lib/format.js";
 
 const EMPTY = { name: "", price: "", description: "", dietary: "", image: "", available: true };
 
@@ -120,7 +121,7 @@ function Menu({ restaurantId }) {
         </div>
       </form>
 
-      {(problem || error) && <div className="alert" role="alert">{problem || error.message}</div>}
+      {(problem || error) && <div className="alert" role="alert">{problem || error.message}{!problem && <button className="btn" onClick={reload}>Try again</button>}</div>}
       {loading && !data && <div role="status" aria-label="Loading menu" className="dishes">{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={84} />)}</div>}
       {data && !items.length && <p className="empty-board">No dishes yet. Add your first one above.</p>}
 
@@ -136,7 +137,7 @@ function Menu({ restaurantId }) {
                 {item.available === false && <span className="pill pill-bad">Unavailable</span>}
               </span>
             </div>
-            <span className="dish-price">₹{item.price}</span>
+            <span className="dish-price">{money(item.price * 100)}</span>
             <div className="dish-actions">
               <button className="btn btn-ghost" aria-label={`Edit ${item.name}`} disabled={busy} onClick={() => edit(item)}>Edit</button>
               <button className="btn btn-ghost" aria-label={`Delete ${item.name}`} disabled={busy} onClick={() => remove(item)}>Delete</button>

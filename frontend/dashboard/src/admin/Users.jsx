@@ -1,14 +1,16 @@
 import { useState } from "react";
 import AccountList from "./AccountList.jsx";
+import { readable } from "../lib/format.js";
 
 export default function Users() {
   const [role, setRole] = useState("");
   return (
     <AccountList
       title="Users"
+      text="Every account. A blocked person can't sign in."
       path="/api/users"
       params={{ role }}
-      columns={[{ key: "role", label: "Role" }]}
+      columns={[{ key: "role", label: "Role", render: (u) => readable(u.role) }]}
       filters={(resetPage) => (
         <form className="filters" onSubmit={(e) => e.preventDefault()}>
           <label>Role

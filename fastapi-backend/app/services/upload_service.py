@@ -172,7 +172,7 @@ def _check_text(table, errors, column: str, limit: int):
 def _check_number(table, errors, column: str, low: float, high: float):
     numbers = pd.to_numeric(table[column], errors="coerce").astype(float)
     errors.add((table[column] != "") & ~numbers.between(low, high), column,
-               f"Must be a number from {low:g} to {high:g}")
+               f"Must be a number from {low:g} to {high:,.0f}")
     table[column] = numbers
 
 

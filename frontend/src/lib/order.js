@@ -53,6 +53,8 @@ export function normalizeOrder(raw) {
   times.PLACED ||= placedAt;
   if (raw.status !== 'PLACED') times[raw.status] ||= updatedAt;
 
+  const after = (minutes) => new Date(placedAt.getTime() + minutes * 60000);
+
   return {
     id: raw._id,
     code: orderCode(raw._id),
@@ -75,6 +77,10 @@ export function normalizeOrder(raw) {
     placedAt,
     updatedAt,
     times,
+    /** When it should arrive, or null for orders without a prediction. */
+    arrival: raw.prediction
+      ? { from: after(raw.prediction.lowMinutes), to: after(raw.prediction.highMinutes) }
+      : null,
     driver: raw.driver || null,
     accepted: raw.driverAssignmentStatus === 'ACCEPTED',
     reason: raw.cancellationReason || '',

@@ -2,6 +2,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, Query, Request
+from pymongo.errors import DuplicateKeyError
 
 from app.dependencies.auth import require_roles
 from app.schemas.records import (DriverCreate, DriverUpdate, MenuItemIn, RestaurantIn,
@@ -49,10 +50,14 @@ def get_restaurant(restaurant_id: str, request: Request):
 @router.post("/restaurants", status_code=201)
 def create_restaurant(data: RestaurantIn, request: Request, user: dict = Depends(admin_only)):
     db = _db(request)
-    number = max((r.get("id", 0) for r in db.restaurants.find({}, {"id": 1})), default=0) + 1
-    restaurant = {**data.model_dump(), "id": number, "menu": []}
-    restaurant["_id"] = db.restaurants.insert_one(restaurant).inserted_id
-    return success("Restaurant created", restaurant)
+    while True:
+        number = max((r.get("id", 0) for r in db.restaurants.find({}, {"id": 1})), default=0) + 1
+        restaurant = {**data.model_dump(), "id": number, "menu": []}
+        try:
+            restaurant["_id"] = db.restaurants.insert_one(restaurant).inserted_id
+            return success("Restaurant created", restaurant)
+        except DuplicateKeyError:
+            continue  # another request took this number just now: use the next one
 
 
 @router.put("/restaurants/{restaurant_id}")
@@ -60,8 +65,11 @@ def update_restaurant(restaurant_id: str, data: RestaurantIn, request: Request,
                       user: dict = Depends(owner_or_admin)):
     db = _db(request)
     restaurant = _restaurant(db, restaurant_id, user)
-    db.restaurants.update_one({"_id": restaurant["_id"]},
-                              {"$set": data.model_dump(exclude_unset=True)})
+    changes = data.model_dump(exclude_unset=True)
+    active = restaurant.get("active", True)
+    if user["role"] != "admin" and changes.get("active", active) != active:
+        raise ApiError(403, "Only an admin can open or close a restaurant", "FORBIDDEN")
+    db.restaurants.update_one({"_id": restaurant["_id"]}, {"$set": changes})
     return success("Restaurant updated", db.restaurants.find_one({"_id": restaurant["_id"]}))
 
 
@@ -115,8 +123,13 @@ def update_menu_item(restaurant_id: str, item_id: str, data: MenuItemIn, request
     db = _db(request)
     restaurant = _restaurant(db, restaurant_id, user)
     item = _item(restaurant, item_id)
-    item.update(data.model_dump(exclude_unset=True))
-    db.restaurants.update_one({"_id": restaurant["_id"]}, {"$set": {"menu": restaurant["menu"]}})
+    changes = data.model_dump(exclude_unset=True)
+    # Change only this dish: saving the whole menu would undo edits made at the same time.
+    saved = db.restaurants.update_one({"_id": restaurant["_id"], "menu.id": item["id"]},
+                                      {"$set": {f"menu.$.{k}": v for k, v in changes.items()}})
+    if not saved.matched_count:
+        raise ApiError(404, "Menu item not found", "MENU_ITEM_NOT_FOUND")
+    item.update(changes)
     _log_menu(db, "MENU_ITEM_UPDATED", user, item, restaurant)
     return success("Menu item updated", item)
 
@@ -213,7 +226,10 @@ def create_review(data: ReviewIn, request: Request,
     review = {"orderId": order["_id"], "restaurantId": order["restaurantId"],
               "customerId": str(user["_id"]), "rating": data.rating,
               "comment": data.comment, "createdAt": now()}
-    review["_id"] = db.reviews.insert_one(review).inserted_id
+    try:
+        review["_id"] = db.reviews.insert_one(review).inserted_id
+    except DuplicateKeyError:  # sent twice at the same moment
+        raise ApiError(409, "This order already has a review", "ALREADY_REVIEWED")
     return success("Review created", review)
 
 

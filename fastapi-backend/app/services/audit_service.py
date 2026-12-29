@@ -39,10 +39,10 @@ def login_failed(db, user: dict | None, reason: str):
 
 
 @never_fails
-def driver_assigned(db, order: dict, actor: dict | None = None):
+def driver_assigned(db, order: dict, actor: dict | None = None, reason: str = ""):
     driver = db.users.find_one({"_id": object_id(order["driverId"])}) or {}
     record(db, "DRIVER_ASSIGNED", actor, f"Order {order['_id']}",
-           f"Driver {driver.get('name', order['driverId'])}")
+           f"Driver {driver.get('name', order['driverId'])}" + (f". {reason}" if reason else ""))
 
 
 @never_fails
@@ -70,7 +70,7 @@ def list_logs(db, page: int, limit: int, sort_by: str, sort_order: str,
     if start or end:
         query["at"] = {k: v for k, v in (("$gte", start), ("$lte", end)) if v}
     if search:
-        pattern = {"$regex": re.escape(search.strip()), "$options": "i"}
+        pattern = {"$regex": re.escape(search.replace("\0", "").strip()), "$options": "i"}
         query["$or"] = [{field: pattern} for field in ("actorName", "target", "detail")]
     rows, pagination = paginate(db.audit_logs, query, page, limit, sort_by, sort_order)
     fields = ("at", "actorName", "actorRole", "action", "target", "detail")

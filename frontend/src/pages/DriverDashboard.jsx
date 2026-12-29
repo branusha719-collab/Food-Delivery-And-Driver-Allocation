@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { CheckCircle, SignOut, WarningCircle } from '@phosphor-icons/react';
+import DriverLocation from '../components/DriverLocation';
 import DriverOrderCard from '../components/DriverOrderCard';
 import { useAuth } from '../context/AuthContext';
 import {
   acceptDelivery, declineDelivery, driverIdOf, getAssignedOrders,
   getDriverProfile, updateDriverAvailability, updateOrderStatus,
 } from '../services/driverApi';
+import { features } from '../services/api';
 import { watchOrders } from '../services/live';
+import { useDriverLocation } from '../lib/driverLocation';
 import { clock, isToday } from '../lib/order';
 import './Driver.css';
 
@@ -19,6 +22,7 @@ const Dashboard = ({ user, logout }) => {
   const [message, setMessage] = useState(null); // { text, isError }
   const [loadError, setLoadError] = useState('');
   const knownIds = useRef(null);
+  const location = useDriverLocation(user.id, features.areas && online);
 
   const say = (text) => setMessage({ text, isError: false });
   const fail = (err) => setMessage({ text: err.message, isError: true });
@@ -76,6 +80,8 @@ const Dashboard = ({ user, logout }) => {
   const toggleOnline = async () => {
     setBusyId('availability');
     try {
+      // First where, then online: waiting orders are handed out the moment a driver comes online.
+      if (!online && features.areas) await location.share();
       const driver = await updateDriverAvailability(!online);
       setOnline(Boolean(driver.isOnline));
       setMessage(null);
@@ -91,7 +97,7 @@ const Dashboard = ({ user, logout }) => {
       <header className="driver-bar">
         <span className="brand-logo-text">Foodgy</span>
         <span className="driver-name">{user.name}</span>
-        <button className="driver-signout" onClick={logout}>
+        <button className="driver-signout" aria-label="Sign out" onClick={logout}>
           <SignOut size={20} /> <span>Sign out</span>
         </button>
       </header>
@@ -113,6 +119,10 @@ const Dashboard = ({ user, logout }) => {
             </button>
           </section>
         ))}
+
+        {features.areas && profileLoaded && online !== null && (
+          <DriverLocation area={location.area} status={location.status} onChoose={location.choose} />
+        )}
 
         <div role="status">
           {message && (

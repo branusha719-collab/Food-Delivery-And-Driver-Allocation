@@ -30,13 +30,13 @@ function Bars({ rows, x, y, xTick, yTick, tip, name, height = 260 }) {
 
 const orders = (n) => `${n} order${n === 1 ? "" : "s"}`;
 
-export const SalesByDay = ({ rows, height }) => (
+export const SalesByDay = ({ rows, height }) => (!rows.some((r) => r.revenuePaise) ? <Empty>The chart appears after the first delivered order.</Empty> : (
   <>
     <Bars name="Sales by day in rupees" rows={rows} x="date" y="revenuePaise" xTick={dayLabel} yTick={(v) => `₹${short.format(v / 100)}`} height={height}
       tip={{ title: (r) => dayLabel(r.date), lines: (r) => [money(r.revenuePaise), orders(r.orders)] }} />
     <Numbers head={["Day", "Orders", "Sales"]} rows={rows.filter((r) => r.orders).map((r) => [dayLabel(r.date), r.orders, money(r.revenuePaise)])} />
   </>
-);
+));
 
 export const OrdersByHour = ({ rows, height }) => (
   <>
@@ -62,7 +62,7 @@ const Numbers = ({ head, rows }) => (
 /** A ranking. `value` sets the bar length, `text` is what people read. */
 export function RankList({ rows, empty }) {
   if (!rows.length) return <Empty>{empty}</Empty>;
-  const max = Math.max(1, ...rows.map((r) => r.value));
+  const max = Math.max(...rows.map((r) => r.value)) || 1;
   return (
     <ol className="ranks">
       {rows.map((r, i) => (

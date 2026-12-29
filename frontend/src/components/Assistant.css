@@ -11,7 +11,7 @@
   border: none;
   border-radius: var(--rounded-full);
   background: var(--inverse-surface);
-  color: #fff;
+  color: var(--inverse-on-surface);
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
@@ -19,7 +19,7 @@
   transition: background-color 0.18s, bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .chat-button[hidden] { display: none; }
-.chat-button:hover { background: var(--primary); }
+.chat-button:hover { background: var(--primary); color: var(--on-primary); }
 
 .chat-panel {
   position: fixed;
@@ -46,10 +46,10 @@
   gap: 12px;
   padding: 16px 12px 16px 20px;
   background: var(--inverse-surface);
-  color: #fff;
+  color: var(--inverse-on-surface);
 }
 .chat-head h2 { font-size: 20px; }
-.chat-head p { margin: 2px 0 0; font-size: 14px; color: #cfc8c2; }
+.chat-head p { margin: 2px 0 0; font-size: 14px; opacity: 0.85; }
 .chat-close {
   display: grid;
   place-items: center;
@@ -58,11 +58,11 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #fff;
+  color: inherit;
   cursor: pointer;
 }
-.chat-close:hover { background: rgba(255, 255, 255, 0.12); }
-.chat-close:focus-visible { outline-color: #ff8a5c; }
+.chat-close:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.chat-close:focus-visible { outline-color: currentColor; outline-offset: -4px; }
 
 .chat-messages {
   flex: 1;
@@ -201,7 +201,7 @@
 .chat-signin { display: grid; flex: 1; align-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; }
 .chat-signin h3 { font-size: 22px; }
 .chat-signin p { max-width: 30ch; margin: 0 0 8px; line-height: 1.5; color: var(--on-surface-variant); }
-.chat-mark { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--primary-fixed); color: var(--primary); }
+.chat-mark { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--primary-fixed); color: var(--on-primary-fixed-variant); }
 
 .chat-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -209,6 +209,7 @@
 @media (max-width: 1024px) {
   .chat-button { right: 16px; bottom: 88px; }
   .chat-button.above-cart { bottom: 164px; }
+  .chat-button.above-cart[aria-expanded='true'] { display: none; } /* the panel covers it, and has its own close button */
   .chat-panel { bottom: 156px; height: min(640px, calc(100dvh - 300px)); }
 }
 @media (max-width: 640px) {

@@ -1,11 +1,12 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from app.websockets.manager import manager
 from app.dependencies.auth import require_roles
 from app.schemas.order import (AssignDriverRequest, CancelRequest, CreateOrderRequest,
-                               StatusRequest, UpdateOrderRequest)
+                               EstimateRequest, StatusRequest, UpdateOrderRequest)
 from app.services import audit_service, driver_service, order_service
 from app.utils.common import now, object_id, paginate, success
 from app.utils.errors import ApiError
@@ -23,9 +24,8 @@ async def broadcast_order_update(db, order):
         "driverId": order.get("driverId"),
         "driverAssignmentStatus": order.get("driverAssignmentStatus"),
     }
-    await manager.broadcast(str(order["_id"]), message)
-
-    for socket, user in list(manager.feeds.items()):
+    watchers = manager.active_connections.get(str(order["_id"]), {})
+    for socket, user in [*watchers.items(), *manager.feeds.items()]:
         # Re-read the account, so a deactivated or reassigned user stops receiving at once.
         current = db.users.find_one({"_id": user["_id"], "isActive": {"$ne": False}})
         try:
@@ -34,6 +34,7 @@ async def broadcast_order_update(db, order):
                 await socket.send_json(message)
         except Exception:
             manager.feeds.pop(socket, None)
+            watchers.pop(socket, None)
 
 
 async def broadcast_new_assignments(db, since):
@@ -67,16 +68,36 @@ def _list(db, user, params: ListParams, filters: dict):
 
 
 def _one(db, message, order):
-    return success(message, order_service.with_restaurants(db, [order])[0])
+    body = order_service.with_restaurants(db, [order])[0]
+    if order.get("driverId"):
+        # Only what the order page shows: no phone, email or location.
+        body["driver"] = db.users.find_one({"_id": object_id(str(order["driverId"]))},
+                                           {"_id": 0, "name": 1, "vehicleType": 1, "rating": 1})
+    return success(message, body)
 
 
 @router.post("/orders", status_code=201)
 async def create_order(data: CreateOrderRequest, request: Request,
                  user: dict = Depends(require_roles("customer", "admin"))):
     db = request.app.state.database
-    order = order_service.create_order(db, data, user)
+    # In a thread: the prediction may wait for the weather, and other requests should not.
+    order = await run_in_threadpool(order_service.create_order, db, data, user)
     await broadcast_order_update(db, order)
     return _one(db, "Order created successfully", order)
+
+
+def _utc(value: datetime | None, label: str) -> datetime | None:
+    try:
+        return value.astimezone(timezone.utc) if value and value.tzinfo else value
+    except OverflowError:
+        raise ApiError(422, f"'{label}' is out of range", "VALIDATION_ERROR")
+
+
+@router.post("/orders/estimate")
+def estimate_order(data: EstimateRequest, request: Request,
+                   user: dict = Depends(require_roles("customer", "admin"))):
+    """Estimated arrival for the checkout page. `data` is null when no estimate is possible."""
+    return success("Estimate calculated", order_service.estimate(request.app.state.database, data))
 
 
 def _filters(customerId: str | None = None, restaurantId: str | None = None,
@@ -84,9 +105,9 @@ def _filters(customerId: str | None = None, restaurantId: str | None = None,
              createdTo: datetime | None = Query(None, alias="to")):
     created = {}
     if createdFrom:
-        created["$gte"] = createdFrom
+        created["$gte"] = _utc(createdFrom, "from")
     if createdTo:
-        created["$lte"] = createdTo
+        created["$lte"] = _utc(createdTo, "to")
     return {
         "customerId": customerId,
         "driverId": driverId,
@@ -140,7 +161,7 @@ def get_order(order_id: str, request: Request, user: dict = Depends(any_role)):
 async def update_order(order_id: str, data: UpdateOrderRequest, request: Request,
                  user: dict = Depends(require_roles("customer", "admin"))):
     db = request.app.state.database
-    order = order_service.update_order(db, order_id, data, user)
+    order = await run_in_threadpool(order_service.update_order, db, order_id, data, user)
     await broadcast_order_update(db, order)
     return _one(db, "Order updated successfully", order)
 

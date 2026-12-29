@@ -119,13 +119,13 @@ const Panel = ({ phone, page, chat, onClose, onSignIn }) => {
       animate={phone ? { y: 0 } : { opacity: 1, y: 0, scale: 1 }}
       exit={phone ? { y: '100%' } : { opacity: 0, y: 16, scale: 0.97 }}
       transition={{ duration: 0.32, ease: EASE }}>
-      <header className="chat-head">
+      <div className="chat-head">
         <div>
           <h2 id="assistant-title">Ask Foodgy</h2>
           <p>{page.orderId ? 'About this order' : page.restaurantId ? 'About this menu and your orders' : 'About your orders and restaurants'}</p>
         </div>
         <button className="chat-close" aria-label="Close assistant" onClick={onClose}><X size={20} weight="bold" /></button>
-      </header>
+      </div>
 
       {!user ? (
         <div className="chat-signin">

@@ -1,24 +1,26 @@
-// Mirrors backend/src/utils/orderStatus.js. Change here only if the backend enum changes.
+// Mirrors fastapi-backend/app/utils/order_status.py. Change here only if the backend enum changes.
 export const STATUS = {
   PLACED: "PLACED",
   ACCEPTED: "RESTAURANT_ACCEPTED",
-  REJECTED: "REJECTED",
   PREPARING: "PREPARING",
   READY: "READY",
   DRIVER_ASSIGNED: "DRIVER_ASSIGNED",
   PICKED_UP: "PICKED_UP",
   DELIVERED: "DELIVERED",
+  REJECTED: "REJECTED",
+  CANCELLED: "CANCELLED",
 };
 
 export const STATUS_LABEL = {
   [STATUS.PLACED]: "New",
   [STATUS.ACCEPTED]: "Accepted",
-  [STATUS.REJECTED]: "Rejected",
   [STATUS.PREPARING]: "Preparing",
   [STATUS.READY]: "Ready for pickup",
   [STATUS.DRIVER_ASSIGNED]: "Driver assigned",
   [STATUS.PICKED_UP]: "Picked up",
   [STATUS.DELIVERED]: "Delivered",
+  [STATUS.REJECTED]: "Rejected",
+  [STATUS.CANCELLED]: "Cancelled",
 };
 
 // The restaurant role owns only these transitions (the backend state machine enforces them too).

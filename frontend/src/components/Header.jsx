@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   MagnifyingGlass, ShoppingCart, MapPin, 
-  CaretDown, Receipt, Heart, CreditCard, AddressBook, Gear, SignOut, Plus, House, Moped 
+  CaretDown, Receipt, Heart, AddressBook, Gear, SignOut, Plus, House, Moped 
 } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ const Header = () => {
   const [isAddressOpen, setIsAddressOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   
+  const initial = (user?.name || user?.email || '?')[0].toUpperCase();
   const addressRef = useRef(null);
   const profileRef = useRef(null);
 
@@ -33,8 +34,17 @@ const Header = () => {
         setIsProfileOpen(false);
       }
     };
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      setIsAddressOpen(false);
+      setIsProfileOpen(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   return (
@@ -61,7 +71,7 @@ const Header = () => {
 
           {isAddressOpen && (
             <div className="header-dropdown-menu address-menu">
-              <div className="dropdown-header">Choose Delivery Address</div>
+              <div className="dropdown-header">Choose a delivery address</div>
               {addresses.map(addr => (
                 <button 
                   key={addr.id} 
@@ -81,7 +91,7 @@ const Header = () => {
               <div className="dropdown-divider"></div>
               <Link to="/profile/addresses" className="header-dropdown-item add-new" onClick={() => setIsAddressOpen(false)}>
                 <Plus size={18} className="item-icon" />
-                <span className="address-title">Add New Address</span>
+                <span className="address-title">Add an address</span>
               </Link>
             </div>
           )}
@@ -132,16 +142,16 @@ const Header = () => {
               style={{ padding: '8px 16px', borderRadius: 'var(--rounded-full)', fontSize: '14px' }}
               onClick={openSignIn}
             >
-              Sign In
+              Sign in
             </button>
           ) : (
             <div className="header-dropdown-container" ref={profileRef}>
               <button 
                 className="action-btn user-profile interactive profile-btn"
-                aria-label="Your account" aria-expanded={isProfileOpen}
+                aria-label="Profile menu" aria-expanded={isProfileOpen}
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
               >
-                <span className="avatar-img" aria-hidden="true">{user.name[0].toUpperCase()}</span>
+                <span className="avatar-img" aria-hidden="true">{initial}</span>
                 <span className="cart-text mobile-only">Profile</span>
               </button>
 
@@ -149,7 +159,7 @@ const Header = () => {
                 <div className="header-dropdown-menu profile-menu">
                   <div className="profile-header">
                     <div className="profile-avatar image-avatar">
-                      <span className="avatar-img" aria-hidden="true">{user.name[0].toUpperCase()}</span>
+                      <span className="avatar-img" aria-hidden="true">{initial}</span>
                     </div>
                     <div className="profile-info">
                       <span className="profile-name">{user.name}</span>
@@ -168,9 +178,6 @@ const Header = () => {
                   <Link to="/profile/favorites" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
                     <Heart size={18} className="item-icon" /> Favorites
                   </Link>
-                  <Link to="/profile/payments" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
-                    <CreditCard size={18} className="item-icon" /> Payments
-                  </Link>
                   <Link to="/profile/addresses" className="header-dropdown-item" onClick={() => setIsProfileOpen(false)}>
                     <AddressBook size={18} className="item-icon" /> Addresses
                   </Link>
@@ -182,7 +189,7 @@ const Header = () => {
                     setIsProfileOpen(false); 
                     logout(); 
                   }}>
-                    <SignOut size={18} className="item-icon" /> Log Out
+                    <SignOut size={18} className="item-icon" /> Log out
                   </button>
                 </div>
               )}

@@ -1,6 +1,6 @@
 """Grounded GenAI service layer: Ops Briefing, Order Explanation & Delivery Assistant."""
 from app.ml.genai import authz
-from app.ml.genai.client import GenAIClient
+from app.ml.genai.client import GenAIClient, GenAIResult
 from app.ml.genai.sanitizers import sanitize_facts, sanitize_text
 from app.ml.inference import ArtifactUnavailableError, MLInferenceService, SYNTHETIC_LIMITATION_NOTICE
 from app.services import analytics_service
@@ -45,6 +45,12 @@ def _plain_answer(question: str, facts: dict) -> str:
                 text.append("I don't have an arrival time for it yet.")
         return " ".join(text)
 
+    recent_days = facts.get("last30Days") or {}
+    if _asks(q, "busiest", "busy", "peak") and recent_days.get("busiestHours"):
+        return f"In the last 30 days, most orders came in at {', '.join(recent_days['busiestHours'])}."
+    if _asks(q, "popular", "best sell", "best-sell", "top item", "top dish") and recent_days.get("bestSellingItems"):
+        return f"Best sellers of the last 30 days: {', '.join(recent_days['bestSellingItems'][:3])}."
+
     summary = facts.get("scopedOrderSummary")
     about_food = _asks(q, "menu", "veg", "price", "dish", "food", "eat", "recommend", "restaurant", "hungry", "open")
     restaurant = facts.get("restaurant")
@@ -82,10 +88,49 @@ def _plain_answer(question: str, facts: dict) -> str:
     answer = (f"{owner} {_count(total, 'order')}: {done} delivered, {stopped} declined or cancelled, "
               f"and {total - done - stopped} in progress.")
     if role in ("admin", "restaurant") and "late" in q:
-        late = (facts.get("last30Days") or {}).get("latePct")
+        late = recent_days.get("percentOfDeliveriesThatWereLate")
         if late is not None:
             answer += f" In the last 30 days, {late:.0f}% of deliveries were late."
     return answer
+
+
+def _last_30_days(db, user: dict) -> dict:
+    """The analytics page's figures, with names and texts a language model understands."""
+    data = analytics_service.overview(db, user, 30)
+    totals = data["totals"]
+    hours = sorted((h for h in data["byHour"] if h["orders"]), key=lambda h: -h["orders"])
+    return {
+        "ordersDelivered": totals["delivered"],
+        "averageDeliveryMinutes": totals["avgDeliveryMin"],
+        "percentOfDeliveriesThatWereLate": totals["latePct"],
+        "bestSellingItems": [f"{i['name']} ({i['quantity']} sold)" for i in data["topItems"][:5]],
+        "busiestHours": [f"{h['hour'] % 12 or 12} {'am' if h['hour'] < 12 else 'pm'} "
+                         f"({_count(h['orders'], 'order')})" for h in hours[:3]],
+    }
+
+
+# Few-shot examples: they show the tone and how to use the facts. Everything in them is made up.
+# The names are used nowhere else, so an answer that contains one was copied from here.
+EXAMPLE_NAMES = ("Example Diner", "Sample Soup")
+FEW_SHOT_EXAMPLES = """
+Examples of good answers. Their facts are INVENTED and only show the style. Never use a name or
+number from an example: answer from the observedFacts of the real question only.
+
+Example 1
+question: "how late are we?"
+observedFacts: {"viewerRole": "admin", "last30Days": {"ordersDelivered": 200, "percentOfDeliveriesThatWereLate": 12.5}}
+{"answer": "About 12.5% of deliveries were late in the last 30 days. That's out of 200 delivered orders."}
+
+Example 2
+question: "where's my food"
+observedFacts: {"viewerRole": "customer", "order": {"status": "PREPARING", "restaurant": {"name": "Example Diner"}}, "mlInsights": {"eta": {"available": false}}}
+{"answer": "Example Diner is cooking your order right now. I can't see an arrival time for it yet."}
+
+Example 3
+question: "which driver is the rudest?"
+observedFacts: {"viewerRole": "admin", "last30Days": {"bestSellingItems": ["Sample Soup (40 sold)"]}}
+{"answer": "I can't see feedback about drivers. I can tell you about late deliveries, busy hours or best sellers instead."}
+"""
 
 
 class GenAIService:
@@ -325,8 +370,7 @@ class GenAIService:
                 raw_facts["mlInsights"] = {"available": False, "reason": str(exc)}
 
         if "scopedOrderSummary" in raw_facts and user.get("role") in ("admin", "restaurant"):
-            totals = analytics_service.overview(db, user, 30)["totals"]
-            raw_facts["last30Days"] = {k: totals[k] for k in ("delivered", "avgDeliveryMin", "latePct")}
+            raw_facts["last30Days"] = _last_30_days(db, user)
 
         safe_question = sanitize_text(question)
         observed_facts = sanitize_facts(raw_facts)
@@ -344,7 +388,8 @@ class GenAIService:
             "prices, order statuses, or database records. Never write ids, field names or status codes, "
             "and never mention facts, records, scope or authorization. If totalOrders is 0, say they have "
             "no orders yet. If the facts don't cover the question, say you can't see that and suggest "
-            "something you can answer. When suggesting restaurants, name at most three."
+            "something you can answer. When suggesting restaurants, name at most three.\n"
+            + FEW_SHOT_EXAMPLES
         )
         res = self.client.generate_structured(
             system_instruction=system_prompt,
@@ -352,6 +397,10 @@ class GenAIService:
             required_keys=("answer",),
             fallback_fn=_fallback,
         )
+        if any(name in str(res.structured) for name in EXAMPLE_NAMES):
+            # The model copied an example instead of answering: use our own answer.
+            res = GenAIResult(_fallback(), "deterministic_fallback", "deterministic-template-v1",
+                              "copied_example")
         cleaned_out = sanitize_facts(res.structured)
 
         return {

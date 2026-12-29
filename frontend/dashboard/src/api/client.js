@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_URL } from "../config.js";
+import { readable } from "../lib/format.js";
 
 // Every call goes through here so the backend envelope
 // { success, message, errorCode, data } is handled in exactly one place.
@@ -17,6 +18,15 @@ export class ApiError extends Error {
     this.errorCode = errorCode;
     this.status = status;
   }
+}
+
+/** The first field the server refused, in words: "Item count: input should be less than or equal to 100." */
+export function invalidField(problems) {
+  const p = Array.isArray(problems) ? problems[0] : null;
+  if (!p?.msg) return "";
+  const field = p.loc?.at(-1);
+  const text = p.msg.replace(/^Value error, /, "").replace(/[a-z]+[A-Z]\w*/g, (word) => readable(word).toLowerCase());
+  return typeof field === "string" && field !== "body" ? `${readable(field)}: ${text.toLowerCase()}.` : `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
 async function send(path, { method = "GET", body, params, onProgress, responseType } = {}) {
@@ -44,8 +54,11 @@ async function send(path, { method = "GET", body, params, onProgress, responseTy
   if (res.status >= 400 || json?.success === false) {
     // The web server in front of the API answers an oversized request itself, without JSON.
     const fallback = res.status === 413 ? "This file is too large. The limit is 4 MB." : `The server returned an error (${res.status}).`;
-    throw new ApiError(json?.message || fallback, json?.errorCode || "UNKNOWN", res.status);
+    const invalid = json?.errorCode === "VALIDATION_ERROR" && invalidField(json.data);
+    throw new ApiError(invalid || json?.message || fallback, json?.errorCode || "UNKNOWN", res.status);
   }
+  // A page instead of data, for example from a proxy, would break the screen that asked for it.
+  if (!json && !responseType) throw new ApiError("The server sent an answer this page can't read.", "BAD_RESPONSE", res.status);
   return { json, data: res.data };
 }
 
