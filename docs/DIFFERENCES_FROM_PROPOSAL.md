@@ -57,7 +57,7 @@ in the [final report](FINAL_REPORT.md#7-machine-learning-results).
 | Live traffic | An estimate from the hour, weekday, zone and rain | A traffic service |
 | Table `ml_predictions` to watch accuracy | Prediction and real time are saved on each order in MongoDB and compared on the model accuracy page | The PostgreSQL table; automatic warnings |
 | Hotspot heatmap | A chart of named areas by latitude and longitude | A real map |
-| Live driver map | Driver opens Google Maps directions; the customer sees a progress line | A map inside the app |
+| Live driver map | The order page has an OpenStreetMap map with the driver's last shared position (GPS every 10 seconds while delivering). Roads are stored for the sample restaurants | The exact address; turning directions inside the app |
 | Trip history and earnings | List of today's deliveries; the API has the history | Earnings |
 | Review themes | Review summary for the restaurant | The customer screen sends stars without a comment |
 | Delay messages | Late risk is available to staff | AI-written delay messages to customers |
@@ -100,3 +100,13 @@ twelfth of that, so `MODEL_PRICE_SCALE` in `app/ml/config.py` turns an order's v
 units the models learned before every prediction. This keeps the published accuracy figures valid
 without training again. To move an older database to the new prices, run
 `python -m app.scripts.seed_restaurants --prices-only`.
+
+## 9. New kitchens and the trained models
+
+The sample menus have no beef or pork. The kitchens that served them became Indian, Vegetarian, Asian,
+Middle Eastern and grilled chicken restaurants at the same locations. The models were trained before these
+cuisines existed, so `CLOSEST_TRAINED_CUISINE` in `app/ml/data/synthetic_generator.py` gives the models
+the trained cuisine with the most similar cooking time (Indian counts as Chicken, for example).
+
+To bring an older database to these menus, run `python -m app.scripts.seed_restaurants`. It resets the menus
+of the 24 sample restaurants, so dishes added to them by hand are lost.

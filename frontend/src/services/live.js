@@ -71,7 +71,7 @@ function openWebSocket({ orderId, changed, onConnection }) {
         attempts = 0;
         onConnection?.(true);
         changed();
-      } else if (!orderId || message.orderId === orderId) {
+      } else if (orderId ? message.orderId === orderId : message.event !== 'driver_moved') {
         changed();
       }
     };

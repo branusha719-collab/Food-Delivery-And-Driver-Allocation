@@ -8,7 +8,7 @@ const STAGES = [
   { label: "On the way", icon: Moped, stamp: "On the way" },
   { label: "Delivered", icon: HouseLine, stamp: "Delivered" },
 ];
-const DISHES = ["Lasagne", "Fettuccine Alfredo", "Chilli prawn linguine"];
+const DISHES = ["Spinach & ricotta cannelloni", "Fettuccine Alfredo", "Chilli prawn linguine"];
 const LAST = STAGES.length - 1;
 
 /** A picture of the product for the sign-in page: one ticket going from the kitchen to the door. */

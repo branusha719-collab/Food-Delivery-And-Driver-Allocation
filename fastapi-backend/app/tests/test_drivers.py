@@ -1,3 +1,7 @@
+from datetime import datetime, timedelta, timezone
+
+from bson import ObjectId
+
 from app.services import allocation
 
 
@@ -121,3 +125,28 @@ def test_customer_sees_who_is_delivering_but_no_contact_details(world):
     order_id = world.ready_order()["_id"]
     shown = world.call("GET", f"/api/orders/{order_id}", world.customer)["data"]["driver"]
     assert shown["name"] and set(shown) <= {"name", "vehicleType", "rating"}
+
+
+def test_position_is_shared_only_during_the_delivery(world):
+    driver = world.driver()
+    order_id = world.ready_order()["_id"]
+    path = f"/api/orders/{order_id}"
+
+    def seen(user):
+        return world.call("GET", path, user)["data"].get("driverLocation")
+
+    spot = {"latitude": 12.95, "longitude": 77.62, "simulated": True}
+    world.call("PATCH", "/api/drivers/location", driver, json=spot)
+    shown = seen(world.customer)
+    assert (shown["latitude"], shown["locationSource"]) == (12.95, "simulated")
+    assert "driverLocation" not in world.call("GET", path, world.kitchen)["data"]
+
+    # An old position would mislead, and after delivery it is nobody's business.
+    world.db.users.update_one({"_id": ObjectId(driver["id"])}, {"$set": {
+        "locationUpdatedAt": datetime.now(timezone.utc) - timedelta(minutes=6)}})
+    assert seen(world.customer) is None
+    world.call("PATCH", "/api/drivers/location", driver, json=spot)
+    world.call("POST", f"/api/drivers/orders/{order_id}/accept", driver)
+    for status in ("PICKED_UP", "DELIVERED"):
+        world.call("PATCH", f"{path}/status", driver, json={"status": status})
+    assert seen(world.customer) is None

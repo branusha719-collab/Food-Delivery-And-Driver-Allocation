@@ -8,7 +8,7 @@ const ZONES = {
   BLR_BLD: "Bellandur", BLR_HSR: "HSR Layout", BLR_IND: "Indiranagar", BLR_JAY: "Jayanagar",
   BLR_KOR: "Koramangala", BLR_MAL: "Malleswaram", BLR_CBD: "MG Road", BLR_WHT: "Whitefield",
 };
-const CUISINES = ["Beef", "Breakfast", "Chicken", "Dessert", "Pasta", "Pork", "Seafood", "Vegan"];
+const CUISINES = ["Breakfast", "Chicken", "Dessert", "Pasta", "Seafood", "Vegan"];
 const CHOICES = {
   restaurantZone: ZONES,
   deliveryZone: ZONES,

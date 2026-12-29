@@ -4,12 +4,10 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 CuisinePrimary = Literal[
-    "Beef",
     "Breakfast",
     "Chicken",
     "Dessert",
     "Pasta",
-    "Pork",
     "Seafood",
     "Vegan",
 ]

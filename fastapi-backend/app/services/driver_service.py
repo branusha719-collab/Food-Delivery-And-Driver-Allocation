@@ -1,6 +1,7 @@
 """Driver availability, assignment, accept/reject and history."""
 import logging
 import os
+from datetime import timedelta
 
 from pymongo import ReturnDocument
 
@@ -14,6 +15,7 @@ from app.utils.errors import ApiError
 logger = logging.getLogger(__name__)
 
 MAX_ACTIVE_ORDERS = int(os.getenv("MAX_ACTIVE_ORDERS_PER_DRIVER", "1"))
+TRACKING_MAX_AGE_MIN = 5   # an older position would mislead the customer
 OPEN_ASSIGNMENT = {"$in": ["PENDING", "ACCEPTED", "PICKED_UP"]}
 DRIVER_FIELDS = ("name", "email", "role", "isOnline", "isAvailable",
                  "vehicleType", "rating", "currentWorkload",
@@ -281,8 +283,19 @@ def update_availability(db, driver: dict, is_online, is_available) -> dict:
     return db.users.find_one({"_id": updated["_id"]})
 
 
+def tracking(db, order: dict) -> dict | None:
+    """Where the driver is, only while they are working on this order."""
+    if order["status"] not in (S.DRIVER_ASSIGNED, S.PICKED_UP) or not order.get("driverId"):
+        return None
+    driver = db.users.find_one(
+        {"_id": object_id(str(order["driverId"])), "latitude": {"$ne": None},
+         "locationUpdatedAt": {"$gte": now() - timedelta(minutes=TRACKING_MAX_AGE_MIN)}},
+        {"_id": 0, "latitude": 1, "longitude": 1, "locationUpdatedAt": 1, "locationSource": 1})
+    return driver or None
+
+
 def update_location(db, driver: dict, latitude: float | None, longitude: float | None,
-                    area: str | None = None) -> dict:
+                    area: str | None = None, simulated: bool = False) -> dict:
     """Save the driver's own position: from the device, or the centre of the area they chose."""
     timestamp = now()
     if area:
@@ -297,7 +310,7 @@ def update_location(db, driver: dict, latitude: float | None, longitude: float |
             "latitude": float(latitude),
             "longitude": float(longitude),
             "locationUpdatedAt": timestamp,
-            "locationSource": "area" if area else "gps",
+            "locationSource": "area" if area else "simulated" if simulated else "gps",
             "locationArea": area,
         }},
         return_document=ReturnDocument.AFTER,

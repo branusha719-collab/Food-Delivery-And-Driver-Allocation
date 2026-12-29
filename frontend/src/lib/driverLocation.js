@@ -5,6 +5,7 @@ import { clock } from './order';
 
 // The backend ignores locations older than 5 minutes.
 const SHARE_EVERY_MS = 2 * 60 * 1000;
+const SHARE_WHILE_DELIVERING_MS = 10 * 1000; // a customer is watching the map
 const WAIT_MS = 10000;
 
 const PROBLEMS = {
@@ -20,12 +21,12 @@ const devicePosition = () => new Promise((resolve, reject) => {
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => resolve({ latitude: coords.latitude, longitude: coords.longitude }),
     (error) => reject(new Error(PROBLEMS[error.code] || UNKNOWN)),
-    { timeout: WAIT_MS, maximumAge: 60000 },
+    { timeout: WAIT_MS, maximumAge: 5000 },
   );
 });
 
 /** Shares the driver's position while they're online: from the device, or an area they chose. */
-export function useDriverLocation(userId, online) {
+export function useDriverLocation(userId, online, { delivering = false, paused = false } = {}) {
   const key = `driver_area_${userId}`;
   const [area, setArea] = useState(() => localStorage.getItem(key) || '');
   const [status, setStatus] = useState(null); // { text, isError }
@@ -52,10 +53,11 @@ export function useDriverLocation(userId, online) {
 
   useEffect(() => {
     if (!online) { setStatus(null); return undefined; }
+    if (paused) return undefined;
     share(area);
-    const timer = setInterval(() => share(area), SHARE_EVERY_MS);
+    const timer = setInterval(() => share(area), delivering && !area ? SHARE_WHILE_DELIVERING_MS : SHARE_EVERY_MS);
     return () => clearInterval(timer);
-  }, [online, area, share]);
+  }, [online, area, share, delivering, paused]);
 
   return { area, status, choose, share: () => share(area) };
 }

@@ -99,7 +99,7 @@ async function seed() {
     menuItems.push(
       { restaurantId: restaurants[3]._id, name: 'Classic Smash Burger', description: 'Double patty, American cheese, special sauce', category: 'Burgers', price: 28000, available: true },
       { restaurantId: restaurants[3]._id, name: 'Truffle Fries', description: 'Hand-cut fries with truffle oil and parmesan', category: 'Sides', price: 16000, available: true },
-      { restaurantId: restaurants[3]._id, name: 'BBQ Bacon Burger', description: 'Wagyu beef, smoked bacon, BBQ glaze', category: 'Burgers', price: 36000, available: true },
+      { restaurantId: restaurants[3]._id, name: 'BBQ Paneer Burger', description: 'Grilled paneer, pickled onion, BBQ glaze', category: 'Burgers', price: 36000, available: true },
       { restaurantId: restaurants[3]._id, name: 'Milkshake', description: 'Thick vanilla bean milkshake', category: 'Drinks', price: 14000, available: true }
     );
 

@@ -93,9 +93,9 @@ about equal to choosing the nearest driver. Saying so is a strength: we measured
 | Time | Who | Do this | Say this |
 |---|---|---|---|
 | 0:00 | Sunil | Show the architecture diagram in [ARCHITECTURE.md](ARCHITECTURE.md). | "Foodgy takes food orders and chooses drivers. React in front, FastAPI behind, MongoDB for live data. All people and past orders you see are generated." |
-| 0:45 | Arpitha | **A:** open **La Trattoria**, press **Add** on a dish, **Checkout**. Point at the estimated arrival, then **Place order**. | "The arrival range comes from our model. The weather is measured now; distance and traffic are estimates. The server decides the price." |
+| 0:45 | Arpitha | **A:** press **Veg** on the home page, then **All**. Open **La Trattoria**, press **Add** on a dish, **Checkout**. Point at the estimated arrival, then **Place order**. | "The arrival range comes from our model. The weather is measured now; distance and traffic are estimates. The server decides the price." |
 | 1:30 | Abhishek | **B:** the order appears under **New**. Press **Accept order**, **Start preparing**, **Mark ready**. Point at window A. | "The customer's page changes by itself, through a WebSocket." |
-| 2:15 | Arpitha | **C:** **Accept delivery**, **I've picked it up**, **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system scored the drivers who shared a location, and offered the order to the best one. If the driver declines, it asks another." |
+| 2:15 | Arpitha | **C:** **Accept delivery**, **Start a practice ride**, **I've picked it up**. In A, the driver moves along the road on the map. Then in C **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system scored the drivers who shared a location, and offered the order to the best one. If the driver declines, it asks another. On a phone the map follows the real GPS; at this desk we simulate the ride, and the page says so." |
 | 3:00 | Nandana | **B:** **Menu**. Type the name `Paneer Tikka`, price `249`, press **Write description**. Read it, press **Add item**. Then **Edit** the price, **Save changes**, and **Delete** the dish. | "This is create, read, update and delete. The AI writes a draft; a person decides to save it." |
 | 3:45 | Nandana | **B:** put `/admin` at the end of the address and press Enter. The page says "You don't have access to this area". | "The page is blocked here, and the server also checks the role on every request." |
 | 4:15 | Abhishek | **D:** **Overview**. Point at sales, busy hours and stages. Then **Audit log**: the line **Driver assigned** explains why this driver was chosen. | "Late means more than 5 minutes over the promised time. The log shows the reason for each automatic choice." |
@@ -202,7 +202,8 @@ Answer in your own words. "We did not do that" is a good answer when it is true.
 | Where are the cart and addresses kept? | Saved addresses are in the browser's local storage. The address of an order is stored with the order. |
 | Which React ideas did you use? | Components, props, `useState`, `useEffect`, context for login and cart, and React Router. |
 | Do you use Axios? | In the dashboard, yes. The customer app uses the browser's `fetch`. |
-| Is there a live map? | No. We show a progress line, and the driver has a Google Maps link. |
+| Is there a live map? | Yes, with OpenStreetMap. It shows the driver's last shared position, only during the delivery and only to that customer. The house is the middle of the chosen area, because we do not look up exact addresses. |
+| How do you know which dishes are vegetarian? | From the recipe's ingredients. Dishes with egg have their own mark. |
 | Where does the arrival time come from? | From the server, when the customer has chosen an area. It is a likely range, not a promise. |
 | Can customers pay online? | No. Payment is cash on delivery. |
 

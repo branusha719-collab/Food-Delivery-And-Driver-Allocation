@@ -1,3 +1,4 @@
+import { isPureVeg } from '../lib/diet';
 import { normalizeOrder } from '../lib/order';
 
 // The project has two backends with nearly the same API. The differences are
@@ -114,6 +115,7 @@ const fromFastApi = (raw) => ({
   // Every order has a delivery fee, so "Free Delivery" from the sample data isn't shown.
   offer: raw.badge === 'Free Delivery' ? '' : raw.badge || '',
   menu: (raw.menu || []).map((item) => toMenuItem(item, item.price)),
+  pureVeg: isPureVeg(raw.menu || []),
 });
 
 const fromNode = (raw) => ({
@@ -147,14 +149,7 @@ export async function getRestaurant(id) {
   return { ...restaurant, menu: items.map((item) => toMenuItem(item, item.price / 100)) };
 }
 
-/** Orders carry the database id, while FastAPI menus are looked up by number. */
-export async function getRestaurantOfOrder(order) {
-  if (!IS_FASTAPI) return getRestaurant(order.restaurant.id);
-  const { items } = await request('/api/restaurants');
-  const match = items.find((r) => r._id === order.restaurant.id);
-  if (!match) throw new ApiError('This restaurant is no longer listed.', 404);
-  return getRestaurant(match.id);
-}
+export const getRestaurantOfOrder = (order) => getRestaurant(order.restaurant.number);
 
 /* ---------- Orders ---------- */
 

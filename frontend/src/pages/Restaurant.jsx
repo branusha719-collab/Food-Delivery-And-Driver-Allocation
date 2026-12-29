@@ -1,13 +1,47 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Heart, Minus, Plus, Star } from '@phosphor-icons/react';
+import { ArrowRight, Heart, MagnifyingGlass, Minus, Plus, Star } from '@phosphor-icons/react';
+import { DietFilter, DietMark } from '../components/Diet';
+import DishSheet from '../components/DishSheet';
 import Photo from '../components/Photo';
 import { useCart } from '../context/CartContext';
 import { getRestaurant } from '../services/api';
 import { toggleFavorite, useFavorites } from '../lib/favorites';
+import { dietOf, useDiet } from '../lib/diet';
 import { money } from '../lib/order';
 import './Restaurant.css';
+
+const SORTS = {
+  menu: { label: 'Menu order' },
+  low: { label: 'Price: low to high', compare: (a, b) => a.price - b.price },
+  high: { label: 'Price: high to low', compare: (a, b) => b.price - a.price },
+};
+
+/** "Add", then a stepper once the dish is in the cart. */
+const AddControl = ({ restaurant, item }) => {
+  const cart = useCart();
+  const quantity = cart.restaurant?.id === restaurant.id ? cart.quantityOf(item.id) : 0;
+  if (!item.available) return <span className="sold-out-label">Sold out</span>;
+  if (!quantity) {
+    return (
+      <button className="add-btn" aria-label={`Add ${item.name}`} onClick={() => cart.add(restaurant, item)}>
+        <Plus size={16} weight="bold" /> Add
+      </button>
+    );
+  }
+  return (
+    <div className="qty-control-btn">
+      <button aria-label={`Remove one ${item.name}`} onClick={() => cart.setQuantity(item, quantity - 1)}>
+        <Minus size={16} weight="bold" />
+      </button>
+      <span className="qty-value" aria-live="polite">{quantity}</span>
+      <button aria-label={`Add one more ${item.name}`} onClick={() => cart.add(restaurant, item)}>
+        <Plus size={16} weight="bold" />
+      </button>
+    </div>
+  );
+};
 
 const Restaurant = () => {
   const { id } = useParams();
@@ -16,6 +50,10 @@ const Restaurant = () => {
   const [restaurant, setRestaurant] = useState(null);
   const [error, setError] = useState('');
   const [category, setCategory] = useState('');
+  const [diet, setDiet] = useDiet();
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('menu');
+  const [open, setOpen] = useState(null); // the dish shown up close
 
   const load = useCallback(() => {
     setRestaurant(null);
@@ -47,7 +85,12 @@ const Restaurant = () => {
   }
 
   const categories = [...new Set(restaurant.menu.map((item) => item.category).filter(Boolean))];
-  const menu = restaurant.menu.filter((item) => !category || item.category === category);
+  const words = search.trim().toLowerCase();
+  const menu = restaurant.menu.filter((item) => (!category || item.category === category)
+    && (!diet || dietOf(item) === diet)
+    && `${item.name} ${item.description}`.toLowerCase().includes(words));
+  if (SORTS[sort].compare) menu.sort(SORTS[sort].compare);
+  const count = (id) => restaurant.menu.filter((item) => dietOf(item) === id).length;
   const isFavorite = favorites.some((f) => f.id === restaurant.id);
 
   return (
@@ -60,6 +103,10 @@ const Restaurant = () => {
               {[restaurant.cuisine || restaurant.description, restaurant.deliveryTime, restaurant.address
                 || (restaurant.distance && `${restaurant.distance} away`)].filter(Boolean).join(', ')}
             </p>
+            {count('veg') > 0 && (
+              <p className="kitchen-diet"><DietMark id="veg" />
+                {restaurant.pureVeg ? 'Everything here is vegetarian' : `${count('veg')} of ${restaurant.menu.length} dishes are vegetarian`}</p>
+            )}
             <div className="kitchen-actions">
               {restaurant.rating && <span className="kitchen-rating"><Star size={20} weight="fill" /> {restaurant.rating}</span>}
               <button className="favorite-btn" aria-pressed={isFavorite} onClick={() => toggleFavorite(restaurant)}>
@@ -91,47 +138,53 @@ const Restaurant = () => {
             ))}
           </div>
         )}
-        {menu.length === 0 && <p>This restaurant hasn't added any dishes yet.</p>}
+        {restaurant.menu.length === 0 ? <p>This restaurant hasn't added any dishes yet.</p> : (
+          <div className="menu-tools">
+            <DietFilter value={diet} onChange={setDiet} />
+            <label className="menu-search">
+              <MagnifyingGlass size={18} />
+              <input type="search" placeholder="Search this menu" aria-label="Search this menu" value={search}
+                onChange={(e) => setSearch(e.target.value)} />
+            </label>
+            <label className="menu-sort">
+              Sort by
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {Object.entries(SORTS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+        )}
+        {restaurant.menu.length > 0 && menu.length === 0 && (
+          <div className="menu-none">
+            <p>No dishes at {restaurant.name} match.</p>
+            <button className="btn-quiet" onClick={() => { setDiet(''); setSearch(''); setCategory(''); }}>Show the whole menu</button>
+          </div>
+        )}
 
         <div className="menu-grid">
           {menu.map((item) => {
-            const quantity = cart.restaurant?.id === restaurant.id ? cart.quantityOf(item.id) : 0;
             return (
               <article key={item.id} className={`menu-item-card ${item.available ? '' : 'sold-out'}`}>
-                <Photo src={(item.image || '').replace(/\/preview$/, '')} fallback={item.image} name={item.name} className="menu-photo" />
-                <h3>{item.name}</h3>
-                {item.dietary && (
-                  <p className="item-diet">
-                    <span className="dietary-badge" data-type={item.dietary}><span className="inner-dot" /></span>
-                    {item.dietary === 'Veg' ? 'Vegetarian' : 'Not vegetarian'}
-                  </p>
-                )}
+                <button className="dish-open" onClick={() => setOpen(item)}>
+                  <Photo src={(item.image || '').replace(/\/preview$/, '')} fallback={item.image} name={item.name} className="menu-photo" />
+                  <h3><DietMark item={item} /> {item.name}</h3>
+                </button>
                 <p className="item-desc">{item.description}</p>
                 <div className="item-foot">
                   <span className="item-price">{money(item.price)}</span>
-                  {!item.available ? (
-                    <span className="sold-out-label">Sold out</span>
-                  ) : quantity === 0 ? (
-                    <button className="add-btn" aria-label={`Add ${item.name}`} onClick={() => cart.add(restaurant, item)}>
-                      <Plus size={16} weight="bold" /> Add
-                    </button>
-                  ) : (
-                    <div className="qty-control-btn">
-                      <button aria-label={`Remove one ${item.name}`} onClick={() => cart.setQuantity(item, quantity - 1)}>
-                        <Minus size={16} weight="bold" />
-                      </button>
-                      <span className="qty-value" aria-live="polite">{quantity}</span>
-                      <button aria-label={`Add one more ${item.name}`} onClick={() => cart.add(restaurant, item)}>
-                        <Plus size={16} weight="bold" />
-                      </button>
-                    </div>
-                  )}
+                  <AddControl restaurant={restaurant} item={item} />
                 </div>
               </article>
             );
           })}
         </div>
       </div>
+
+      {open && (
+        <DishSheet dish={open} restaurant={restaurant} onClose={() => setOpen(null)}>
+          <AddControl restaurant={restaurant} item={open} />
+        </DishSheet>
+      )}
 
       <AnimatePresence>
       {cart.count > 0 && (

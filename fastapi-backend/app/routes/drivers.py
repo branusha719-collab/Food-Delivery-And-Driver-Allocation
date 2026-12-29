@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, Query, Request
 
 from app.dependencies.auth import require_roles
-from app.routes.orders import broadcast_new_assignments, broadcast_order_update
+from app.routes.orders import (broadcast_driver_moved, broadcast_new_assignments,
+                               broadcast_order_update)
 from app.schemas.driver import AvailabilityRequest, LocationUpdateRequest, RejectRequest
 from app.services import driver_service, order_service
 from app.utils.common import now, object_id, paginate, success
@@ -30,11 +31,13 @@ async def availability(data: AvailabilityRequest, request: Request,
 
 
 @router.patch("/location")
-def update_location(data: LocationUpdateRequest, request: Request,
-                    user: dict = Depends(driver_only)):
+async def update_location(data: LocationUpdateRequest, request: Request,
+                          user: dict = Depends(driver_only)):
     """Authenticated driver updates their own position (device coordinates or a chosen area)."""
     db = request.app.state.database
-    driver = driver_service.update_location(db, user, data.latitude, data.longitude, data.area)
+    driver = driver_service.update_location(db, user, data.latitude, data.longitude, data.area,
+                                            data.simulated)
+    await broadcast_driver_moved(db, user)
     return success("Driver location updated", driver_service.driver_view(driver))
 
 

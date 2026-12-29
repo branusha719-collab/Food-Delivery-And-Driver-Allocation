@@ -28,6 +28,7 @@ class LocationUpdateRequest(BaseModel):
     latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
     longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
     area: BengaluruZone | None = None
+    simulated: StrictBool = False   # a practice ride: the order page says so
 
     @model_validator(mode="after")
     def coordinates_or_area(self):

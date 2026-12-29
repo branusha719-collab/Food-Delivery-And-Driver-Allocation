@@ -205,35 +205,87 @@
   overflow-wrap: anywhere;
 }
 
-.item-diet {
+.dish-open {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dish-open .diet-mark {
+  vertical-align: 1px;
+}
+
+.dish-open:hover h3 {
+  color: var(--primary);
+}
+
+.menu-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+
+.menu-search {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 10px;
+  max-width: 380px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: var(--rounded-full);
+  background: var(--surface-container);
+}
+
+.menu-search:focus-within {
+  outline: 2px solid var(--primary);
+}
+
+.menu-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.menu-sort {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 14px;
-  color: var(--on-surface-variant);
+  gap: 10px;
+  margin-left: auto;
+  font-size: 15px;
 }
 
-.dietary-badge {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #a3401f;
-  border-radius: 3px;
-  color: #a3401f;
+.menu-sort select {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-full);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
 }
 
-.dietary-badge[data-type='Veg'] {
-  border-color: #1f7a4d;
-  color: #1f7a4d;
+.menu-none p {
+  margin-bottom: 14px;
 }
 
-.inner-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
+.kitchen .kitchen-diet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -14px 0 26px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .item-desc {
@@ -328,6 +380,10 @@
 }
 
 @media (max-width: 760px) {
+  .menu-section { margin-top: 36px; }
+  .menu-search { max-width: none; }
+  .menu-sort { margin-left: 0; }
+
   .kitchen-inner {
     display: block;
     min-height: 0;

@@ -105,53 +105,122 @@
   transform: translateY(-50%);
 }
 
+.film,
+.stage-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .film {
+  opacity: 0;
+  scale: 0.9;
+  translate: 12% 0;
+  pointer-events: none;
+  transition: opacity 0.35s, scale 0.6s cubic-bezier(0.22, 1, 0.36, 1), translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.film-playing {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.film video {
   display: block;
   width: 100%;
   height: 100%;
   cursor: pointer;
-  mask-image: radial-gradient(closest-side, #000 94%, transparent 100%);
 }
 
-/* What is inside, beside each layer while the burger is apart */
-.layer {
-  position: absolute;
+/* Choose a dish */
+.hero-menu {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: clamp(13px, 1.25vw, 20px);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.hero-menu button {
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 24px;
+  background: #ffd568;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.hero-menu button:hover {
+  background: #ffe08c;
+}
+
+.hero-menu button[aria-pressed='true'] {
+  border-color: #3a0d28;
+  background: #ffe08c;
+}
+
+.hero-menu img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The price, stamped on when the dish is whole */
+.seal {
+  position: absolute;
+  top: 7%;
+  right: 3%;
+  display: grid;
+  place-content: center;
+  width: clamp(104px, 23%, 172px);
+  aspect-ratio: 1;
+  color: #fff;
+  text-align: center;
+  rotate: 12deg;
+  scale: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s, translate 0.2s;
+  transition: scale 0.2s ease-in, opacity 0.2s, rotate 0.2s;
 }
 
-.layer::before {
-  content: '';
-  width: clamp(14px, 2.6vw, 44px);
-  height: 2px;
-  background: currentColor;
+.seal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #d4420c;
 }
 
-.layer-right {
-  left: 73%;
-  translate: -14px -50%;
+.seal strong,
+.seal span {
+  position: relative;
+  display: block;
 }
 
-.layer-left {
-  right: 73%;
-  flex-direction: row-reverse;
-  translate: 14px -50%;
+.seal strong {
+  font-family: var(--font-display);
+  font-size: clamp(25px, 2.6vw, 42px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
-.stage-open .layer {
+.seal span {
+  margin-top: 5px;
+  font-size: clamp(12px, 0.95vw, 15px);
+  font-weight: 700;
+}
+
+.film-playing.film-whole .seal,
+.stage-still + .seal {
+  scale: 1;
   opacity: 1;
-  translate: 0 -50%;
-  transition: opacity 0.3s, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--order) * 60ms);
+  rotate: -8deg;
+  transition: scale 0.5s cubic-bezier(0.34, 1.7, 0.64, 1), opacity 0.15s, rotate 0.5s cubic-bezier(0.34, 1.7, 0.64, 1);
 }
 
 @media (max-width: 1024px) {
@@ -184,6 +253,16 @@
     min-height: 54px;
     padding: 0 22px;
     font-size: 16px;
+  }
+
+  .hero-menu {
+    margin-top: 24px;
+  }
+
+  .hero-menu button {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
   }
 
   .stage {

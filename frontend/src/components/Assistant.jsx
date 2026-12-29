@@ -8,6 +8,8 @@ import { askAssistant } from '../services/api';
 import { contextFor, orderLinks, recentTurns, suggestionsFor, tidyAnswer } from '../lib/assistant';
 import './Assistant.css';
 
+export const OPEN_ASSISTANT = 'foodgy-open-assistant';
+
 const EASE = [0.22, 1, 0.36, 1];
 const PHONE = '(max-width: 640px)';
 
@@ -236,6 +238,13 @@ const Assistant = () => {
     if (user && resume.current) setOpen(true);
     resume.current = false;
   }, [user]);
+
+  // Other parts of a page can open the assistant too, such as "Get help" on an order.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_ASSISTANT, show);
+    return () => window.removeEventListener(OPEN_ASSISTANT, show);
+  }, []);
 
   const signIn = () => {
     resume.current = true;

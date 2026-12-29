@@ -192,6 +192,12 @@
   font-weight: 700;
 }
 
+.job-practice {
+  margin: 0;
+  font-size: 14px;
+  color: var(--on-surface-variant);
+}
+
 .job-actions {
   display: flex;
   gap: 12px;
@@ -290,7 +296,13 @@
     padding: 20px 16px;
   }
 
-  .job-actions {
+  .job-practice {
+  margin: 0;
+  font-size: 14px;
+  color: var(--on-surface-variant);
+}
+
+.job-actions {
     flex-direction: column;
   }
 

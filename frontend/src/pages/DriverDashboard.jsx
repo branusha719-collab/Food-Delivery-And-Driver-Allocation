@@ -11,6 +11,7 @@ import {
 import { features } from '../services/api';
 import { watchOrders } from '../services/live';
 import { useDriverLocation } from '../lib/driverLocation';
+import { usePracticeRide } from '../lib/usePracticeRide';
 import { clock, isToday } from '../lib/order';
 import './Driver.css';
 import Logo from '../components/Logo';
@@ -23,10 +24,13 @@ const Dashboard = ({ user, logout }) => {
   const [message, setMessage] = useState(null); // { text, isError }
   const [loadError, setLoadError] = useState('');
   const knownIds = useRef(null);
-  const location = useDriverLocation(user.id, features.areas && online);
 
   const say = (text) => setMessage({ text, isError: false });
   const fail = (err) => setMessage({ text: err.message, isError: true });
+
+  const ride = usePracticeRide(fail);
+  const delivering = (orders || []).some((o) => ['DRIVER_ASSIGNED', 'PICKED_UP'].includes(o.status));
+  const location = useDriverLocation(user.id, features.areas && online, { delivering, paused: Boolean(ride.riding) });
 
   const load = useCallback(async () => {
     try {
@@ -58,6 +62,14 @@ const Dashboard = ({ user, logout }) => {
   const deliveredToday = (orders || [])
     .filter((o) => o.status === 'DELIVERED' && isToday(o.times.DELIVERED))
     .sort((a, b) => b.times.DELIVERED - a.times.DELIVERED);
+
+  // A practice ride goes on to the customer after pickup, and ends with the delivery.
+  useEffect(() => {
+    if (!ride.riding || !orders) return;
+    const order = active.find((o) => ride.riding.startsWith(o.id));
+    if (!order) ride.stop();
+    else if (ride.riding !== `${order.id}-${order.status}`) ride.start(order);
+  }, [orders]);
 
   // Keeps the count visible when the driver is in another tab.
   useEffect(() => {
@@ -156,9 +168,10 @@ const Dashboard = ({ user, logout }) => {
             key={`${order.id}-${order.status}`}
             order={order}
             busy={busyId === order.id}
+            ride={features.areas && order.destination ? ride : null}
             onAccept={(o) => act(o, acceptDelivery, `Accepted. Head to ${o.restaurant.name}.`)}
             onDecline={(o) => act(o, declineDelivery, "Declined. We'll offer it to another driver.")}
-            onPickedUp={(o) => act(o, (id) => updateOrderStatus(id, 'PICKED_UP'), 'Picked up. The customer can see you’re on the way.')}
+            onPickedUp={(o) => act(o, (id) => updateOrderStatus(id, 'PICKED_UP'), 'Picked up. The customer can follow you on the map.')}
             onDelivered={(o) => act(o, (id) => updateOrderStatus(id, 'DELIVERED'), `Order ${o.code} delivered.`)}
           />
         ))}

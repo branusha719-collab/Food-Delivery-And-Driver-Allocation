@@ -49,7 +49,7 @@ function Board({ restaurant }) {
     base.protocol = base.protocol === "https:" ? "wss:" : "ws:";
     const socket = new WebSocket(`${base.origin}/ws/updates?token=${encodeURIComponent(getToken() ?? "")}`);
     socket.onmessage = (e) => {
-      if (JSON.parse(e.data).event !== "connected") refresh();
+      if (JSON.parse(e.data).event !== "connected" && JSON.parse(e.data).event !== "driver_moved") refresh();
     };
     return () => socket.close();
   }, [restaurant.id, refresh]);

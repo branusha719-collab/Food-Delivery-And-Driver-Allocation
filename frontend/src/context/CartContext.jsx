@@ -60,7 +60,7 @@ export const CartProvider = ({ children }) => {
 
   const add = (restaurant, item) => {
     const from = { id: restaurant.id, name: restaurant.name };
-    const line = { id: item.id, name: item.name, price: item.price, quantity: 1 };
+    const line = { id: item.id, name: item.name, price: item.price, image: item.image, dietary: item.dietary, quantity: 1 };
     if (cart.restaurant && cart.restaurant.id !== from.id) {
       setPending({ restaurant: from, items: [line] });
       return;

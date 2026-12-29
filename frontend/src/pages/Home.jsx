@@ -5,8 +5,10 @@ import {
 } from '@phosphor-icons/react';
 import { cn } from "@/lib/utils";
 import HeroStage from '../components/HeroStage';
+import { DietFilter, DietMark } from '../components/Diet';
 import Photo from '../components/Photo';
 import { useCart } from '../context/CartContext';
+import { DIETS, dietOf, useDiet } from '../lib/diet';
 import { money } from '../lib/order';
 import { getRestaurants } from '../services/api';
 import './Home.css';
@@ -51,7 +53,7 @@ const Picks = ({ picks }) => {
             <article key={restaurant.id} className="pick">
               <Link to={`/restaurant/${restaurant.id}`}>
                 <Photo src={large(dish.image)} fallback={dish.image} name={dish.name} className="pick-photo" />
-                <h3>{dish.name}</h3>
+                <h3><DietMark item={dish} /> {dish.name}</h3>
                 <span>{restaurant.name}</span>
               </Link>
               <button aria-label={`Add ${dish.name}, ${money(dish.price)}`} onClick={() => cart.add(restaurant, dish)}>
@@ -66,7 +68,7 @@ const Picks = ({ picks }) => {
 };
 
 /** Three dishes tell more about a kitchen than a picture of its tables. */
-const RestaurantCard = ({ restaurant }) => (
+const RestaurantCard = ({ restaurant, diet }) => (
   <Link to={`/restaurant/${restaurant.id}`} className="restaurant-card">
     <div className="card-photos">
       {[0, 1, 2].map((n) => {
@@ -80,6 +82,10 @@ const RestaurantCard = ({ restaurant }) => (
       {restaurant.rating && <span className="rating-badge"><Star size={15} weight="fill" /> {restaurant.rating}</span>}
     </div>
     <p>{[restaurant.cuisine, restaurant.deliveryTime, restaurant.distance].filter(Boolean).join(', ')}</p>
+    {(diet || restaurant.pureVeg) && (
+      <p className="card-diet"><DietMark id={diet || 'veg'} />
+        {diet ? `${restaurant.menu.length} ${DIETS.find((d) => d.id === diet).label.toLowerCase()} ${restaurant.menu.length === 1 ? 'dish' : 'dishes'}` : 'Pure veg'}</p>
+    )}
   </Link>
 );
 
@@ -148,6 +154,7 @@ const Home = () => {
   const [params, setParams] = useSearchParams();
   const query = (params.get('q') || '').trim().toLowerCase();
   const [cuisine, setCuisine] = useState('');
+  const [diet, setDiet] = useDiet();
   const [activeFilters, setActiveFilters] = useState([]);
   const [restaurants, setRestaurants] = useState(null);
   const [error, setError] = useState('');
@@ -160,18 +167,21 @@ const Home = () => {
   }, []);
   useEffect(load, [load]);
 
-  const all = restaurants || [];
+  // With a diet chosen, every row below only knows the matching dishes, so photos match too.
+  const all = useMemo(() => (restaurants || [])
+    .map((r) => (diet ? { ...r, menu: r.menu.filter((item) => dietOf(item) === diet) } : r))
+    .filter((r) => !diet || r.menu.length), [restaurants, diet]);
   // Only offer choices that the restaurants on screen can actually match.
   const cuisines = useMemo(
-    () => [...new Set((restaurants || []).map((r) => r.cuisine).filter(Boolean))].sort(),
-    [restaurants]
+    () => [...new Set(all.map((r) => r.cuisine).filter(Boolean))].sort(),
+    [all]
   );
-  const picks = useMemo(() => picksFrom(restaurants || []), [restaurants]);
+  const picks = useMemo(() => picksFrom(all), [all]);
   const showList = () => listRef.current.scrollIntoView({ behavior: scrollStyle() });
-  const topRated = useMemo(() => [...(restaurants || [])].sort((a, b) => b.rating - a.rating).slice(0, SHELF_SIZE), [restaurants]);
+  const topRated = useMemo(() => [...all].sort((a, b) => b.rating - a.rating).slice(0, SHELF_SIZE), [all]);
   const fastest = useMemo(
-    () => (restaurants || []).filter((r) => r.deliveryTime).sort((a, b) => maxMinutes(a) - maxMinutes(b)).slice(0, SHELF_SIZE),
-    [restaurants]
+    () => all.filter((r) => r.deliveryTime).sort((a, b) => maxMinutes(a) - maxMinutes(b)).slice(0, SHELF_SIZE),
+    [all]
   );
   const filters = FILTERS.filter((f) => all.some(f.has));
 
@@ -194,17 +204,21 @@ const Home = () => {
 
   const clearAll = () => {
     setCuisine('');
+    setDiet('');
     setActiveFilters([]);
     setParams({}, { replace: true });
   };
 
   return (
     <div className="home-page">
-      {!query && <HeroStage restaurants={all} onBrowse={showList} />}
+      {!query && <HeroStage restaurants={restaurants || []} onBrowse={showList} />}
 
-      {cuisines.length > 1 && (
+      {(cuisines.length > 1 || diet) && (
         <section className="cuisines-section" aria-labelledby="cuisines-title">
-          <h2 id="cuisines-title">What are you craving?</h2>
+          <div className="craving">
+            <h2 id="cuisines-title">What are you craving?</h2>
+            <DietFilter value={diet} onChange={(id) => { setDiet(id); setCuisine(''); }} />
+          </div>
           <div className="cuisines">
           {['', ...cuisines].map((name) => {
             const count = name ? all.filter((r) => r.cuisine === name).length : all.length;
@@ -261,7 +275,7 @@ const Home = () => {
         )}
         {restaurants && matches.length === 0 && (
           <div className="empty-results">
-            {all.length === 0 ? <p>No restaurants are open right now. Check back later.</p> : (
+            {all.length === 0 && !diet ? <p>No restaurants are open right now. Check back later.</p> : (
               <>
                 <p>No restaurants match your search and filters.</p>
                 <button className="btn-quiet" onClick={clearAll}>Show all restaurants</button>
@@ -272,7 +286,7 @@ const Home = () => {
 
         <div className="restaurant-grid">
           {visible.map((restaurant) => (
-            <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+            <RestaurantCard key={restaurant.id} restaurant={restaurant} diet={diet} />
           ))}
         </div>
         {visible.length < matches.length && (

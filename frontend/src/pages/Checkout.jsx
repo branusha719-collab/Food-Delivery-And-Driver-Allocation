@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Clock, Minus, Plus, WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { DietMark } from '../components/Diet';
+import Photo from '../components/Photo';
 import AreaSelect from '../components/AreaSelect';
 import { DELIVERY_FEE, features, getEstimate, placeOrder } from '../services/api';
 import { addAddress, addressLine, pickAddress, setAddressArea, useAddresses } from '../lib/addresses';
@@ -145,7 +147,8 @@ const Checkout = () => {
           <ul className="summary-items">
             {cart.items.map((item) => (
               <li key={item.id}>
-                <span className="summary-name">{item.name}</span>
+                <Photo src={item.image} name={item.name} className="summary-photo" />
+                <span className="summary-name"><DietMark item={item} /> {item.name}</span>
                 <span className="stepper">
                   <button aria-label={`Remove one ${item.name}`} onClick={() => cart.setQuantity(item, item.quantity - 1)}>
                     <Minus size={14} weight="bold" />
