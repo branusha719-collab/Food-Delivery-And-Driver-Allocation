@@ -19,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path, { method = "GET", body, params } = {}) {
+async function send(path, { method = "GET", body, params, onProgress, responseType } = {}) {
   // Axios drops undefined and null params; empty strings are removed here.
   const query = Object.fromEntries(Object.entries(params || {}).filter(([, v]) => v !== ""));
   let res;
@@ -28,20 +28,34 @@ export async function request(path, { method = "GET", body, params } = {}) {
       url: API_URL + path,
       method,
       params: query,
-      data: body,
+      data: body, // a FormData body gets its multipart header from the browser
       headers: token ? { Authorization: `Bearer ${token}` } : {},
+      responseType,
+      onUploadProgress: onProgress && ((e) => onProgress(e.total ? e.loaded / e.total : 0)),
       validateStatus: () => true, // HTTP errors are handled below
     });
   } catch {
     throw new ApiError("Can't reach the server. Check your connection and that the backend is running.", "NETWORK_ERROR", 0);
   }
-  const json = res.data && typeof res.data === "object" ? res.data : null;
+  let json = res.data && typeof res.data === "object" ? res.data : null;
+  // A failed download still answers with JSON, wrapped in the blob we asked for.
+  if (json instanceof Blob) json = res.status >= 400 ? await json.text().then(JSON.parse).catch(() => null) : null;
   if (res.status === 401 && token && onUnauthorized) onUnauthorized();
   if (res.status >= 400 || json?.success === false) {
-    throw new ApiError(json?.message || `The server returned an error (${res.status}).`, json?.errorCode || "UNKNOWN", res.status);
+    // The web server in front of the API answers an oversized request itself, without JSON.
+    const fallback = res.status === 413 ? "This file is too large. The limit is 4 MB." : `The server returned an error (${res.status}).`;
+    throw new ApiError(json?.message || fallback, json?.errorCode || "UNKNOWN", res.status);
   }
-  return json && "data" in json ? json.data : res.data;
+  return { json, data: res.data };
 }
+
+export async function request(path, options) {
+  const { json, data } = await send(path, options);
+  return json && "data" in json ? json.data : data;
+}
+
+/** A file that needs the sign-in token, so it can't be a plain link. */
+export const requestFile = async (path) => (await send(path, { responseType: "blob" })).data;
 
 // Backend list shape: { items, pagination: { page, limit, totalItems, totalPages } }
 export function toPage(raw, page = 1, pageSize = 10, mapItem = (x) => x) {

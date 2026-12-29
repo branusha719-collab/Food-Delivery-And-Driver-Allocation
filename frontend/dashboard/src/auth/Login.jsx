@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
 import { FEATURES } from "../config.js";
 import { homeFor } from "./roles.js";
-
+import TicketJourney from "./TicketJourney.jsx";
 
 export default function Login() {
   const { user, login, notice } = useAuth();
@@ -25,8 +25,11 @@ export default function Login() {
     <main className="signin">
       <div className="signin-side">
         <div className="brand">Foodgy</div>
-        <h1>Every order,<br />from ticket<br />to doorstep.</h1>
-        <p>Run your kitchen, or watch the whole city's deliveries from one place.</p>
+        <div className="signin-copy">
+          <h1>Every order, <br />from ticket <br />to doorstep.</h1>
+          <p>Run your kitchen, or watch the whole city's deliveries from one place.</p>
+        </div>
+        <TicketJourney />
       </div>
       <div className="signin-form">
       <form className="login" onSubmit={submit}>

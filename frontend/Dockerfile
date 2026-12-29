@@ -16,7 +16,7 @@ WORKDIR /app
 COPY dashboard/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY dashboard/ ./
-ENV VITE_ENABLE_AUTH=true
+ENV VITE_ENABLE_AUTH=true VITE_ENABLE_AUDIT=true
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine
