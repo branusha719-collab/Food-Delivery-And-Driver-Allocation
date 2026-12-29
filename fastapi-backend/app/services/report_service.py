@@ -54,6 +54,10 @@ def _facts(figures: dict) -> dict:
     }
 
 
+def _orders(n: int) -> str:
+    return "1 order was" if n == 1 else f"{n} orders were"
+
+
 def _plain_draft(f: dict) -> dict:
     """The report text when no model is available."""
     period = f["from"] if f["from"] == f["to"] else f"{f['from']} to {f['to']}"
@@ -69,7 +73,7 @@ def _plain_draft(f: dict) -> dict:
     if f["bestDay"]:
         highlights.append(f"Best day: {f['bestDay']['date']} with {f['bestDay']['revenue']}.")
     if f["cancelled"] or f["rejected"]:
-        problems.append(f"{f['cancelled']} orders were cancelled and {f['rejected']} rejected.")
+        problems.append(f"{_orders(f['cancelled'])} cancelled and {f['rejected']} rejected.")
         advice.append("Review why orders were cancelled or rejected.")
     if f["latePercent"]:
         problems.append(f"{f['latePercent']}% of timed deliveries were late.")
@@ -77,8 +81,8 @@ def _plain_draft(f: dict) -> dict:
     if not advice:
         advice.append("No action is needed; keep watching the order trend.")
 
-    summary = (f"{f['orders']} orders were placed ({period}) and {f['delivered']} of them are "
-               f"delivered. Delivered orders brought in {f['revenueFromDelivered']}.")
+    summary = (f"{_orders(f['orders'])} placed ({period}). Delivered: {f['delivered']}. "
+               f"Delivered orders brought in {f['revenueFromDelivered']}.")
     if f["averageDeliveryMinutes"] is not None:
         summary += f" The average delivery took {f['averageDeliveryMinutes']} minutes."
     return {"summary": summary, "highlights": highlights, "problems": problems,
