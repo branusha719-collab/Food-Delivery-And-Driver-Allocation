@@ -54,7 +54,8 @@ def explain(row: dict, driver_id: str) -> dict:
     candidates = decision.get("candidates") or []
     got = row["driverId"] == driver_id
     facts = {"id": str(row["_id"]), "orderId": str(row["orderId"]) if got else None,
-             "at": row["assignedAt"], "got": got}
+             "at": row["assignedAt"], "got": got,
+             "declined": got and row.get("status") == "REJECTED"}
 
     rank = next((i for i, c in enumerate(candidates) if c["driverId"] == driver_id), None)
     if rank is None:
@@ -99,15 +100,16 @@ def decisions(db, driver_id: str, limit: int) -> dict:
     recent = db.driver_assignments.find(
         {"decision.candidates.driverId": driver_id,
          "assignedAt": {"$gte": now() - timedelta(days=SHARE_DAYS)}},
-        {"driverId": 1, "decision.candidates.driverId": 1})
-    compared = got = 0
+        {"driverId": 1, "status": 1, "decision.candidates.driverId": 1})
+    compared = got = declined = 0
     even = 0.0
     for row in recent:
         compared += 1
         got += row["driverId"] == driver_id
+        declined += row["driverId"] == driver_id and row.get("status") == "REJECTED"
         even += 1 / len(row["decision"]["candidates"])
     return {"items": items, "share": {"days": SHARE_DAYS, "compared": compared, "got": got,
-                                      "evenSplit": round(even, 1)}}
+                                      "declined": declined, "evenSplit": round(even, 1)}}
 
 
 def ask(db, assignment_id: str, driver: dict, topic: str, note: str | None) -> dict:
