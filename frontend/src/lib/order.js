@@ -24,7 +24,7 @@ export const isFinished = (status) => status === 'DELIVERED' || isStopped(status
 /** Short code shown to both the customer and the driver, so they can match it. */
 export const orderCode = (id) => String(id).slice(-6).toUpperCase();
 
-const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', trailingZeroDisplay: 'stripIfInteger' });
 export const money = (amount) => rupees.format(amount || 0);
 
 export const clock = (date) =>
@@ -34,6 +34,8 @@ export const dayAndTime = (date) =>
   `${date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}, ${clock(date)}`;
 
 export const isToday = (date) => date.toDateString() === new Date().toDateString();
+
+const placeOf = ({ latitude, longitude }) => (latitude == null || longitude == null ? null : [latitude, longitude]);
 
 /**
  * Turns an order from either backend into the shape the screens use.
@@ -63,17 +65,32 @@ export function normalizeOrder(raw) {
       id: restaurant._id,
       name: restaurant.name || 'Restaurant',
       address: restaurant.address || '',
+      /** The number that menus and pages use, unlike the database id above. */
+      number: restaurant.id ?? restaurant._id,
+      cuisine: (restaurant.categories || '').split(' • ')[0],
+      image: restaurant.image || '',
+      position: placeOf(restaurant),
     },
     items: (raw.items || []).map((item) => ({
       id: String(item.menuItemId),
       name: item.itemNameSnapshot,
       quantity: item.quantity,
+      image: item.image || '',
+      dietary: item.dietary || '',
+      price: item.subtotal / 100 / item.quantity,
       total: item.subtotal / 100,
     })),
     subtotal: raw.subtotal / 100,
     deliveryFee: raw.deliveryFee / 100,
     total: raw.totalAmount / 100,
     address: raw.deliveryAddress,
+    /** The centre of the area the customer chose. The app doesn't know the exact address. */
+    destination: raw.deliveryZone && raw.deliveryLatitude != null
+      ? { area: raw.deliveryZone, position: [raw.deliveryLatitude, raw.deliveryLongitude] } : null,
+    /** Only sent while a driver is working on the order. source: 'gps', 'area' or 'simulated'. */
+    driverAt: raw.driverLocation
+      ? { position: placeOf(raw.driverLocation), source: raw.driverLocation.locationSource } : null,
+    rating: raw.rating || 0,
     placedAt,
     updatedAt,
     times,

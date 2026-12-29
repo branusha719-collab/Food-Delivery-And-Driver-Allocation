@@ -1,0 +1,55 @@
+.live-map {
+  isolation: isolate; /* keeps the map's layers under the header and dialogs */
+  width: 100%;
+  height: 100%;
+  background: #f3e9e2;
+  font-family: var(--font-body);
+}
+
+.live-map .leaflet-tile-pane {
+  filter: saturate(0.55) contrast(0.95) brightness(1.04) sepia(0.08);
+}
+
+.dark .live-map {
+  background: #1c2027;
+}
+
+.dark .live-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.4) brightness(0.9);
+}
+
+.live-map .leaflet-control-attribution {
+  margin-right: 22px;
+  border-radius: 6px 6px 0 0;
+}
+
+.map-pin {
+  display: grid;
+  place-items: center;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 8px 18px -6px rgba(58, 13, 40, 0.6);
+}
+
+.map-pin-kitchen { background: #ffc42e; color: #3a0d28; }
+.map-pin-home { background: #3a0d28; color: #fff; }
+.map-pin-driver { background: #d4420c; color: #fff; }
+
+.map-pin-driver::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #d4420c;
+  animation: map-pulse 1.8s ease-out infinite;
+}
+
+@keyframes map-pulse {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-pin-driver::before { animation: none; opacity: 0; }
+}

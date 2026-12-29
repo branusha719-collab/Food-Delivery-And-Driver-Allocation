@@ -2,12 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { AREAS } from '../lib/areas';
 import './Footer.css';
+import Logo from './Logo';
 
 const Footer = () => (
   <footer className="site-footer">
     <div className="footer-inner">
       <div>
-        <span className="footer-brand">Foodgy</span>
+        <Logo className="footer-brand" />
         <p>Food from Bengaluru's kitchens, with every step in view.</p>
         <p className="footer-note">A student project by team 404 Error Found. Orders are for demonstration.</p>
       </div>

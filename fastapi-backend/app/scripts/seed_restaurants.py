@@ -4,6 +4,8 @@ Load the sample restaurants and menus from data/restaurants.json.
   python -m app.scripts.seed_restaurants                    (add them, or RESET their menus)
   python -m app.scripts.seed_restaurants --locations-only   (only add coordinates and zone to
                                                              restaurants that already exist)
+  python -m app.scripts.seed_restaurants --prices-only      (only set today's prices on the sample
+                                                             dishes; dishes you added stay as they are)
 """
 import json
 import sys
@@ -30,13 +32,28 @@ def save_restaurants(db, restaurants: list[dict], locations_only: bool = False) 
     return count
 
 
+def save_prices(db, restaurants: list[dict]) -> int:
+    """Returns how many sample dishes got their price from the file."""
+    count = 0
+    for restaurant in restaurants:
+        for dish in restaurant["menu"]:
+            count += db.restaurants.update_one(
+                {"id": restaurant["id"], "menu.id": dish["id"]},
+                {"$set": {"menu.$.price": dish["price"]}}).matched_count
+    return count
+
+
 def main(args):
-    if args not in ([], ["--locations-only"]):
+    if args not in ([], ["--locations-only"], ["--prices-only"]):
         sys.exit(__doc__)
     restaurants = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
     connect_to_mongodb()
     db = get_database()
+    if args == ["--prices-only"]:
+        print(f"Set the price of {save_prices(db, restaurants)} sample dishes. Nothing else changed.")
+        close_mongodb_connection()
+        return
     count = save_restaurants(db, restaurants, locations_only=bool(args))
     db.restaurants.create_index("id", unique=True)
     if args:

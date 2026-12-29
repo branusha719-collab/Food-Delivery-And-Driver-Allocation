@@ -12,7 +12,7 @@ from app.utils.errors import ApiError
 
 def _delivery_fee() -> int:
     """Delivery fee in minor units (hundredths)."""
-    return int(os.getenv("DEFAULT_DELIVERY_FEE_PAISE", "350"))
+    return int(os.getenv("DEFAULT_DELIVERY_FEE_PAISE", "4000"))
 
 
 def find_restaurant(db, value):
@@ -100,15 +100,22 @@ def get_order(db, order_id: str, user: dict) -> dict:
 
 
 def with_restaurants(db, orders: list[dict]) -> list[dict]:
-    """Embed restaurant details the same way the Node API populates them."""
+    """Embed restaurant details, and what the menu says today about each dish."""
     ids = list({o["restaurantId"] for o in orders})
     found = {r["_id"]: r for r in db.restaurants.find({"_id": {"$in": ids}})}
-    keys = ("_id", "name", "address", "latitude", "longitude")
+    keys = ("_id", "id", "name", "address", "image", "categories", "latitude", "longitude")
+    reviews = {r["orderId"]: r["rating"] for r in db.reviews.find(
+        {"orderId": {"$in": [o["_id"] for o in orders]}}, {"orderId": 1, "rating": 1})}
     result = []
     for order in orders:
         restaurant = found.get(order["restaurantId"])
         if restaurant:
-            order = {**order, "restaurantId": {k: restaurant.get(k) for k in keys}}
+            menu = {str(m.get("id")): m for m in restaurant.get("menu") or []}
+            items = [{**i, **{k: menu.get(str(i.get("menuItemId")), {}).get(k, "")
+                              for k in ("image", "dietary")}} for i in order.get("items") or []]
+            order = {**order, "items": items, "restaurantId": {k: restaurant.get(k) for k in keys}}
+        if order["_id"] in reviews:
+            order = {**order, "rating": reviews[order["_id"]]}
         result.append(order)
     return result
 

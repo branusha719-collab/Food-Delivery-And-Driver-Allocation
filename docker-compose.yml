@@ -28,7 +28,7 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?copy .env.example to .env and set JWT_SECRET_KEY}
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080,http://localhost:8081}
       ALLOCATION_STRATEGY: ${ALLOCATION_STRATEGY:-ml_dispatch}
-      DEFAULT_DELIVERY_FEE_PAISE: ${DEFAULT_DELIVERY_FEE_PAISE:-350}
+      DEFAULT_DELIVERY_FEE_PAISE: ${DEFAULT_DELIVERY_FEE_PAISE:-4000}
       GENAI_PROVIDER: ${GENAI_PROVIDER:-fallback}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
 
@@ -36,7 +36,7 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_DELIVERY_FEE: ${VITE_DELIVERY_FEE:-3.5}
+        VITE_DELIVERY_FEE: ${VITE_DELIVERY_FEE:-40}
     image: ${IMAGE_PREFIX:-food-delivery}-web:${IMAGE_TAG:-local}
     restart: unless-stopped
     depends_on:

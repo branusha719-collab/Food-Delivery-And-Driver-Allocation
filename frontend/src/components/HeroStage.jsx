@@ -1,108 +1,142 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { ArrowRight } from '@phosphor-icons/react';
-import Photo from './Photo';
+import { useReducedMotion } from 'motion/react';
+import { useCart } from '../context/CartContext';
 import { money } from '../lib/order';
 import './HeroStage.css';
 
-const CHANGE_MS = 4200;
-const large = (src) => (src || '').replace(/\/preview$/, '');
+// Every film has the same timing: the layers float, come together, turn, and fly apart again.
+const TOGETHER_FROM = 0.27;
+const APART_FROM = 0.8;
+const WHOLE_FROM = 0.4;
 
-/** Small drawings that fly out when the dish changes: leaf, tomato, chilli, onion, cheese. */
-const BITS = [
-  <path key="leaf" d="M4 28C2 12 14 3 30 3c1 16-8 28-22 27M6 30 20 14" fill="#7cc46a" stroke="#2f6b2a" strokeWidth="2" />,
-  <g key="tomato"><circle cx="17" cy="17" r="14" fill="#ff5a3c" stroke="#fff" strokeWidth="3" /><path d="M17 8v18M8 17h18" stroke="#ffd2c4" strokeWidth="3" strokeLinecap="round" /></g>,
-  <path key="chilli" d="M5 6c3 14 11 22 25 23-3-3-3-6-6-11S14 7 5 6Zm0 0L2 2" fill="#e01f2d" stroke="#7a0b14" strokeWidth="2" strokeLinecap="round" />,
-  <g key="onion" fill="none" stroke="#f3d9ff" strokeWidth="4"><circle cx="17" cy="17" r="13" /><circle cx="17" cy="17" r="5" /></g>,
-  <path key="cheese" d="M3 24 30 8v18H3Z" fill="#ffc83d" stroke="#b97800" strokeWidth="2" strokeLinejoin="round" />,
+/** One film for each dish. The color is also inside the film, so changing it means making the film again. */
+const FILMS = [
+  { id: '53085', file: 'burger', color: '#c93d0a' },
+  { id: '53014', file: 'pizza', color: '#1f6b45' },
+  { id: '52855', file: 'pancakes', color: '#0f5f6b' },
+  { id: '53550', file: 'tart', color: '#5b2a86' },
 ];
 
-const FLIGHTS = Array.from({ length: 15 }, (_, i) => {
-  const angle = (i / 15) * Math.PI * 2 + (i % 3) * 0.2;
-  const far = 48 + (i % 4) * 9; // percent of the stage
-  return { x: `${Math.cos(angle) * far}cqw`, y: `${Math.sin(angle) * far}cqw`, turn: 200 + i * 47, size: 26 + (i % 3) * 13 };
+/** The films whose dish can be ordered now, with that dish and its restaurant. */
+const filmsFor = (restaurants) => FILMS.flatMap((film) => {
+  for (const restaurant of restaurants) {
+    const dish = restaurant.menu.find((item) => String(item.id) === film.id && item.available);
+    if (dish) return [{ ...film, restaurant, dish }];
+  }
+  return [];
 });
 
-/** One dish at a time on a rolling plate, the others in orbit around it. */
-const HeroStage = ({ picks, active, onChange }) => {
-  const still = useReducedMotion();
-  const [paused, setPaused] = useState(false);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const nearX = useSpring(useTransform(x, (v) => v * 34), { stiffness: 90, damping: 16 });
-  const nearY = useSpring(useTransform(y, (v) => v * 34), { stiffness: 90, damping: 16 });
-  const farX = useSpring(useTransform(x, (v) => v * -20), { stiffness: 60, damping: 16 });
-  const farY = useSpring(useTransform(y, (v) => v * -20), { stiffness: 60, damping: 16 });
+// A round seal with a wavy edge, drawn in a box of 100 by 100.
+const SEAL = `M${Array.from({ length: 72 }, (_, i) => {
+  const angle = (i / 72) * 2 * Math.PI;
+  const radius = 46.5 + 3 * Math.cos(12 * angle);
+  return `${(50 + radius * Math.cos(angle)).toFixed(1)} ${(50 + radius * Math.sin(angle)).toFixed(1)}`;
+}).join('L')}Z`;
+
+const Seal = ({ film }) => (
+  <div className="seal">
+    <svg viewBox="0 0 100 100"><path d={SEAL} /></svg>
+    <strong>{money(film.dish.price)}</strong>
+    {film.restaurant.rating && <span>rated {film.restaurant.rating}</span>}
+  </div>
+);
+
+const Film = ({ film, playing, leaving, preload, repeat, onEnd }) => {
+  const video = useRef(null);
+  const [whole, setWhole] = useState(false);
 
   useEffect(() => {
-    if (still || paused || picks.length < 2) return undefined;
-    const timer = setTimeout(() => onChange((active + 1) % picks.length), CHANGE_MS);
-    return () => clearTimeout(timer);
-  }, [active, paused, still, picks.length, onChange]);
+    if (!playing) {
+      video.current.pause();
+      return;
+    }
+    video.current.currentTime = 0;
+    video.current.play().catch(() => {}); // the browser may refuse; the first picture stays
+  }, [playing]);
 
-  // The whole window moves the plates, not only the area over them.
-  useEffect(() => {
-    if (still) return undefined;
-    const move = (e) => { x.set(e.clientX / window.innerWidth - 0.5); y.set(e.clientY / window.innerHeight - 0.5); };
-    window.addEventListener('pointermove', move);
-    return () => window.removeEventListener('pointermove', move);
-  }, [still, x, y]);
+  const follow = () => {
+    const at = video.current.currentTime / video.current.duration;
+    setWhole(at >= WHOLE_FROM && at < APART_FROM - 0.02);
+  };
 
-  if (!picks.length) return <div className="stage" />;
-  const { dish, restaurant } = picks[active];
+  /** Tapping the dish takes it apart straight away. */
+  const takeApart = () => {
+    const { duration, currentTime } = video.current;
+    const at = currentTime / duration;
+    if (at > TOGETHER_FROM && at < APART_FROM) video.current.currentTime = APART_FROM * duration;
+  };
 
   return (
-    <div className={`stage ${paused || still ? 'stage-paused' : ''}`}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)} onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <motion.div className="orbit-layer" style={{ x: farX, y: farY }}>
-        <div className="orbit">
-          {picks.map((pick, index) => (
-            <span key={pick.dish.id} className="orbit-seat" style={{ '--seat': `${(index / picks.length) * 360}deg` }}>
-              <button className={index === active ? 'orbit-dish on' : 'orbit-dish'} aria-label={`Show ${pick.dish.name}`}
-                aria-pressed={index === active} onClick={() => onChange(index)}>
-                <Photo src={pick.dish.image} name={pick.dish.name} className="orbit-photo" />
-              </button>
-            </span>
-          ))}
-        </div>
-      </motion.div>
-
-      <motion.div className="star" style={{ x: nearX, y: nearY }}>
-        {!still && (
-          <div className="burst" key={dish.id} aria-hidden="true">
-            {FLIGHTS.map((flight, i) => (
-              <motion.svg key={i} viewBox="0 0 34 34" width={flight.size} height={flight.size}
-                initial={{ x: 0, y: 0, scale: 0, rotate: 0, opacity: 1 }}
-                animate={{ x: flight.x, y: flight.y, scale: [0, 1.25, 1], rotate: flight.turn, opacity: [1, 1, 0] }}
-                transition={{ duration: 2.1, delay: 0.22 + (i % 5) * 0.03, ease: [0.16, 0.9, 0.3, 1], opacity: { duration: 2.1, delay: 0.25, times: [0, 0.65, 1] } }}>
-                {BITS[i % BITS.length]}
-              </motion.svg>
-            ))}
-          </div>
-        )}
-        <AnimatePresence initial={!still}>
-          <motion.div key={dish.id} className="star-plate"
-            initial={{ x: '130%', rotate: 300, scale: 0.55, opacity: 0 }}
-            animate={{ x: 0, rotate: 0, scale: 1, opacity: 1 }}
-            exit={{ x: '-120%', rotate: -260, scale: 0.4, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 74, damping: 13, mass: 0.9 }}>
-            <Photo src={large(dish.image)} fallback={dish.image} name={dish.name} className="star-photo" />
-          </motion.div>
-        </AnimatePresence>
-        <AnimatePresence mode="wait">
-          <motion.div key={dish.id} className="star-tag"
-            initial={{ scale: 0, rotate: -18 }} animate={{ scale: 1, rotate: -4 }} exit={{ scale: 0, rotate: 12 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 17, delay: 0.12 }}>
-            <Link to={`/restaurant/${restaurant.id}`}>
-              <span>{dish.name}</span>
-              <strong>{money(dish.price)} <ArrowRight size={18} weight="bold" /></strong>
-            </Link>
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
+    <div className={`film ${playing ? 'film-playing' : ''} ${leaving ? 'film-leaving' : ''} ${whole ? 'film-whole' : ''}`}
+      style={{ '--film-color': film.color }}>
+      <video ref={video} poster={`/hero/${film.file}-poster.webp`} preload={preload ? 'auto' : 'none'} muted playsInline
+        disablePictureInPicture onTimeUpdate={follow} onClick={takeApart}
+        onEnded={() => { if (repeat) video.current.play(); else onEnd(); }}>
+        <source src={`/hero/${film.file}.webm`} type="video/webm" />
+        <source src={`/hero/${film.file}.mp4`} type="video/mp4" />
+      </video>
+      <Seal film={film} />
     </div>
+  );
+};
+
+/** Dishes from the menu that come apart, show what is inside and come together again. */
+const HeroStage = ({ restaurants, onBrowse }) => {
+  const still = useReducedMotion();
+  const cart = useCart();
+  const films = useMemo(() => filmsFor(restaurants), [restaurants]);
+  const [{ active, last }, setShown] = useState({ active: 0, last: null });
+  const [hold, setHold] = useState(false); // the pointer or keyboard is on the buttons
+  const pick = films[active];
+  const next = (active + 1) % (films.length || 1);
+
+  const show = (index) => {
+    if (index !== active) setShown({ active: index, last: active });
+  };
+
+  return (
+    <section className="hero bleed" style={{ backgroundColor: (pick || FILMS[0]).color }}>
+      <div className="hero-inner">
+        <div className="hero-copy">
+          <h1>Hungry? It's already on the way.</h1>
+          <div onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}
+            onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+            {pick && (
+              <p className="hero-dish">
+                <Link to={`/restaurant/${pick.restaurant.id}`}>{pick.dish.name}</Link>
+                <span>{pick.restaurant.name}, {pick.restaurant.deliveryTime}</span>
+              </p>
+            )}
+            <div className="hero-actions">
+              {pick && (
+                <button className="hero-add" onClick={(event) => cart.add(pick.restaurant, pick.dish, event.currentTarget)}>
+                  Add to cart
+                </button>
+              )}
+              <button className="hero-browse" onClick={onBrowse}>See restaurants</button>
+            </div>
+          </div>
+          {films.length > 1 && (
+            <div className="hero-menu" role="group" aria-label="Dishes">
+              {films.map((film, index) => (
+                <button key={film.id} aria-label={film.dish.name} aria-pressed={index === active} onClick={() => show(index)}>
+                  <img src={`/hero/${film.file}-small.webp`} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="stage" aria-hidden="true">
+          {still ? pick && <><img src={`/hero/${pick.file}-still.webp`} alt="" className="stage-still" /><Seal film={pick} /></>
+            : films.map((film, index) => (
+              <Film key={film.id} film={film} playing={index === active} leaving={index === last} preload={index === active || index === next}
+                repeat={hold || films.length === 1} onEnd={() => show(next)} />
+            ))}
+        </div>
+      </div>
+    </section>
   );
 };
 

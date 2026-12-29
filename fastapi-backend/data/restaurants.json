@@ -17,98 +17,98 @@
       {
         "id": "52839",
         "name": "Chilli prawn linguine",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with king prawns, linguine pasta, red chilli and cherry tomatoes.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/usywpp1511189717.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53064",
         "name": "Fettuccine Alfredo",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 19.99,
+        "description": "Made with fettuccine, heavy cream and Parmesan.",
+        "price": 239,
         "image": "https://www.themealdb.com/images/media/meals/0jv5gx1661040802.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
-        "id": "52844",
-        "name": "Lasagne",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 21.99,
-        "image": "https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52849",
+        "name": "Spinach & Ricotta Cannelloni",
+        "description": "Made with chopped tomatoes, basil leaves, mascarpone and Parmesan.",
+        "price": 259,
+        "image": "https://www.themealdb.com/images/media/meals/wspuvp1511303478.jpg/preview",
+        "dietary": "Veg"
       },
       {
         "id": "52838",
         "name": "Venetian Duck Ragu",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 20.99,
+        "description": "Made with duck legs, chopped tomatoes, rosemary and paccheri pasta.",
+        "price": 249,
         "image": "https://www.themealdb.com/images/media/meals/qvrwpt1511181864.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53093",
         "name": "Syrian Spaghetti",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "description": "Made with spaghetti, tomato puree and tomato sauce.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/5fu4ew1760524857.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
-        "id": "52987",
-        "name": "Lasagna Sandwiches",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 14.99,
-        "image": "https://www.themealdb.com/images/media/meals/xr0n4r1576788363.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52771",
+        "name": "Spicy Arrabiata Penne",
+        "description": "Made with penne rigate, chopped tomatoes, red chilli flakes and basil.",
+        "price": 179,
+        "image": "https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg/preview",
+        "dietary": "Veg"
       },
       {
         "id": "53504",
         "name": "Macaroni Pudding",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 26.99,
+        "description": "Made with macaroni, evaporated milk and raisins.",
+        "price": 319,
         "image": "https://www.themealdb.com/images/media/meals/hbte551782770868.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52835",
-        "name": "Fettucine alfredo",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "name": "Creamy fettuccine Alfredo",
+        "description": "Made with clotted cream, Parmesan cheese and fettuccine.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/uquqtu1511178042.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52837",
         "name": "Pilchard puttanesca",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with pilchards, spaghetti, red chilli and tomato puree.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/vvtvtr1511180578.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52829",
         "name": "Grilled Mac and Cheese Sandwich",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "description": "Made with macaroni, heavy cream, Monterey jack cheese and Cheddar cheese.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53461",
         "name": "Macaroni Pie",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with macaroni, Cheddar cheese and breadcrumbs.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/kpiu4t1782242131.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
-        "id": "52982",
-        "name": "Spaghetti alla Carbonara",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 28.99,
-        "image": "https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52866",
+        "name": "Squash linguine",
+        "description": "Made with butternut squash, linguine pasta and sage.",
+        "price": 349,
+        "image": "https://www.themealdb.com/images/media/meals/wxswxy1511452625.jpg/preview",
+        "dietary": "Veg"
       }
     ]
   },
@@ -130,96 +130,96 @@
       {
         "id": "52764",
         "name": "Garides Saganaki",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with raw king prawns, chopped onion, chopped tomatoes and cubed feta cheese.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/wuvryu1468232995.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53239",
         "name": "Bang bang prawn salad",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with prawns, rice noodles, peanut butter and coconut milk.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/4xcfai1763765676.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53483",
         "name": "Acaraje black-eyed pea fritters with shrimp filling",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with raw tiger prawns, black eyed peas, green chilli and red onions.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/dxs5t71782678369.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53182",
         "name": "Spanish seafood rice",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with seafood mix, saffron and lemon.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/c6ghxm1763335584.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53200",
         "name": "Prawn stir-fry",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with raw tiger prawns, green chilli, coriander and lime.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/96lt871763480970.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53202",
         "name": "Thai-style steamed fish",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with trout, ginger, red chilli and lime.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/yx8j1i1763484612.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53362",
-        "name": "Jamaican Curry Shrimp Recipe",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "name": "Jamaican curry shrimp",
+        "description": "Made with jumbo shrimp, scotch bonnet, unsweetened coconut milk and tomato ketchup.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/n7h5zs1765318909.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52802",
         "name": "Fish pie",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 23.99,
+        "description": "Made with white fish fillets, prawns, semi-skimmed milk and double cream.",
+        "price": 289,
         "image": "https://www.themealdb.com/images/media/meals/ysxwuq1487323065.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53495",
         "name": "Amok Trey – Cambodian Fish Curry",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with fish fillet, coconut milk, kaffir lime leaves and banana leaves.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/diuub11782687570.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52918",
         "name": "Fish Stew with Rouille",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 10.99,
+        "description": "Made with prawns, mussels, white fish and fennel.",
+        "price": 129,
         "image": "https://www.themealdb.com/images/media/meals/vptqpw1511798500.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53147",
         "name": "Arroz con gambas y calamar",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 24.99,
+        "description": "Made with raw king prawns, squid, saffron and tomato puree.",
+        "price": 299,
         "image": "https://www.themealdb.com/images/media/meals/jc6oub1763196663.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53196",
         "name": "Tom yum (hot & sour) soup with prawns",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 19.99,
+        "description": "Made with king prawns, lemongrass, galangal and coriander.",
+        "price": 239,
         "image": "https://www.themealdb.com/images/media/meals/9c5nlx1763424766.jpg/preview",
         "dietary": "Non-Veg"
       }
@@ -243,96 +243,96 @@
       {
         "id": "53459",
         "name": "Chicken and Potato Roti",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with chicken breast, jerk, scotch bonnet and potatoes.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/mp9z0i1782238092.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53155",
         "name": "Spanish chicken pie",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 31.99,
+        "description": "Made with chicken, potatoes, tomatoes and green olives.",
+        "price": 379,
         "image": "https://www.themealdb.com/images/media/meals/8ovxf41763253962.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53565",
         "name": "Chicken Lollipop",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "description": "Made with chicken wings, black pepper and paprika.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/nz0lg71784671684.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53358",
         "name": "Chicken Mandi",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 10.99,
+        "description": "Made with chicken, green chilli and coriander.",
+        "price": 129,
         "image": "https://www.themealdb.com/images/media/meals/er4d081765186828.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52934",
-        "name": "Chicken Basquaise",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 33.99,
-        "image": "https://www.themealdb.com/images/media/meals/wruvqv1511880994.jpg/preview",
+        "id": "52820",
+        "name": "Katsu Chicken curry",
+        "description": "Made with chicken breast, breadcrumbs, carrot and honey.",
+        "price": 409,
+        "image": "https://www.themealdb.com/images/media/meals/vwrpps1503068729.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53186",
         "name": "Chicken with saffron, raisins & pine nuts",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with chicken, saffron, dry sherry and raisins.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/4mhr3u1763481087.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52765",
         "name": "Chicken Enchilada Casserole",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with chicken breasts, shredded Monterey jack cheese and corn tortillas.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/qtuwxu1468233098.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53264",
         "name": "Smoky chicken skewers",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with chicken thighs, smoky aïoli and fennel seeds.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/3um6il1763794322.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52772",
         "name": "Teriyaki Chicken Casserole",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 24.99,
+        "description": "Made with chicken breasts, stir-fry vegetables and soy sauce.",
+        "price": 299,
         "image": "https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52920",
         "name": "Chicken Marengo",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 27.99,
+        "description": "Made with chicken legs, mushrooms, passata and black olives.",
+        "price": 339,
         "image": "https://www.themealdb.com/images/media/meals/qpxvuq1511798906.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53143",
-        "name": "Easy Spanish chicken",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 27.99,
-        "image": "https://www.themealdb.com/images/media/meals/kzxflc1763194887.jpg/preview",
+        "id": "52796",
+        "name": "Chicken Alfredo Primavera",
+        "description": "Made with chicken, squash, broccoli and mushrooms.",
+        "price": 339,
+        "image": "https://www.themealdb.com/images/media/meals/syqypv1486981727.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53498",
         "name": "Samlar Kari – Khmer Red Curry",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 12.99,
+        "description": "Made with chicken thighs, ginger, coconut milk and bamboo shoot.",
+        "price": 159,
         "image": "https://www.themealdb.com/images/media/meals/k5qzdl1782689660.jpg/preview",
         "dietary": "Non-Veg"
       }
@@ -356,56 +356,56 @@
       {
         "id": "53250",
         "name": "Vegan banh mi",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with raw vegetables, baguette, hummus and tempeh.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/sonirb1763782831.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52942",
         "name": "Roast fennel and aubergine paella",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 18.99,
+        "description": "Made with baby aubergine, fennel, courgettes and saffron.",
+        "price": 229,
         "image": "https://www.themealdb.com/images/media/meals/1520081754.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52794",
         "name": "Vegan Chocolate Cake",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 26.99,
+        "description": "Made with cacao, almond milk and self-raising flour.",
+        "price": 319,
         "image": "https://www.themealdb.com/images/media/meals/qxutws1486978099.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53115",
         "name": "Red onion pickle",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with red onions, cider vinegar and granulated sugar.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/ppodrp1762325183.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53150",
         "name": "Padron peppers",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with padron peppers.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/0ljvc51763248075.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53092",
         "name": "Fasoliyyeh Bi Z-Zayt (Syrian Green Beans with Olive Oil)",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with green beans, cilantro and garlic.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/21yc5s1760524759.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52775",
         "name": "Vegan Lasagna",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with green red lentils, carrots, zucchini and coriander.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/rvxxuy1468312893.jpg/preview",
         "dietary": "Veg"
       }
@@ -413,113 +413,105 @@
   },
   {
     "id": 5,
-    "name": "Beef & Barrel",
-    "image": "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=1600&q=80",
+    "name": "Tandoor Junction",
+    "image": "https://www.themealdb.com/images/media/meals/qptpvt1487339892.jpg",
     "rating": "4.4",
     "reviews": "3020+",
-    "categories": "Beef • Comfort Food • $$",
+    "categories": "Indian • Comfort Food • $$",
     "deliveryTime": "17-36 min",
     "distance": "3.4 km",
-    "featured": "Must try: Matambre a la Pizza",
+    "featured": "Must try: Tandoori chicken",
     "badge": "Free Delivery",
     "latitude": 12.93253,
     "longitude": 77.680776,
     "zone_id": "BLR_BLD",
     "menu": [
       {
-        "id": "53140",
-        "name": "Matambre a la Pizza",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 16.99,
-        "image": "https://www.themealdb.com/images/media/meals/wf49qs1763075222.jpg/preview",
+        "id": "52806",
+        "name": "Tandoori chicken",
+        "description": "Made with chicken thighs, lemons, red onions and Greek yogurt.",
+        "price": 379,
+        "image": "https://www.themealdb.com/images/media/meals/qptpvt1487339892.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53326",
-        "name": "Venezuelan Sancocho",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 17.99,
-        "image": "https://www.themealdb.com/images/media/meals/8859m71764377470.jpg/preview",
+        "id": "52865",
+        "name": "Matar paneer",
+        "description": "Made with paneer, ginger, coriander and green chilli.",
+        "price": 229,
+        "image": "https://www.themealdb.com/images/media/meals/xxpqsy1511452222.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52785",
+        "name": "Dal fry",
+        "description": "Made with toor dal, chopped tomatoes, green chilli and ginger.",
+        "price": 219,
+        "image": "https://www.themealdb.com/images/media/meals/wuxrtu1483564410.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52805",
+        "name": "Lamb Biryani",
+        "description": "Made with lamb, cashew nuts, khus khus and mint.",
+        "price": 329,
+        "image": "https://www.themealdb.com/images/media/meals/xrttsx1487339558.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53447",
-        "name": "Tafelspitz",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 25.99,
-        "image": "https://www.themealdb.com/images/media/meals/svf3d01780298321.jpg/preview",
+        "id": "52795",
+        "name": "Chicken Handi",
+        "description": "Made with chicken, tomatoes, green chilli and yogurt.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53135",
-        "name": "Milanesa",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 17.99,
-        "image": "https://www.themealdb.com/images/media/meals/wdfa171763065079.jpg/preview",
+        "id": "52807",
+        "name": "Baingan bharta",
+        "description": "Made with aubergine, tomatoes, green chilli and coriander leaves.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/urtpqw1487341253.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52868",
+        "name": "Rajma (kidney bean curry)",
+        "description": "Made with ginger, coriander, chopped tomatoes and kidney beans.",
+        "price": 169,
+        "image": "https://www.themealdb.com/images/media/meals/sywrsu1511463066.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52808",
+        "name": "Lamb Rogan josh",
+        "description": "Made with lamb, ginger, tomato purée and Greek yogurt.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/vvstvq1487342592.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53193",
-        "name": "Drunken noodles (pad kee mao)",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 20.99,
-        "image": "https://www.themealdb.com/images/media/meals/2wx8cm1763373419.jpg/preview",
+        "id": "52851",
+        "name": "Nutty Chicken Curry",
+        "description": "Made with chicken breasts, red chilli, ginger and coriander.",
+        "price": 379,
+        "image": "https://www.themealdb.com/images/media/meals/yxsurp1511304301.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53000",
-        "name": "Vegetable Shepherds Pie",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 25.99,
-        "image": "https://www.themealdb.com/images/media/meals/w8umt11583268117.jpg/preview",
+        "id": "52809",
+        "name": "Recheado Masala Fish",
+        "description": "Made with mackerel, red chilli, ginger and tamarind ball.",
+        "price": 279,
+        "image": "https://www.themealdb.com/images/media/meals/uwxusv1487344500.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53125",
-        "name": "Karbonader (Lean Beef Patties) with Caramelized Onions",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 31.99,
-        "image": "https://www.themealdb.com/images/media/meals/0bpjb11763075817.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "52992",
-        "name": "Soy-Glazed Meatloaves with Wasabi Mashed Potatoes & Roasted Carrots",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 15.99,
-        "image": "https://www.themealdb.com/images/media/meals/o2wb6p1581005243.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "52770",
-        "name": "Spaghetti Bolognese",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 25.99,
-        "image": "https://www.themealdb.com/images/media/meals/sutysw1468247559.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53229",
-        "name": "Steak & Vietnamese noodle salad",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 15.99,
-        "image": "https://www.themealdb.com/images/media/meals/st9shl1763755808.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53335",
-        "name": "Jiggs Dinner",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 31.99,
-        "image": "https://www.themealdb.com/images/media/meals/z1tfnw1764443171.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53511",
-        "name": "Salt Beef and Beans",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 22.99,
-        "image": "https://www.themealdb.com/images/media/meals/dnd87q1782775269.jpg/preview",
+        "id": "53453",
+        "name": "Bengali Chicken Curry with Potatoes",
+        "description": "Made with chicken breast, tomato, red potatoes and cilantro.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/9ya6o71780262651.jpg/preview",
         "dietary": "Non-Veg"
       }
     ]
@@ -542,210 +534,202 @@
       {
         "id": "53101",
         "name": "Chocolate Coconut Squares",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 18.99,
+        "description": "Made with plain chocolate, desiccated coconut and butter.",
+        "price": 229,
         "image": "https://www.themealdb.com/images/media/meals/8oupz51761848432.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53111",
         "name": "Anzac biscuits",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with porridge oats, desiccated coconut and golden syrup.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/q47rkb1762324620.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53138",
         "name": "Alfajores",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 27.99,
+        "description": "Made with dulce de leche, desiccated coconut and all purpose flour.",
+        "price": 339,
         "image": "https://www.themealdb.com/images/media/meals/a4kgf21763075288.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53127",
         "name": "Authentic Norwegian Kransekake",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with almonds, egg white and powdered sugar.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/yk78uc1763075719.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53544",
-        "name": "CAFE LA LLAVE ESPRESSO ICE CREAM",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "name": "Espresso ice cream",
+        "description": "Made with heavy cream, cafe la llave and milk.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/9kecho1784575366.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52893",
         "name": "Apple & Blackberry Crumble",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with braeburn apples, blackberries and plain flour.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/xvsurr1511719182.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53441",
         "name": "Banana den Forno",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with banana, ground cinnamon and vanilla extract.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/6v583k1780093743.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53409",
         "name": "Shendetlie Honey and Nut Cake",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with melted butter, walnuts and honey.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/fx0exq1779646651.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53049",
         "name": "Apam balik",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 34.99,
+        "description": "Made with peanut butter, milk and eggs.",
+        "price": 419,
         "image": "https://www.themealdb.com/images/media/meals/adxcbq1619787919.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53550",
         "name": "Strawberry tart",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 22.99,
+        "description": "Made with marzipan, dark chocolate, double cream and strawberries.",
+        "price": 279,
         "image": "https://www.themealdb.com/images/media/meals/9kmyly1784660555.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53394",
         "name": "Zeeuwse bolussen",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 22.99,
+        "description": "Made with milk, sugar and flour.",
+        "price": 279,
         "image": "https://www.themealdb.com/images/media/meals/qawvoy1777627952.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53420",
         "name": "Cambodian Waffles (Num Poum)",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 18.99,
+        "description": "Made with coconut milk, rice flour and wheat flour.",
+        "price": 229,
         "image": "https://www.themealdb.com/images/media/meals/h7zrys1779736460.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       }
     ]
   },
   {
     "id": 7,
-    "name": "Oink Oink BBQ",
-    "image": "https://images.unsplash.com/photo-1544148103-0773bf10d330?w=1600&q=80",
+    "name": "Curry Leaf Kitchen",
+    "image": "https://www.themealdb.com/images/media/meals/xxpqsy1511452222.jpg",
     "rating": "4.7",
     "reviews": "1901+",
-    "categories": "Pork • Comfort Food • $$",
+    "categories": "Indian • Comfort Food • $$",
     "deliveryTime": "21-31 min",
     "distance": "1.2 km",
-    "featured": "Must try: Boxty Breakfast",
+    "featured": "Must try: Matar paneer",
     "badge": null,
     "latitude": 12.961458,
     "longitude": 77.743151,
     "zone_id": "BLR_WHT",
     "menu": [
       {
-        "id": "53036",
-        "name": "Boxty Breakfast",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 18.99,
-        "image": "https://www.themealdb.com/images/media/meals/naqyel1608588563.jpg/preview",
+        "id": "52865",
+        "name": "Matar paneer",
+        "description": "Made with paneer, ginger, coriander and green chilli.",
+        "price": 229,
+        "image": "https://www.themealdb.com/images/media/meals/xxpqsy1511452222.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52807",
+        "name": "Baingan bharta",
+        "description": "Made with aubergine, tomatoes, green chilli and coriander leaves.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/urtpqw1487341253.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52805",
+        "name": "Lamb Biryani",
+        "description": "Made with lamb, cashew nuts, khus khus and mint.",
+        "price": 279,
+        "image": "https://www.themealdb.com/images/media/meals/xrttsx1487339558.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53034",
-        "name": "Japanese Katsudon",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 10.99,
-        "image": "https://www.themealdb.com/images/media/meals/d8f6qx1604182128.jpg/preview",
+        "id": "52868",
+        "name": "Rajma (kidney bean curry)",
+        "description": "Made with ginger, coriander, chopped tomatoes and kidney beans.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/sywrsu1511463066.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52806",
+        "name": "Tandoori chicken",
+        "description": "Made with chicken thighs, lemons, red onions and Greek yogurt.",
+        "price": 279,
+        "image": "https://www.themealdb.com/images/media/meals/qptpvt1487339892.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53157",
-        "name": "Chorizo & soft-boiled egg salad",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 20.99,
-        "image": "https://www.themealdb.com/images/media/meals/v8eaed1763257313.jpg/preview",
+        "id": "52785",
+        "name": "Dal fry",
+        "description": "Made with toor dal, chopped tomatoes, green chilli and ginger.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/wuxrtu1483564410.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "53451",
+        "name": "Bangladeshi fish curry with daikon",
+        "description": "Made with white fish, daikon radish, green chilli and coriander leaves.",
+        "price": 329,
+        "image": "https://www.themealdb.com/images/media/meals/r7mcjm1780261264.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52885",
-        "name": " Bubble & Squeak",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 27.99,
-        "image": "https://www.themealdb.com/images/media/meals/xusqvw1511638311.jpg/preview",
+        "id": "52795",
+        "name": "Chicken Handi",
+        "description": "Made with chicken, tomatoes, green chilli and yogurt.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52948",
-        "name": "Wontons",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 15.99,
-        "image": "https://www.themealdb.com/images/media/meals/1525876468.jpg/preview",
+        "id": "52808",
+        "name": "Lamb Rogan josh",
+        "description": "Made with lamb, ginger, tomato purée and Greek yogurt.",
+        "price": 349,
+        "image": "https://www.themealdb.com/images/media/meals/vvstvq1487342592.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53159",
-        "name": "Chorizo, potato & cheese omelette",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 17.99,
-        "image": "https://www.themealdb.com/images/media/meals/0y6uvc1763258983.jpg/preview",
+        "id": "53453",
+        "name": "Bengali Chicken Curry with Potatoes",
+        "description": "Made with chicken breast, tomato, red potatoes and cilantro.",
+        "price": 379,
+        "image": "https://www.themealdb.com/images/media/meals/9ya6o71780262651.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53197",
-        "name": "Thai pork & peanut curry",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 16.99,
-        "image": "https://www.themealdb.com/images/media/meals/snmtd61763426568.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53432",
-        "name": "Slow-cooked, Wadadli-spiced Cubano pork belly",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 10.99,
-        "image": "https://www.themealdb.com/images/media/meals/t1hg8s1780087329.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53315",
-        "name": "Rosemary braised red cabbage with kabanos",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 25.99,
-        "image": "https://www.themealdb.com/images/media/meals/s1jxzl1764369317.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53330",
-        "name": "Cassava pizza",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 31.99,
-        "image": "https://www.themealdb.com/images/media/meals/lrfdwz1764438393.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53156",
-        "name": "Arroz al horno (baked rice)",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 22.99,
-        "image": "https://www.themealdb.com/images/media/meals/qt4i0n1763256454.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53318",
-        "name": "Torta de fiambre",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 19.99,
-        "image": "https://www.themealdb.com/images/media/meals/okl9cm1764371087.jpg/preview",
+        "id": "52851",
+        "name": "Nutty Chicken Curry",
+        "description": "Made with chicken breasts, red chilli, ginger and coriander.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/yxsurp1511304301.jpg/preview",
         "dietary": "Non-Veg"
       }
     ]
@@ -768,96 +752,96 @@
       {
         "id": "53413",
         "name": "Flija Layered Pancake / Crepe",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with melted butter, Greek yogurt, clotted cream and sour cream.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/eqnf3p1779649407.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
-        "id": "52965",
-        "name": "Breakfast Potatoes",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 28.99,
-        "image": "https://www.themealdb.com/images/media/meals/1550441882.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52963",
+        "name": "Shakshuka",
+        "description": "Made with red onions, red chilli, coriander and cherry tomatoes.",
+        "price": 349,
+        "image": "https://www.themealdb.com/images/media/meals/g373701551450225.jpg/preview",
+        "dietary": "Egg"
       },
       {
         "id": "53331",
         "name": "Oatmeal pancakes",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with strawberries, egg and milk.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/c400ok1764439058.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52962",
-        "name": "Salmon Eggs Eggs Benedict",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "name": "Salmon eggs Benedict",
+        "description": "Made with smoked salmon, english muffins and eggs.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/1550440197.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53379",
         "name": "Dutch poffertjes (mini pancakes)",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 31.99,
+        "description": "Made with flour, buckwheat flour and eggs.",
+        "price": 379,
         "image": "https://www.themealdb.com/images/media/meals/oaqz9f1766593912.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53363",
         "name": "Jamaican Cornmeal Porridge",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with coconut milk, fine yellow cornmeal and sweetened condensed milk.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/sng9bm1765320170.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52967",
         "name": "Home-made Mandazi",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 26.99,
+        "description": "Made with self-raising flour, sugar and eggs.",
+        "price": 319,
         "image": "https://www.themealdb.com/images/media/meals/thazgm1555350962.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53114",
         "name": "Ugali – Kenyan cornmeal",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 26.99,
+        "description": "Made with white cornmeal.",
+        "price": 319,
         "image": "https://www.themealdb.com/images/media/meals/smoa3h1762341142.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53076",
         "name": "Bread omelette",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 30.99,
+        "description": "Made with bread and egg.",
+        "price": 369,
         "image": "https://www.themealdb.com/images/media/meals/hqaejl1695738653.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
-        "id": "52896",
-        "name": "Full English Breakfast",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 30.99,
-        "image": "https://www.themealdb.com/images/media/meals/sqrtwu1511721265.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52915",
+        "name": "French Omelette",
+        "description": "Made with Parmesan, tarragon leaves, chives and gruyère.",
+        "price": 369,
+        "image": "https://www.themealdb.com/images/media/meals/yvpuuy1511797244.jpg/preview",
+        "dietary": "Egg"
       },
       {
         "id": "53450",
         "name": "Grits",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with grits.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/bfok4w1780242078.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52964",
         "name": "Smoked Haddock Kedgeree",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with smoked haddock, lemon and butter.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/1550441275.jpg/preview",
         "dietary": "Non-Veg"
       }
@@ -872,105 +856,105 @@
     "categories": "Seafood • Comfort Food • $$",
     "deliveryTime": "28-40 min",
     "distance": "4.8 km",
-    "featured": "Must try: Singapore Noodles with Shrimp",
+    "featured": "Must try: Honey Teriyaki Salmon",
     "badge": "Free Delivery",
     "latitude": 12.977704,
     "longitude": 77.638796,
     "zone_id": "BLR_IND",
     "menu": [
       {
-        "id": "53368",
-        "name": "Singapore Noodles with Shrimp",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 29.99,
-        "image": "https://www.themealdb.com/images/media/meals/f3cxnc1765656994.jpg/preview",
+        "id": "52773",
+        "name": "Honey Teriyaki Salmon",
+        "description": "Made with salmon, sake and sesame seed.",
+        "price": 359,
+        "image": "https://www.themealdb.com/images/media/meals/xxyupu1468262513.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53065",
         "name": "Sushi",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with mayonnaise, cucumber and sushi rice.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/g046bb1663960946.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52764",
         "name": "Garides Saganaki",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with raw king prawns, chopped onion, chopped tomatoes and cubed feta cheese.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/wuvryu1468232995.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53154",
-        "name": "Clam, chorizo & white bean stew",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 13.99,
-        "image": "https://www.themealdb.com/images/media/meals/92wbmf1763252334.jpg/preview",
+        "id": "52946",
+        "name": "Kung Po Prawns",
+        "description": "Made with prawns, tomato puree, peanuts and chilli.",
+        "price": 169,
+        "image": "https://www.themealdb.com/images/media/meals/1525873040.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53191",
         "name": "Pad Thai",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 15.99,
+        "description": "Made with tiger prawns, rice noodles, lime and spring onions.",
+        "price": 189,
         "image": "https://www.themealdb.com/images/media/meals/rg9ze01763479093.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52944",
         "name": "Escovitch Fish",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 12.99,
+        "description": "Made with red snapper, ginger, carrots and scotch bonnet.",
+        "price": 159,
         "image": "https://www.themealdb.com/images/media/meals/1520084413.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53045",
         "name": "Portuguese fish stew (Caldeirada de peixe)",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 24.99,
+        "description": "Made with cod, squid, tiger prawns and clams.",
+        "price": 299,
         "image": "https://www.themealdb.com/images/media/meals/do7zps1614349775.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53213",
         "name": "Thai-style fish broth with greens",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "description": "Made with white fish, raw king prawns, brown rice noodle and lime leaves.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/a2ec961763587756.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52777",
         "name": "Mediterranean Pasta Salad",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with tuna, mozzarella balls, baby plum tomatoes and fresh basil.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53483",
         "name": "Acaraje black-eyed pea fritters with shrimp filling",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 24.99,
+        "description": "Made with raw tiger prawns, black eyed peas, green chilli and red onions.",
+        "price": 299,
         "image": "https://www.themealdb.com/images/media/meals/dxs5t71782678369.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53239",
         "name": "Bang bang prawn salad",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with prawns, rice noodles, peanut butter and coconut milk.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/4xcfai1763765676.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53377",
         "name": "Napa Cabbage with Dried Shrimp",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 19.99,
+        "description": "Made with napa cabbage, scallions and ginger.",
+        "price": 239,
         "image": "https://www.themealdb.com/images/media/meals/9nh4dl1766435484.jpg/preview",
         "dietary": "Non-Veg"
       }
@@ -985,107 +969,107 @@
     "categories": "Pasta • Comfort Food • $$",
     "deliveryTime": "22-35 min",
     "distance": "0.7 km",
-    "featured": "Must try: Venetian Duck Ragu",
+    "featured": "Must try: Tomato, olive & basil pizza",
     "badge": null,
     "latitude": 12.927022,
     "longitude": 77.630577,
     "zone_id": "BLR_KOR",
     "menu": [
       {
+        "id": "53014",
+        "name": "Tomato, olive & basil pizza",
+        "description": "Made with passata, mozzarella, olives and basil.",
+        "price": 379,
+        "image": "https://www.themealdb.com/images/media/meals/x0lk931587671540.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
         "id": "52838",
         "name": "Venetian Duck Ragu",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 13.99,
+        "description": "Made with duck legs, chopped tomatoes, rosemary and paccheri pasta.",
+        "price": 169,
         "image": "https://www.themealdb.com/images/media/meals/qvrwpt1511181864.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53461",
         "name": "Macaroni Pie",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with macaroni, Cheddar cheese and breadcrumbs.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/kpiu4t1782242131.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53504",
         "name": "Macaroni Pudding",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 23.99,
+        "description": "Made with macaroni, evaporated milk and raisins.",
+        "price": 289,
         "image": "https://www.themealdb.com/images/media/meals/hbte551782770868.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52837",
         "name": "Pilchard puttanesca",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "description": "Made with pilchards, spaghetti, red chilli and tomato puree.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/vvtvtr1511180578.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52982",
-        "name": "Spaghetti alla Carbonara",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 20.99,
-        "image": "https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52771",
+        "name": "Spicy Arrabiata Penne",
+        "description": "Made with penne rigate, chopped tomatoes, red chilli flakes and basil.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg/preview",
+        "dietary": "Veg"
       },
       {
         "id": "52839",
         "name": "Chilli prawn linguine",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with king prawns, linguine pasta, red chilli and cherry tomatoes.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/usywpp1511189717.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52844",
-        "name": "Lasagne",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 16.99,
-        "image": "https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52849",
+        "name": "Spinach & Ricotta Cannelloni",
+        "description": "Made with chopped tomatoes, basil leaves, mascarpone and Parmesan.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/wspuvp1511303478.jpg/preview",
+        "dietary": "Veg"
       },
       {
         "id": "52829",
         "name": "Grilled Mac and Cheese Sandwich",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with macaroni, heavy cream, Monterey jack cheese and Cheddar cheese.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53064",
         "name": "Fettuccine Alfredo",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with fettuccine, heavy cream and Parmesan.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/0jv5gx1661040802.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52835",
-        "name": "Fettucine alfredo",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "name": "Creamy fettuccine Alfredo",
+        "description": "Made with clotted cream, Parmesan cheese and fettuccine.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/uquqtu1511178042.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "52987",
-        "name": "Lasagna Sandwiches",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 24.99,
-        "image": "https://www.themealdb.com/images/media/meals/xr0n4r1576788363.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53093",
         "name": "Syrian Spaghetti",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with spaghetti, tomato puree and tomato sauce.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/5fu4ew1760524857.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       }
     ]
   },
@@ -1098,7 +1082,7 @@
     "categories": "Chicken • Comfort Food • $$",
     "deliveryTime": "16-47 min",
     "distance": "1.5 km",
-    "featured": "Must try: kabse",
+    "featured": "Must try: Chicken kabsa",
     "badge": "Top Rated",
     "latitude": 12.970518,
     "longitude": 77.606866,
@@ -1106,97 +1090,97 @@
     "menu": [
       {
         "id": "53220",
-        "name": "kabse",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "name": "Chicken kabsa",
+        "description": "Made with chicken, mushrooms, sweetcorn and carrots.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/utqnjv1763598650.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52940",
         "name": "Brown Stew Chicken",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 27.99,
+        "description": "Made with chicken, tomato, carrots and lime.",
+        "price": 339,
         "image": "https://www.themealdb.com/images/media/meals/sypxpx1515365095.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53530",
         "name": "Creamy Mustard Chicken",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 27.99,
+        "description": "Made with chicken legs, heavy cream and honey.",
+        "price": 339,
         "image": "https://www.themealdb.com/images/media/meals/4htbtm1783803558.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52830",
         "name": "Crock Pot Chicken Baked Tacos",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with chicken breasts, refried beans, hard taco shells and shredded mexican cheese.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/ypxvwv1505333929.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53011",
         "name": "Chicken Quinoa Greek Salad",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with chicken breast, quinoa, red chilli and black olives.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/k29viq1585565980.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52945",
         "name": "Kung Pao Chicken",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 23.99,
+        "description": "Made with chicken, sake, spring onions and peanuts.",
+        "price": 289,
         "image": "https://www.themealdb.com/images/media/meals/1525872624.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53039",
         "name": "Piri-piri chicken and slaw",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 20.99,
+        "description": "Made with chicken, red chilli, ginger and coriander.",
+        "price": 249,
         "image": "https://www.themealdb.com/images/media/meals/hglsbl1614346998.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52850",
         "name": "Chicken Couscous",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 22.99,
+        "description": "Made with chicken breast, ginger, chickpeas and couscous.",
+        "price": 279,
         "image": "https://www.themealdb.com/images/media/meals/qxytrx1511304021.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52814",
         "name": "Thai Green Curry",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 22.99,
+        "description": "Made with chicken, potatoes, green beans and coconut milk.",
+        "price": 279,
         "image": "https://www.themealdb.com/images/media/meals/sstssx1487349585.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53261",
         "name": "Chicken wings with cumin, lemon & garlic",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with chicken wings, lemon and honey.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/4hzyvq1763792564.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53455",
-        "name": "Chicken Liver Pate Recipe",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 32.99,
-        "image": "https://www.themealdb.com/images/media/meals/hob03q1780264260.jpg/preview",
+        "id": "53367",
+        "name": "Chicken Fried Rice",
+        "description": "Made with chicken thighs, carrots, peas and scallions.",
+        "price": 399,
+        "image": "https://www.themealdb.com/images/media/meals/wuyd2h1765655837.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52993",
         "name": "Honey Balsamic Chicken with Crispy Broccoli & Potatoes",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with chicken breast, potatoes, broccoli and honey.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/kvbotn1581012881.jpg/preview",
         "dietary": "Non-Veg"
       }
@@ -1220,56 +1204,56 @@
       {
         "id": "53115",
         "name": "Red onion pickle",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with red onions, cider vinegar and granulated sugar.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/ppodrp1762325183.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52942",
         "name": "Roast fennel and aubergine paella",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 31.99,
+        "description": "Made with baby aubergine, fennel, courgettes and saffron.",
+        "price": 379,
         "image": "https://www.themealdb.com/images/media/meals/1520081754.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53250",
         "name": "Vegan banh mi",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with raw vegetables, baguette, hummus and tempeh.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/sonirb1763782831.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53150",
         "name": "Padron peppers",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with padron peppers.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/0ljvc51763248075.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52775",
         "name": "Vegan Lasagna",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 34.99,
+        "description": "Made with green red lentils, carrots, zucchini and coriander.",
+        "price": 419,
         "image": "https://www.themealdb.com/images/media/meals/rvxxuy1468312893.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53092",
         "name": "Fasoliyyeh Bi Z-Zayt (Syrian Green Beans with Olive Oil)",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 12.99,
+        "description": "Made with green beans, cilantro and garlic.",
+        "price": 159,
         "image": "https://www.themealdb.com/images/media/meals/21yc5s1760524759.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52794",
         "name": "Vegan Chocolate Cake",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 10.99,
+        "description": "Made with cacao, almond milk and self-raising flour.",
+        "price": 129,
         "image": "https://www.themealdb.com/images/media/meals/qxutws1486978099.jpg/preview",
         "dietary": "Veg"
       }
@@ -1277,114 +1261,114 @@
   },
   {
     "id": 13,
-    "name": "Steakhouse 99",
-    "image": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1600&q=80",
+    "name": "Green Leaf Kitchen",
+    "image": "https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg",
     "rating": "4.8",
     "reviews": "2777+",
-    "categories": "Beef • Comfort Food • $$",
+    "categories": "Vegetarian • Comfort Food • $$",
     "deliveryTime": "24-43 min",
     "distance": "5.1 km",
-    "featured": "Must try: Drunken noodles (pad kee mao)",
+    "featured": "Must try: Spicy Arrabiata Penne",
     "badge": "Free Delivery",
     "latitude": 12.924413,
     "longitude": 77.676846,
     "zone_id": "BLR_BLD",
     "menu": [
       {
-        "id": "53193",
-        "name": "Drunken noodles (pad kee mao)",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 19.99,
-        "image": "https://www.themealdb.com/images/media/meals/2wx8cm1763373419.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52771",
+        "name": "Spicy Arrabiata Penne",
+        "description": "Made with penne rigate, chopped tomatoes, red chilli flakes and basil.",
+        "price": 229,
+        "image": "https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53482",
-        "name": "Black bean & meat stew - feijoada",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 31.99,
-        "image": "https://www.themealdb.com/images/media/meals/xrxz7h1782592711.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52849",
+        "name": "Spinach & Ricotta Cannelloni",
+        "description": "Made with chopped tomatoes, basil leaves, mascarpone and Parmesan.",
+        "price": 169,
+        "image": "https://www.themealdb.com/images/media/meals/wspuvp1511303478.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53366",
-        "name": "Beef and Broccoli Stir-Fry",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 29.99,
-        "image": "https://www.themealdb.com/images/media/meals/m0p0j81765568742.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53091",
+        "name": "Falafel Pita Sandwich with Tahini Sauce",
+        "description": "Made with falafel, tahini, pita bread and lettuce.",
+        "price": 229,
+        "image": "https://www.themealdb.com/images/media/meals/ae6clc1760524712.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53350",
-        "name": "Corned Beef and Cabbage – Jamaican Style",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 13.99,
-        "image": "https://www.themealdb.com/images/media/meals/kdz63q1764793442.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52870",
+        "name": "Chickpea Fajitas",
+        "description": "Made with chickpeas, tomatoes, red onions and avocado.",
+        "price": 169,
+        "image": "https://www.themealdb.com/images/media/meals/tvtxpq1511464705.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53281",
-        "name": "Algerian Kefta (Meatballs)",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 32.99,
-        "image": "https://www.themealdb.com/images/media/meals/8rfd4q1764112993.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52869",
+        "name": "Tahini Lentils",
+        "description": "Made with tahini, lemon, red onions and green beans.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/vpxyqt1511464175.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "52930",
-        "name": "Pate Chinois",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 23.99,
-        "image": "https://www.themealdb.com/images/media/meals/yyrrxr1511816289.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53240",
+        "name": "Tofu, greens & cashew stir-fry",
+        "description": "Made with broccoli, red chilli, spring onions and soya bean.",
+        "price": 219,
+        "image": "https://www.themealdb.com/images/media/meals/minfsc1763766806.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "52873",
-        "name": "Beef Dumpling Stew",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 13.99,
-        "image": "https://www.themealdb.com/images/media/meals/uyqrrv1511553350.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52866",
+        "name": "Squash linguine",
+        "description": "Made with butternut squash, linguine pasta and sage.",
+        "price": 229,
+        "image": "https://www.themealdb.com/images/media/meals/wxswxy1511452625.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53000",
-        "name": "Vegetable Shepherds Pie",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 14.99,
-        "image": "https://www.themealdb.com/images/media/meals/w8umt11583268117.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52867",
+        "name": "Vegetarian Chilli",
+        "description": "Made with roasted vegetables, kidney beans, chopped tomatoes and mixed grain.",
+        "price": 219,
+        "image": "https://www.themealdb.com/images/media/meals/wqurxy1511453156.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53488",
-        "name": "Cabbage with Ground Beef",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 17.99,
-        "image": "https://www.themealdb.com/images/media/meals/brmxra1782681940.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53210",
+        "name": "Thai pumpkin soup",
+        "description": "Made with pumpkin, ginger, lemongrass and coconut milk.",
+        "price": 149,
+        "image": "https://www.themealdb.com/images/media/meals/1brbso1763585098.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "52950",
-        "name": "Szechuan Beef",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 27.99,
-        "image": "https://www.themealdb.com/images/media/meals/1529443236.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53067",
+        "name": "Stuffed Bell Peppers with Quinoa and Black Beans",
+        "description": "Made with quinoa, black beans, sweetcorn and diced tomatoes.",
+        "price": 229,
+        "image": "https://www.themealdb.com/images/media/meals/b66myb1683207208.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "52952",
-        "name": "Beef Lo Mein",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 21.99,
-        "image": "https://www.themealdb.com/images/media/meals/1529444830.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52908",
+        "name": "Ratatouille",
+        "description": "Made with aubergine, courgettes, tomato and basil.",
+        "price": 179,
+        "image": "https://www.themealdb.com/images/media/meals/wrpwuu1511786491.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53126",
-        "name": "Brun Lapskaus (Norwegian Beef Vegetable Stew)",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 30.99,
-        "image": "https://www.themealdb.com/images/media/meals/6vi2cv1763075785.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53027",
+        "name": "Koshari",
+        "description": "Made with brown lentils, coriander, macaroni and chickpeas.",
+        "price": 219,
+        "image": "https://www.themealdb.com/images/media/meals/4er7mj1598733193.jpg/preview",
+        "dietary": "Veg"
       }
     ]
   },
@@ -1397,220 +1381,212 @@
     "categories": "Dessert • Comfort Food • $$",
     "deliveryTime": "12-37 min",
     "distance": "2.1 km",
-    "featured": "Must try: Raspberry mousse",
+    "featured": "Must try: Banana Pancakes",
     "badge": null,
     "latitude": 12.925383,
     "longitude": 77.591945,
     "zone_id": "BLR_JAY",
     "menu": [
       {
-        "id": "53303",
-        "name": "Raspberry mousse",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 12.99,
-        "image": "https://www.themealdb.com/images/media/meals/v5jrnn1764362830.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52855",
+        "name": "Banana Pancakes",
+        "description": "Made with banana, pecan nuts and raspberries.",
+        "price": 159,
+        "image": "https://www.themealdb.com/images/media/meals/sywswr1511383814.jpg/preview",
+        "dietary": "Egg"
       },
       {
         "id": "53129",
         "name": "Norwegian Krumkake",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 23.99,
+        "description": "Made with egg, sugar and butter.",
+        "price": 289,
         "image": "https://www.themealdb.com/images/media/meals/z9g8011763075640.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53347",
         "name": "No-Churn Rum Raisin Ice Cream",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with dark rum, raisins, condensed milk and heavy cream.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/s9qyzd1764790772.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53381",
         "name": "Gevulde speculaas",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 12.99,
+        "description": "Made with speculaas spice mix, almonds and self-raising flour.",
+        "price": 159,
         "image": "https://www.themealdb.com/images/media/meals/rw64di1766595573.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52792",
         "name": "Bread and Butter Pudding",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with sultanas, double cream and butter.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/xqwwpy1483908697.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53579",
         "name": "Honey Cookies",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 20.99,
+        "description": "Made with honey and rye flour.",
+        "price": 249,
         "image": "https://www.themealdb.com/images/media/meals/yleo1y1784839077.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53346",
         "name": "Grape Nut Ice Cream",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 13.99,
+        "description": "Made with heavy cream, condensed milk and grape nut cereal.",
+        "price": 169,
         "image": "https://www.themealdb.com/images/media/meals/1xscby1764790242.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53279",
         "name": "Baklava with spiced nuts, ricotta & chocolate",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 13.99,
+        "description": "Made with walnuts, pecan nuts, almonds and ricotta.",
+        "price": 169,
         "image": "https://www.themealdb.com/images/media/meals/ytme8t1764111401.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53544",
-        "name": "CAFE LA LLAVE ESPRESSO ICE CREAM",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "name": "Espresso ice cream",
+        "description": "Made with heavy cream, cafe la llave and milk.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/9kecho1784575366.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53452",
         "name": "Handesh – Bangladeshi rice flour and date molasses cakes",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with date molasses, rice flour and flour.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/vfybi01780261706.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52898",
         "name": "Chelsea Buns",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with white flour, milk and butter.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/vqpwrv1511723001.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53337",
         "name": "Saskatoon Pie",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 27.99,
+        "description": "Made with saskatoon berries, all purpose flour and vegetable shortening.",
+        "price": 339,
         "image": "https://www.themealdb.com/images/media/meals/5xdrkw1764444472.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       }
     ]
   },
   {
     "id": 15,
-    "name": "Smokey Ribs",
-    "image": "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=1600&q=80",
+    "name": "The Smoky Grill",
+    "image": "https://www.themealdb.com/images/media/meals/a08uqk1761848682.jpg",
     "rating": "4.7",
     "reviews": "3603+",
-    "categories": "Pork • Comfort Food • $$",
+    "categories": "Chicken • Comfort Food • $$",
     "deliveryTime": "13-42 min",
     "distance": "4.7 km",
-    "featured": "Must try: Vietnamese Grilled Pork (bun-thit-nuong)",
+    "featured": "Must try: Spiced smoky barbecued chicken",
     "badge": null,
     "latitude": 12.977257,
     "longitude": 77.755159,
     "zone_id": "BLR_WHT",
     "menu": [
       {
-        "id": "52828",
-        "name": "Vietnamese Grilled Pork (bun-thit-nuong)",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 33.99,
-        "image": "https://www.themealdb.com/images/media/meals/qqwypw1504642429.jpg/preview",
+        "id": "53105",
+        "name": "Spiced smoky barbecued chicken",
+        "description": "Made with chicken thighs, lemon, chilli flakes and rosemary.",
+        "price": 299,
+        "image": "https://www.themealdb.com/images/media/meals/a08uqk1761848682.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53547",
-        "name": "Cuban Sandwich",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 31.99,
-        "image": "https://www.themealdb.com/images/media/meals/djdg8l1784578885.jpg/preview",
+        "id": "52937",
+        "name": "Jerk chicken with rice & peas",
+        "description": "Made with chicken thighs, lime, spring onions and ginger.",
+        "price": 329,
+        "image": "https://www.themealdb.com/images/media/meals/tytyxu1515363282.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53499",
-        "name": "Prahok Ktis – Pork and Coconut Dip",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 33.99,
-        "image": "https://www.themealdb.com/images/media/meals/g80f4t1782690273.jpg/preview",
+        "id": "53218",
+        "name": "Chicken shawarma with garlic yoghurt",
+        "description": "Made with chicken breast, Greek yogurt and garlic.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/hcg6l91763596970.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53197",
-        "name": "Thai pork & peanut curry",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 30.99,
-        "image": "https://www.themealdb.com/images/media/meals/snmtd61763426568.jpg/preview",
+        "id": "53557",
+        "name": "Extra crispy chicken wings",
+        "description": "Made with chicken wings, cassava and black pepper.",
+        "price": 299,
+        "image": "https://www.themealdb.com/images/media/meals/feh9k21784665694.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53176",
-        "name": "Spanish tomato bread with jamón Serrano",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 33.99,
-        "image": "https://www.themealdb.com/images/media/meals/hsp1fo1763327867.jpg/preview",
+        "id": "52813",
+        "name": "Southern fried chicken",
+        "description": "Made with chicken, onion salt, celery salt and sage.",
+        "price": 329,
+        "image": "https://www.themealdb.com/images/media/meals/40r49m1763197022.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53166",
-        "name": "Chickpea, chorizo & spinach stew",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 16.99,
-        "image": "https://www.themealdb.com/images/media/meals/xvnx8j1763287209.jpg/preview",
+        "id": "53212",
+        "name": "Thai drumsticks",
+        "description": "Made with chicken drumsticks, orange and sweet chilli sauce.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/ittake1763586925.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53444",
-        "name": "Tirolean Dumplings",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 12.99,
-        "image": "https://www.themealdb.com/images/media/meals/jbw8m11780155348.jpg/preview",
+        "id": "53050",
+        "name": "Ayam Percik",
+        "description": "Made with chicken thighs, shallots, ginger and coriander.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/020z181619788503.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52885",
-        "name": " Bubble & Squeak",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 32.99,
-        "image": "https://www.themealdb.com/images/media/meals/xusqvw1511638311.jpg/preview",
+        "id": "52831",
+        "name": "Chicken Karaage",
+        "description": "Made with chicken, ginger, sake and lemon.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/tyywsw1505930373.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53106",
-        "name": "Warm roast asparagus salad",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 25.99,
-        "image": "https://www.themealdb.com/images/media/meals/ktsws11761998344.jpg/preview",
+        "id": "53268",
+        "name": "Roasted chicken with creamy walnut sauce",
+        "description": "Made with chicken thighs, pita bread, walnuts and single cream.",
+        "price": 379,
+        "image": "https://www.themealdb.com/images/media/meals/ro8mzj1763800655.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53156",
-        "name": "Arroz al horno (baked rice)",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 14.99,
-        "image": "https://www.themealdb.com/images/media/meals/qt4i0n1763256454.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53478",
+        "name": "Grilled corn with garlic mayo & grated cheese",
+        "description": "Made with corn on the cob, mayonnaise, Parmesan and coriander.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/k1if4d1782589892.jpg/preview",
+        "dietary": "Egg"
       },
       {
-        "id": "52995",
-        "name": "BBQ Pork Sloppy Joes",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 28.99,
-        "image": "https://www.themealdb.com/images/media/meals/atd5sh1583188467.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53188",
-        "name": "Fašírky",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 23.99,
-        "image": "https://www.themealdb.com/images/media/meals/gtpvwp1763363947.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53555",
+        "name": "Classic Potato Salad",
+        "description": "Made with new potatoes, asparagus, chives and red onions.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/5q88l31784664151.jpg/preview",
+        "dietary": "Egg"
       }
     ]
   },
@@ -1632,98 +1608,98 @@
       {
         "id": "52964",
         "name": "Smoked Haddock Kedgeree",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with smoked haddock, lemon and butter.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/1550441275.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53363",
         "name": "Jamaican Cornmeal Porridge",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with coconut milk, fine yellow cornmeal and sweetened condensed milk.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/sng9bm1765320170.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
-        "id": "52965",
-        "name": "Breakfast Potatoes",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 19.99,
-        "image": "https://www.themealdb.com/images/media/meals/1550441882.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52963",
+        "name": "Shakshuka",
+        "description": "Made with red onions, red chilli, coriander and cherry tomatoes.",
+        "price": 239,
+        "image": "https://www.themealdb.com/images/media/meals/g373701551450225.jpg/preview",
+        "dietary": "Egg"
       },
       {
         "id": "53450",
         "name": "Grits",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with grits.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/bfok4w1780242078.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53076",
         "name": "Bread omelette",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 31.99,
+        "description": "Made with bread and egg.",
+        "price": 379,
         "image": "https://www.themealdb.com/images/media/meals/hqaejl1695738653.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53415",
         "name": "Torrijas",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 11.99,
+        "description": "Made with orange, lemon, dry sherry and baguette.",
+        "price": 139,
         "image": "https://www.themealdb.com/images/media/meals/927vvp1779732018.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53413",
         "name": "Flija Layered Pancake / Crepe",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with melted butter, Greek yogurt, clotted cream and sour cream.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/eqnf3p1779649407.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52957",
         "name": "Fruit and Cream Cheese Breakfast Pastries",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with cream cheese, puff pastry, strawberries and raspberries.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/1543774956.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53379",
         "name": "Dutch poffertjes (mini pancakes)",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 19.99,
+        "description": "Made with flour, buckwheat flour and eggs.",
+        "price": 239,
         "image": "https://www.themealdb.com/images/media/meals/oaqz9f1766593912.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
-        "id": "52895",
-        "name": "English Breakfast",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 28.99,
-        "image": "https://www.themealdb.com/images/media/meals/utxryw1511721587.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52915",
+        "name": "French Omelette",
+        "description": "Made with Parmesan, tarragon leaves, chives and gruyère.",
+        "price": 349,
+        "image": "https://www.themealdb.com/images/media/meals/yvpuuy1511797244.jpg/preview",
+        "dietary": "Egg"
       },
       {
         "id": "53331",
         "name": "Oatmeal pancakes",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 31.99,
+        "description": "Made with strawberries, egg and milk.",
+        "price": 379,
         "image": "https://www.themealdb.com/images/media/meals/c400ok1764439058.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52967",
         "name": "Home-made Mandazi",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with self-raising flour, sugar and eggs.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/thazgm1555350962.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       }
     ]
   },
@@ -1736,7 +1712,7 @@
     "categories": "Pasta • Comfort Food • $$",
     "deliveryTime": "12-38 min",
     "distance": "0.6 km",
-    "featured": "Must try: Fettucine alfredo",
+    "featured": "Must try: Creamy fettuccine Alfredo",
     "badge": "Free Delivery",
     "latitude": 12.983308,
     "longitude": 77.638197,
@@ -1744,99 +1720,99 @@
     "menu": [
       {
         "id": "52835",
-        "name": "Fettucine alfredo",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "name": "Creamy fettuccine Alfredo",
+        "description": "Made with clotted cream, Parmesan cheese and fettuccine.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/uquqtu1511178042.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52829",
         "name": "Grilled Mac and Cheese Sandwich",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 34.99,
+        "description": "Made with macaroni, heavy cream, Monterey jack cheese and Cheddar cheese.",
+        "price": 419,
         "image": "https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
-        "id": "52987",
-        "name": "Lasagna Sandwiches",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 16.99,
-        "image": "https://www.themealdb.com/images/media/meals/xr0n4r1576788363.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52771",
+        "name": "Spicy Arrabiata Penne",
+        "description": "Made with penne rigate, chopped tomatoes, red chilli flakes and basil.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg/preview",
+        "dietary": "Veg"
       },
       {
         "id": "52837",
         "name": "Pilchard puttanesca",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 29.99,
+        "description": "Made with pilchards, spaghetti, red chilli and tomato puree.",
+        "price": 359,
         "image": "https://www.themealdb.com/images/media/meals/vvtvtr1511180578.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53093",
         "name": "Syrian Spaghetti",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with spaghetti, tomato puree and tomato sauce.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/5fu4ew1760524857.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53064",
         "name": "Fettuccine Alfredo",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with fettuccine, heavy cream and Parmesan.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/0jv5gx1661040802.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52838",
         "name": "Venetian Duck Ragu",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with duck legs, chopped tomatoes, rosemary and paccheri pasta.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/qvrwpt1511181864.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53461",
         "name": "Macaroni Pie",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with macaroni, Cheddar cheese and breadcrumbs.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/kpiu4t1782242131.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52839",
         "name": "Chilli prawn linguine",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "description": "Made with king prawns, linguine pasta, red chilli and cherry tomatoes.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/usywpp1511189717.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52844",
-        "name": "Lasagne",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 13.99,
-        "image": "https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52849",
+        "name": "Spinach & Ricotta Cannelloni",
+        "description": "Made with chopped tomatoes, basil leaves, mascarpone and Parmesan.",
+        "price": 169,
+        "image": "https://www.themealdb.com/images/media/meals/wspuvp1511303478.jpg/preview",
+        "dietary": "Veg"
       },
       {
         "id": "53504",
         "name": "Macaroni Pudding",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 23.99,
+        "description": "Made with macaroni, evaporated milk and raisins.",
+        "price": 289,
         "image": "https://www.themealdb.com/images/media/meals/hbte551782770868.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
-        "id": "52982",
-        "name": "Spaghetti alla Carbonara",
-        "description": "Authentic and delicious pasta dish prepared with the finest ingredients.",
-        "price": 31.99,
-        "image": "https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52866",
+        "name": "Squash linguine",
+        "description": "Made with butternut squash, linguine pasta and sage.",
+        "price": 379,
+        "image": "https://www.themealdb.com/images/media/meals/wxswxy1511452625.jpg/preview",
+        "dietary": "Veg"
       }
     ]
   },
@@ -1858,96 +1834,96 @@
       {
         "id": "53234",
         "name": "Salmon noodle soup",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 26.99,
+        "description": "Made with salmon, rice noodles, shiitake mushrooms and sweetcorn.",
+        "price": 319,
         "image": "https://www.themealdb.com/images/media/meals/ikizdm1763760862.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53079",
         "name": "Fish Soup (Ukha)",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 34.99,
+        "description": "Made with cod, salmon, carrots and potatoes.",
+        "price": 419,
         "image": "https://www.themealdb.com/images/media/meals/7n8su21699013057.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53103",
         "name": "Barramundi with Moroccan spices",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with barramundi, coriander and lemon.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/4o4wh11761848573.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53428",
         "name": "Camaro Grelhado Com Molho Cru (Grilled Prawns with Green Onion Sauce)",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 22.99,
+        "description": "Made with prawns, spring onions and garlic.",
+        "price": 279,
         "image": "https://www.themealdb.com/images/media/meals/jg4r991779916649.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53362",
-        "name": "Jamaican Curry Shrimp Recipe",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 19.99,
+        "name": "Jamaican curry shrimp",
+        "description": "Made with jumbo shrimp, scotch bonnet, unsweetened coconut milk and tomato ketchup.",
+        "price": 239,
         "image": "https://www.themealdb.com/images/media/meals/n7h5zs1765318909.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53243",
         "name": "Vietnamese prawn spiralized rolls",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with king prawns, lime, birds-eye chillies and rice paper sheets.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/9r2xrg1763771238.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53248",
         "name": "Salmon noodle wraps",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 31.99,
+        "description": "Made with salmon, rice noodles, spring onions and petit pois.",
+        "price": 379,
         "image": "https://www.themealdb.com/images/media/meals/prrirc1763781360.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53202",
         "name": "Thai-style steamed fish",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with trout, ginger, red chilli and lime.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/yx8j1i1763484612.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53195",
         "name": "Thai curry noodle soup",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with raw king prawns, stir-fry vegetables, coconut milk and udon noodles.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/118oj61763423896.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53196",
         "name": "Tom yum (hot & sour) soup with prawns",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 18.99,
+        "description": "Made with king prawns, lemongrass, galangal and coriander.",
+        "price": 229,
         "image": "https://www.themealdb.com/images/media/meals/9c5nlx1763424766.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53512",
         "name": "Conch Stew",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 13.99,
+        "description": "Made with conchs, scallions, coconut and chilli.",
+        "price": 169,
         "image": "https://www.themealdb.com/images/media/meals/mlkjeu1782775816.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53191",
         "name": "Pad Thai",
-        "description": "Authentic and delicious seafood dish prepared with the finest ingredients.",
-        "price": 13.99,
+        "description": "Made with tiger prawns, rice noodles, lime and spring onions.",
+        "price": 169,
         "image": "https://www.themealdb.com/images/media/meals/rg9ze01763479093.jpg/preview",
         "dietary": "Non-Veg"
       }
@@ -1971,96 +1947,96 @@
       {
         "id": "53085",
         "name": "15-minute chicken & halloumi burgers",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with chicken breasts, buns, cheese and cabbage.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/vdwloy1713225718.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53039",
         "name": "Piri-piri chicken and slaw",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with chicken, red chilli, ginger and coriander.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/hglsbl1614346998.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52945",
         "name": "Kung Pao Chicken",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with chicken, sake, spring onions and peanuts.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/1525872624.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52814",
         "name": "Thai Green Curry",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 18.99,
+        "description": "Made with chicken, potatoes, green beans and coconut milk.",
+        "price": 229,
         "image": "https://www.themealdb.com/images/media/meals/sstssx1487349585.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53501",
         "name": "Num Pang – Cambodian Baguette Sandwich",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 12.99,
+        "description": "Made with chicken thighs, baguette, honey and carrots.",
+        "price": 159,
         "image": "https://www.themealdb.com/images/media/meals/o93jur1782769321.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53020",
         "name": "Rosol (Polish Chicken Soup)",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 21.99,
+        "description": "Made with chicken legs, carrots, leek and celery.",
+        "price": 259,
         "image": "https://www.themealdb.com/images/media/meals/lx1kkj1593349302.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53110",
         "name": "Sticky Chicken",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 34.99,
+        "description": "Made with chicken drumsticks, honey, tomato puree and Dijon mustard.",
+        "price": 419,
         "image": "https://www.themealdb.com/images/media/meals/cj56fs1762340001.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "52774",
         "name": "Pad See Ew",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 20.99,
+        "description": "Made with chicken, rice stick noodles and Chinese broccoli.",
+        "price": 249,
         "image": "https://www.themealdb.com/images/media/meals/uuuspp1468263334.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53520",
-        "name": "Pastel de Choclo",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 26.99,
-        "image": "https://www.themealdb.com/images/media/meals/47abic1782854326.jpg/preview",
+        "id": "52813",
+        "name": "Southern fried chicken",
+        "description": "Made with chicken, onion salt, celery salt and sage.",
+        "price": 319,
+        "image": "https://www.themealdb.com/images/media/meals/40r49m1763197022.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53204",
         "name": "Red curry chicken kebabs",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 10.99,
+        "description": "Made with chicken breasts, coconut milk, courgettes and red onions.",
+        "price": 129,
         "image": "https://www.themealdb.com/images/media/meals/prjve31763486864.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53497",
         "name": "Nom Banh Chok – Cambodian Noodle Soup",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with chicken thighs, rice noodles, bean sprouts and mint.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/6g9gif1782688663.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53206",
         "name": "Thai chicken cakes with sweet chilli sauce",
-        "description": "Authentic and delicious chicken dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with chicken breast, ginger, coriander and green chilli.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/6s3i3p1763488540.jpg/preview",
         "dietary": "Non-Veg"
       }
@@ -2084,56 +2060,56 @@
       {
         "id": "53150",
         "name": "Padron peppers",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 10.99,
+        "description": "Made with padron peppers.",
+        "price": 129,
         "image": "https://www.themealdb.com/images/media/meals/0ljvc51763248075.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52794",
         "name": "Vegan Chocolate Cake",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with cacao, almond milk and self-raising flour.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/qxutws1486978099.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53092",
         "name": "Fasoliyyeh Bi Z-Zayt (Syrian Green Beans with Olive Oil)",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with green beans, cilantro and garlic.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/21yc5s1760524759.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53115",
         "name": "Red onion pickle",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 19.99,
+        "description": "Made with red onions, cider vinegar and granulated sugar.",
+        "price": 239,
         "image": "https://www.themealdb.com/images/media/meals/ppodrp1762325183.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "53250",
         "name": "Vegan banh mi",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 15.99,
+        "description": "Made with raw vegetables, baguette, hummus and tempeh.",
+        "price": 189,
         "image": "https://www.themealdb.com/images/media/meals/sonirb1763782831.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52942",
         "name": "Roast fennel and aubergine paella",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with baby aubergine, fennel, courgettes and saffron.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/1520081754.jpg/preview",
         "dietary": "Veg"
       },
       {
         "id": "52775",
         "name": "Vegan Lasagna",
-        "description": "Authentic and delicious vegan dish prepared with the finest ingredients.",
-        "price": 33.99,
+        "description": "Made with green red lentils, carrots, zucchini and coriander.",
+        "price": 409,
         "image": "https://www.themealdb.com/images/media/meals/rvxxuy1468312893.jpg/preview",
         "dietary": "Veg"
       }
@@ -2141,114 +2117,114 @@
   },
   {
     "id": 21,
-    "name": "The Wagyu Room",
-    "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80",
+    "name": "The Falafel House",
+    "image": "https://www.themealdb.com/images/media/meals/ae6clc1760524712.jpg",
     "rating": "4.6",
     "reviews": "2195+",
-    "categories": "Beef • Comfort Food • $$",
+    "categories": "Middle Eastern • Comfort Food • $$",
     "deliveryTime": "19-43 min",
     "distance": "0.9 km",
-    "featured": "Must try: Lakra me Mish Cabbage and Meat Stew",
+    "featured": "Must try: Falafel Pita Sandwich with Tahini Sauce",
     "badge": "Free Delivery",
     "latitude": 12.932027,
     "longitude": 77.666022,
     "zone_id": "BLR_BLD",
     "menu": [
       {
-        "id": "53412",
-        "name": "Lakra me Mish Cabbage and Meat Stew",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 12.99,
-        "image": "https://www.themealdb.com/images/media/meals/mobh1l1779648766.jpg/preview",
+        "id": "53091",
+        "name": "Falafel Pita Sandwich with Tahini Sauce",
+        "description": "Made with falafel, tahini, pita bread and lettuce.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/ae6clc1760524712.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "53266",
+        "name": "Falafel",
+        "description": "Made with chickpeas, onion and garlic.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/u5e9qq1763795441.jpg/preview",
+        "dietary": "Egg"
+      },
+      {
+        "id": "53269",
+        "name": "Hummus",
+        "description": "Made with chickpeas, Greek yogurt and lemon.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/gpon5u1763801180.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "53094",
+        "name": "Baba Ghanoush",
+        "description": "Made with lemon, tahini, Greek yogurt and mint.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/dlmh401760524897.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "53218",
+        "name": "Chicken shawarma with garlic yoghurt",
+        "description": "Made with chicken breast, Greek yogurt and garlic.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/hcg6l91763596970.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53134",
-        "name": "Empanadas",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 26.99,
-        "image": "https://www.themealdb.com/images/media/meals/q99te31763075494.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53027",
+        "name": "Koshari",
+        "description": "Made with brown lentils, coriander, macaroni and chickpeas.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/4er7mj1598733193.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "52770",
-        "name": "Spaghetti Bolognese",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 20.99,
-        "image": "https://www.themealdb.com/images/media/meals/sutysw1468247559.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53219",
+        "name": "Shakshuka with feta",
+        "description": "Made with shallots, celery, spinach and feta.",
+        "price": 219,
+        "image": "https://www.themealdb.com/images/media/meals/wpkfin1763597958.jpg/preview",
+        "dietary": "Egg"
       },
       {
-        "id": "52943",
-        "name": "Oxtail with broad beans",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 23.99,
-        "image": "https://www.themealdb.com/images/media/meals/1520083578.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52869",
+        "name": "Tahini Lentils",
+        "description": "Made with tahini, lemon, red onions and green beans.",
+        "price": 219,
+        "image": "https://www.themealdb.com/images/media/meals/vpxyqt1511464175.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "53069",
-        "name": "Bistek",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 26.99,
-        "image": "https://www.themealdb.com/images/media/meals/4pqimk1683207418.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53025",
+        "name": "Ful Medames",
+        "description": "Made with broad beans, lemons and parsley.",
+        "price": 199,
+        "image": "https://www.themealdb.com/images/media/meals/lvn2d51598732465.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "52947",
-        "name": "Ma Po Tofu",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 28.99,
-        "image": "https://www.themealdb.com/images/media/meals/1525874812.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52816",
+        "name": "Roasted Eggplant With Tahini, Pine Nuts, and Lentils",
+        "description": "Made with carrots, celery, brown lentils and rosemary.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/ysqrus1487425681.jpg/preview",
+        "dietary": "Egg"
       },
       {
-        "id": "52803",
-        "name": "Beef Wellington",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 25.99,
-        "image": "https://www.themealdb.com/images/media/meals/vvpprx1487325699.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53272",
+        "name": "Griddled flatbreads",
+        "description": "Made with strong wholemeal flour, strong white bread flour and sugar.",
+        "price": 219,
+        "image": "https://www.themealdb.com/images/media/meals/8825lo1763815264.jpg/preview",
+        "dietary": "Veg"
       },
       {
-        "id": "52781",
-        "name": "Irish stew",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 19.99,
-        "image": "https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53359",
-        "name": "Beef Mandi",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 17.99,
-        "image": "https://www.themealdb.com/images/media/meals/1nalo51765188375.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53070",
-        "name": "Beef Caldereta",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 32.99,
-        "image": "https://www.themealdb.com/images/media/meals/41cxjh1683207682.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53511",
-        "name": "Salt Beef and Beans",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 25.99,
-        "image": "https://www.themealdb.com/images/media/meals/dnd87q1782775269.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53112",
-        "name": "Kenyan Beef Curry",
-        "description": "Authentic and delicious beef dish prepared with the finest ingredients.",
-        "price": 23.99,
-        "image": "https://www.themealdb.com/images/media/meals/lqampv1762325397.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "53255",
+        "name": "Grilled aubergines with spicy chickpeas & walnut sauce",
+        "description": "Made with red chilli, ginger, chickpeas and tomato.",
+        "price": 229,
+        "image": "https://www.themealdb.com/images/media/meals/ctw3ba1763788978.jpg/preview",
+        "dietary": "Veg"
       }
     ]
   },
@@ -2270,210 +2246,210 @@
       {
         "id": "53396",
         "name": "Baghlaw-e-Khanagi",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 20.99,
+        "description": "Made with flour, eggs and milk.",
+        "price": 249,
         "image": "https://www.themealdb.com/images/media/meals/bjtjyl1779552068.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53391",
         "name": "Traditional Dutch rice tart (rijstevlaai)",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 24.99,
+        "description": "Made with vegetable milk, star anise and flour.",
+        "price": 299,
         "image": "https://www.themealdb.com/images/media/meals/x8opo81777582259.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53111",
         "name": "Anzac biscuits",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 20.99,
+        "description": "Made with porridge oats, desiccated coconut and golden syrup.",
+        "price": 249,
         "image": "https://www.themealdb.com/images/media/meals/q47rkb1762324620.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53580",
         "name": "Biss Jaggery Modak",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 17.99,
+        "description": "Made with coconut flakes, brown sugar and dried fruit.",
+        "price": 219,
         "image": "https://www.themealdb.com/images/media/meals/gl92ih1789802951.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53535",
         "name": "Tamal De Maicena",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 16.99,
+        "description": "Made with milk, butter and sugar.",
+        "price": 199,
         "image": "https://www.themealdb.com/images/media/meals/mjgl9z1784393681.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52855",
         "name": "Banana Pancakes",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 32.99,
+        "description": "Made with banana, pecan nuts and raspberries.",
+        "price": 399,
         "image": "https://www.themealdb.com/images/media/meals/sywswr1511383814.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52902",
         "name": "Parkin Cake",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 30.99,
+        "description": "Made with golden syrup, black treacle and oatmeal.",
+        "price": 369,
         "image": "https://www.themealdb.com/images/media/meals/qxuqtt1511724269.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53568",
         "name": "Apple pie pops",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 30.99,
+        "description": "Made with apples, sugar and all purpose flour.",
+        "price": 369,
         "image": "https://www.themealdb.com/images/media/meals/ax643t1784731109.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53276",
         "name": "Apricot & Turkish delight mess",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with mascarpone, Greek yogurt, meringue nests and apricot.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/p277uc1764109195.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53441",
         "name": "Banana den Forno",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 20.99,
+        "description": "Made with banana, ground cinnamon and vanilla extract.",
+        "price": 249,
         "image": "https://www.themealdb.com/images/media/meals/6v583k1780093743.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52899",
         "name": "Dundee cake",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 15.99,
+        "description": "Made with almonds, orange, apricot jam and glace cherry.",
+        "price": 189,
         "image": "https://www.themealdb.com/images/media/meals/wxyvqq1511723401.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52859",
         "name": "Key Lime Pie",
-        "description": "Authentic and delicious dessert dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with digestive biscuits, condensed milk, lime and double cream.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/qpqtuu1511386216.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       }
     ]
   },
   {
     "id": 23,
-    "name": "Bacon Brothers",
-    "image": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1600&q=80",
+    "name": "Noodle Brothers",
+    "image": "https://www.themealdb.com/images/media/meals/wrustq1511475474.jpg",
     "rating": "4.9",
     "reviews": "2480+",
-    "categories": "Pork • Comfort Food • $$",
+    "categories": "Asian • Comfort Food • $$",
     "deliveryTime": "13-44 min",
     "distance": "4.2 km",
-    "featured": "Must try:  Bubble & Squeak",
+    "featured": "Must try: Yaki Udon",
     "badge": null,
     "latitude": 12.960746,
     "longitude": 77.755189,
     "zone_id": "BLR_WHT",
     "menu": [
       {
-        "id": "52885",
-        "name": " Bubble & Squeak",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 14.99,
-        "image": "https://www.themealdb.com/images/media/meals/xusqvw1511638311.jpg/preview",
+        "id": "52871",
+        "name": "Yaki Udon",
+        "description": "Made with udon noodles, cabbage, shiitake mushrooms and spring onions.",
+        "price": 279,
+        "image": "https://www.themealdb.com/images/media/meals/wrustq1511475474.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53159",
-        "name": "Chorizo, potato & cheese omelette",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 16.99,
-        "image": "https://www.themealdb.com/images/media/meals/0y6uvc1763258983.jpg/preview",
+        "id": "53367",
+        "name": "Chicken Fried Rice",
+        "description": "Made with chicken thighs, carrots, peas and scallions.",
+        "price": 299,
+        "image": "https://www.themealdb.com/images/media/meals/wuyd2h1765655837.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53124",
-        "name": "Raspeballer (Norwegian Potato Dumplings)",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 32.99,
-        "image": "https://www.themealdb.com/images/media/meals/hhm7xy1763075871.jpg/preview",
+        "id": "52951",
+        "name": "General Tso's chicken",
+        "description": "Made with chicken breast, onion salt, honey and gochujang.",
+        "price": 379,
+        "image": "https://www.themealdb.com/images/media/meals/1529444113.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53528",
-        "name": "Chuletas de Cerdo a la Criolla (Pork Chops in Creole Sauce)",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 12.99,
-        "image": "https://www.themealdb.com/images/media/meals/087fu71783802698.jpg/preview",
+        "id": "52946",
+        "name": "Kung Po Prawns",
+        "description": "Made with prawns, tomato puree, peanuts and chilli.",
+        "price": 299,
+        "image": "https://www.themealdb.com/images/media/meals/1525873040.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53444",
-        "name": "Tirolean Dumplings",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 16.99,
-        "image": "https://www.themealdb.com/images/media/meals/jbw8m11780155348.jpg/preview",
+        "id": "52953",
+        "name": "Shrimp Chow Fun",
+        "description": "Made with prawns, rice stick noodles, ginger and bean sprouts.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/1529445434.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "52847",
-        "name": "Pork Cassoulet",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 11.99,
-        "image": "https://www.themealdb.com/images/media/meals/wxuvuv1511299147.jpg/preview",
+        "id": "53374",
+        "name": "Sichuan aubergine",
+        "description": "Made with ginger, scallions and cilantro.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/1oz4nb1765687990.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53176",
-        "name": "Spanish tomato bread with jamón Serrano",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 11.99,
-        "image": "https://www.themealdb.com/images/media/meals/hsp1fo1763327867.jpg/preview",
+        "id": "53048",
+        "name": "Mee goreng mamak",
+        "description": "Made with prawns, peanuts, chilli and potatoes.",
+        "price": 249,
+        "image": "https://www.themealdb.com/images/media/meals/xquakq1619787532.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53468",
-        "name": "Belgian Stoemp",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 20.99,
-        "image": "https://www.themealdb.com/images/media/meals/byolko1782500400.jpg/preview",
+        "id": "53376",
+        "name": "Sweet and Sour Chicken",
+        "description": "Made with chicken thighs, pineapple chunks, tomato ketchup and ginger.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/arzs741766434335.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53156",
-        "name": "Arroz al horno (baked rice)",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 14.99,
-        "image": "https://www.themealdb.com/images/media/meals/qt4i0n1763256454.jpg/preview",
+        "id": "53383",
+        "name": "Ramen with boiled egg",
+        "description": "Made with noodles, spring onions and egg.",
+        "price": 169,
+        "image": "https://www.themealdb.com/images/media/meals/ip5xtp1769779958.jpg/preview",
+        "dietary": "Egg"
+      },
+      {
+        "id": "53369",
+        "name": "Silken Tofu with Sesame Soy Sauce",
+        "description": "Made with silken tofu, scallions and sesame seed.",
+        "price": 169,
+        "image": "https://www.themealdb.com/images/media/meals/j9nray1765657692.jpg/preview",
+        "dietary": "Veg"
+      },
+      {
+        "id": "52821",
+        "name": "Laksa King Prawn Noodles",
+        "description": "Made with king prawns, red chilli, coconut milk and rice noodles.",
+        "price": 299,
+        "image": "https://www.themealdb.com/images/media/meals/rvypwy1503069308.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
-        "id": "53418",
-        "name": "Cambodian Stir-fried Morning Glory with Pork, Fermented Soybeans, and Garlic",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 23.99,
-        "image": "https://www.themealdb.com/images/media/meals/wympxc1779734808.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "53427",
-        "name": "Lao Naem Khao",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 21.99,
-        "image": "https://www.themealdb.com/images/media/meals/0dypw51779817467.jpg/preview",
-        "dietary": "Non-Veg"
-      },
-      {
-        "id": "52954",
-        "name": "Hot and Sour Soup",
-        "description": "Authentic and delicious pork dish prepared with the finest ingredients.",
-        "price": 14.99,
-        "image": "https://www.themealdb.com/images/media/meals/1529445893.jpg/preview",
+        "id": "52955",
+        "name": "Egg Drop Soup",
+        "description": "Made with peas, mushrooms and spring onions.",
+        "price": 269,
+        "image": "https://www.themealdb.com/images/media/meals/1529446137.jpg/preview",
         "dietary": "Non-Veg"
       }
     ]
@@ -2496,99 +2472,99 @@
       {
         "id": "53114",
         "name": "Ugali – Kenyan cornmeal",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with white cornmeal.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/smoa3h1762341142.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52967",
         "name": "Home-made Mandazi",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 10.99,
+        "description": "Made with self-raising flour, sugar and eggs.",
+        "price": 129,
         "image": "https://www.themealdb.com/images/media/meals/thazgm1555350962.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
-        "id": "52965",
-        "name": "Breakfast Potatoes",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 12.99,
-        "image": "https://www.themealdb.com/images/media/meals/1550441882.jpg/preview",
-        "dietary": "Non-Veg"
+        "id": "52963",
+        "name": "Shakshuka",
+        "description": "Made with red onions, red chilli, coriander and cherry tomatoes.",
+        "price": 159,
+        "image": "https://www.themealdb.com/images/media/meals/g373701551450225.jpg/preview",
+        "dietary": "Egg"
       },
       {
         "id": "53118",
         "name": "Rømmegrøt – Norwegian Sour Cream Porridge",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 30.99,
+        "description": "Made with full fat sour cream, flour and milk.",
+        "price": 369,
         "image": "https://www.themealdb.com/images/media/meals/hyk47c1762772689.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52957",
         "name": "Fruit and Cream Cheese Breakfast Pastries",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 30.99,
+        "description": "Made with cream cheese, puff pastry, strawberries and raspberries.",
+        "price": 369,
         "image": "https://www.themealdb.com/images/media/meals/1543774956.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53076",
         "name": "Bread omelette",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 28.99,
+        "description": "Made with bread and egg.",
+        "price": 349,
         "image": "https://www.themealdb.com/images/media/meals/hqaejl1695738653.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "52964",
         "name": "Smoked Haddock Kedgeree",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 27.99,
+        "description": "Made with smoked haddock, lemon and butter.",
+        "price": 339,
         "image": "https://www.themealdb.com/images/media/meals/1550441275.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53413",
         "name": "Flija Layered Pancake / Crepe",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 14.99,
+        "description": "Made with melted butter, Greek yogurt, clotted cream and sour cream.",
+        "price": 179,
         "image": "https://www.themealdb.com/images/media/meals/eqnf3p1779649407.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "52962",
-        "name": "Salmon Eggs Eggs Benedict",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 27.99,
+        "name": "Salmon eggs Benedict",
+        "description": "Made with smoked salmon, english muffins and eggs.",
+        "price": 339,
         "image": "https://www.themealdb.com/images/media/meals/1550440197.jpg/preview",
         "dietary": "Non-Veg"
       },
       {
         "id": "53331",
         "name": "Oatmeal pancakes",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 13.99,
+        "description": "Made with strawberries, egg and milk.",
+        "price": 169,
         "image": "https://www.themealdb.com/images/media/meals/c400ok1764439058.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       },
       {
         "id": "53363",
         "name": "Jamaican Cornmeal Porridge",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 13.99,
+        "description": "Made with coconut milk, fine yellow cornmeal and sweetened condensed milk.",
+        "price": 169,
         "image": "https://www.themealdb.com/images/media/meals/sng9bm1765320170.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Veg"
       },
       {
         "id": "53379",
         "name": "Dutch poffertjes (mini pancakes)",
-        "description": "Authentic and delicious breakfast dish prepared with the finest ingredients.",
-        "price": 25.99,
+        "description": "Made with flour, buckwheat flour and eggs.",
+        "price": 309,
         "image": "https://www.themealdb.com/images/media/meals/oaqz9f1766593912.jpg/preview",
-        "dietary": "Non-Veg"
+        "dietary": "Egg"
       }
     ]
   }
-]
+]

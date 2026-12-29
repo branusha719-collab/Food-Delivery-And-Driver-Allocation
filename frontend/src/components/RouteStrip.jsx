@@ -3,8 +3,8 @@ import { CookingPot, HouseLine, Moped } from '@phosphor-icons/react';
 import { statusLabel } from '../lib/order';
 import './RouteStrip.css';
 
-// How far along the road the rider is drawn at each stage. The app has no GPS
-// feed, so this shows the stage of the delivery and not a live position.
+// How far along the road the rider is drawn at each stage. This shows the
+// stage of the delivery; the customer's map (LiveMap) shows the position.
 const PROGRESS = { PICKED_UP: 50, DELIVERED: 100 };
 
 /** The road from the restaurant to the door. Customer and driver see the same one. */

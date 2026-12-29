@@ -7,6 +7,7 @@ from typing import Callable
 
 from app.ml.config import VEHICLE_BASE_SPEED_KMH
 from app.ml.data.geo import haversine_km, nearest_zone
+from app.ml.data.synthetic_generator import model_cuisine
 from app.ml.inference import (
     ArtifactUnavailableError,
     MLInferenceError,
@@ -150,8 +151,7 @@ def _try_order_level_ml_signals(
     traffic = order.get("trafficMultiplier")
     created_at = _to_utc(order.get("createdAt"))
     rest_rating = restaurant.get("rating")
-    cats = str(restaurant.get("categories") or "")
-    cuisine = cats.split("•")[0].strip() if cats else ""
+    cuisine = model_cuisine(restaurant.get("categories"))
 
     if not _is_valid_coord_pair(del_lat, del_lon):
         return None

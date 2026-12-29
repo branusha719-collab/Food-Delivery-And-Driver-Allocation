@@ -62,15 +62,41 @@ given out at that moment. A location expires after 5 minutes. The driver page re
 leave it open and keep the phone awake. Without a recent location the system takes the first available
 driver, and the audit log says so.
 
+### Starting without generated orders
+
+The live site can also start empty, so that every order in the demo is a real one placed on stage. Then:
+
+- **Skip** `seed_demo` in the list above. The Overview fills up from your first order.
+- Place **two or three** orders, and leave one in progress, so the assistant has something to count.
+- A demo order is delivered in seconds, so **Models** shows a huge error under **Orders placed in the app**.
+  Say why, and point at the test results above it instead of **Generated demo orders**.
+- **Hotspots**, **Late risk**, **Experiments** and **Ask Foodgy** work without any orders.
+
 ## 2. The demo
+
+### What makes Foodgy different
+
+> "Most delivery projects stop when the order arrives. Foodgy explains its decisions and checks its own
+> predictions."
+
+| Claim | Show it |
+|---|---|
+| **It explains its choice.** Every automatic driver choice is stored with its reason. | **Audit log**, line **Driver assigned**: distance, minutes and predicted late risk |
+| **It checks itself.** The prediction is saved when the order is placed and compared with the real time after delivery. | **Models**, "How accurate are the models?" |
+| **It tests its own idea.** Four ways of choosing a driver get exactly the same orders, traffic and weather. | **Experiments**, **Compare strategies** |
+| **The AI does not make up numbers.** Figures come from the database; the AI only writes the sentences. | **Ask Foodgy**, **Reports** |
+
+Do not claim that the machine learning beats every rule. It clearly beats first come, first served, and is
+about equal to choosing the nearest driver. Saying so is a strength: we measured it.
+
 
 | Time | Who | Do this | Say this |
 |---|---|---|---|
 | 0:00 | Sunil | Show the architecture diagram in [ARCHITECTURE.md](ARCHITECTURE.md). | "Foodgy takes food orders and chooses drivers. React in front, FastAPI behind, MongoDB for live data. All people and past orders you see are generated." |
-| 0:45 | Arpitha | **A:** open **La Trattoria**, press **Add** on a dish, **Checkout**. Point at the estimated arrival, then **Place order**. | "The arrival range comes from our model. The weather is measured now; distance and traffic are estimates. The server decides the price." |
+| 0:45 | Arpitha | **A:** press **Veg** on the home page, then **All**. Open **La Trattoria**, press **Add** on a dish, **Checkout**. Point at the estimated arrival, then **Place order**. | "The arrival range comes from our model. The weather is measured now; distance and traffic are estimates. The server decides the price." |
 | 1:30 | Abhishek | **B:** the order appears under **New**. Press **Accept order**, **Start preparing**, **Mark ready**. Point at window A. | "The customer's page changes by itself, through a WebSocket." |
-| 2:15 | Arpitha | **C:** **Accept delivery**, **I've picked it up**, **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system scored the drivers who shared a location, and offered the order to the best one. If the driver declines, it asks another." |
-| 3:00 | Nandana | **B:** **Menu**. Type the name `Paneer Tikka`, price `12.99`, press **Write description**. Read it, press **Add item**. Then **Edit** the price, **Save changes**, and **Delete** the dish. | "This is create, read, update and delete. The AI writes a draft; a person decides to save it." |
+| 2:15 | Arpitha | **C:** **Accept delivery**, **Start a practice ride**, **I've picked it up**. In A, the driver moves along the road on the map. Then in C **Mark as delivered**, **Yes, it's delivered**. In A, give a star rating. | "The system scored the drivers who shared a location, and offered the order to the best one. If the driver declines, it asks another. On a phone the map follows the real GPS; at this desk we simulate the ride, and the page says so." |
+| 3:00 | Nandana | **B:** **Menu**. Type the name `Paneer Tikka`, price `249`, press **Write description**. Read it, press **Add item**. Then **Edit** the price, **Save changes**, and **Delete** the dish. | "This is create, read, update and delete. The AI writes a draft; a person decides to save it." |
 | 3:45 | Nandana | **B:** put `/admin` at the end of the address and press Enter. The page says "You don't have access to this area". | "The page is blocked here, and the server also checks the role on every request." |
 | 4:15 | Abhishek | **D:** **Overview**. Point at sales, busy hours and stages. Then **Audit log**: the line **Driver assigned** explains why this driver was chosen. | "Late means more than 5 minutes over the promised time. The log shows the reason for each automatic choice." |
 | 5:00 | Srivallaba | **D:** **Data upload**, **Menu items**, choose [`menu-upload-demo.csv`](demo/menu-upload-demo.csv), **Upload file**. | "Five rows: two saved, two rejected with a reason, one duplicate removed. pandas does the checking." |
@@ -103,8 +129,8 @@ docker run --rm --memory 3g -v C:/path/to/tlc-data:/data food-delivery-spark tlc
 | Step | You should see |
 |---|---|
 | Upload | "2 of 5 rows saved"; row 5: must be a number from 0.01 to 10,000; row 6: no active restaurant has this name |
-| Predict, starting values | 55.8 min, risk score 38 / 100, Medium |
-| Predict, distance 12 | 78.35 min, risk score 61 / 100, High |
+| Predict, starting values | 55.32 min, risk score 56 / 100, High |
+| Predict, distance 12 | 77.32 min, risk score 77 / 100, High |
 | Compare strategies | Average delivery: nearest 37.3, balanced 37.4, ML-assisted 37.9, first come first served 67.8. Late: ML-assisted 3.1%, nearest 4.3%. |
 
 The experiment page uses three simulated shifts. The report uses ten, so the numbers differ a little.
@@ -176,7 +202,8 @@ Answer in your own words. "We did not do that" is a good answer when it is true.
 | Where are the cart and addresses kept? | Saved addresses are in the browser's local storage. The address of an order is stored with the order. |
 | Which React ideas did you use? | Components, props, `useState`, `useEffect`, context for login and cart, and React Router. |
 | Do you use Axios? | In the dashboard, yes. The customer app uses the browser's `fetch`. |
-| Is there a live map? | No. We show a progress line, and the driver has a Google Maps link. |
+| Is there a live map? | Yes, with OpenStreetMap. It shows the driver's last shared position, only during the delivery and only to that customer. The house is the middle of the chosen area, because we do not look up exact addresses. |
+| How do you know which dishes are vegetarian? | From the recipe's ingredients. Dishes with egg have their own mark. |
 | Where does the arrival time come from? | From the server, when the customer has chosen an area. It is a likely range, not a promise. |
 | Can customers pay online? | No. Payment is cash on delivery. |
 

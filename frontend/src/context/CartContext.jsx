@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { flyToCart } from '../lib/flyToCart';
 import { useDialog } from '../lib/useDialog';
 
 const CartContext = createContext();
@@ -58,13 +59,15 @@ export const CartProvider = ({ children }) => {
       return items.length ? { ...current, items } : EMPTY;
     });
 
-  const add = (restaurant, item) => {
+  /** `button` is where the dish starts its jump into the cart. */
+  const add = (restaurant, item, button) => {
     const from = { id: restaurant.id, name: restaurant.name };
-    const line = { id: item.id, name: item.name, price: item.price, quantity: 1 };
+    const line = { id: item.id, name: item.name, price: item.price, image: item.image, dietary: item.dietary, quantity: 1 };
     if (cart.restaurant && cart.restaurant.id !== from.id) {
       setPending({ restaurant: from, items: [line] });
       return;
     }
+    flyToCart(button);
     const existing = cart.items.find((i) => i.id === item.id);
     if (existing) setQuantity(item, existing.quantity + 1);
     else setCart((current) => ({ restaurant: from, items: [...current.items, line] }));

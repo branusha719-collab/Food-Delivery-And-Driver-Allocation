@@ -35,6 +35,21 @@ VEHICLE_BASE_SPEED_KMH = {
 
 DEFAULT_DELIVERY_FEE_PAISE = 350
 
+# The models learned from menus about 12 times cheaper than today's. Order values are brought back to
+# that level before they reach a model, so its tested accuracy still applies. Retraining on the new
+# menus would remove the need for this.
+MODEL_PRICE_SCALE = 12
+
+
+def to_model_price(paise: float) -> int:
+    """An order value in today's prices, at the price level the models know."""
+    return round(paise / MODEL_PRICE_SCALE)
+
+
+def training_price(menu_price: float) -> float:
+    """The price a dish of data/restaurants.json had when the models were trained."""
+    return round((menu_price + 1) / MODEL_PRICE_SCALE) - 0.01
+
 # ---------------------------------------------------------------------------
 # Feature Contracts (strictly separated by prediction lifecycle stage)
 # ---------------------------------------------------------------------------

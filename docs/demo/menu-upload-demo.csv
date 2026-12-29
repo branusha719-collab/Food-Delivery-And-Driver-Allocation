@@ -1,6 +1,6 @@
 restaurant,name,price,description,dietary,available
-La Trattoria,Demo Garlic Bread,8.99,Toasted bread with garlic butter,Veg,yes
-La Trattoria,Demo Garlic Bread,9.49,Toasted bread with garlic butter,Veg,yes
-Spice Route,Demo Paneer Wrap,10.99,Paneer and salad in a soft wrap,Veg,yes
+La Trattoria,Demo Garlic Bread,99,Toasted bread with garlic butter,Veg,yes
+La Trattoria,Demo Garlic Bread,109,Toasted bread with garlic butter,Veg,yes
+Spice Route,Demo Paneer Wrap,189,Paneer and salad in a soft wrap,Veg,yes
 Spice Route,Demo Free Meal,-5,The price must be above zero,Veg,yes
-Unknown Place,Demo Soup,7.50,This restaurant does not exist,Veg,yes
+Unknown Place,Demo Soup,89,This restaurant does not exist,Veg,yes

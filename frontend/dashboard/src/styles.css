@@ -138,9 +138,8 @@ h2 { font: 700 1.1rem/1.3 var(--cond); margin-top: 1.25rem; }
 .topbar .btn:hover:not(:disabled) { background: rgba(255,255,255,.1); }
 .page { width: 100%; padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem; animation: rise .4s cubic-bezier(.22,1,.36,1); }
 
-.btn, .seg button { font: 600 .92rem var(--sans); min-height: 40px; padding: .4rem 1.1rem; transition: background-color .15s, transform .15s; }
+.btn, .seg button { font: 600 .92rem var(--sans); min-height: 40px; padding: .4rem 1.1rem; transition: background-color .15s, box-shadow .15s, transform .15s; }
 .btn:hover:not(:disabled), .seg button:hover:not(.on) { background: var(--off-bg); }
-.btn:active:not(:disabled) { transform: scale(.98); }
 .btn-primary, .page-head > .btn { background: var(--brand); border-color: var(--brand); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
 .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -228,7 +227,7 @@ tbody tr:hover { background: var(--bg); }
 .tab-group p { margin: 0 0 .2rem; padding: 0 .75rem; font-size: .82rem; color: #a79f98; }
 .tab svg { flex: none; }
 .ask-button { display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid rgba(255,255,255,.2); border-radius: var(--radius); background: rgba(255,255,255,.07); color: #fff; font: 600 .95rem var(--sans); cursor: pointer; transition: background-color .15s; }
-.ask-button svg { color: #ff8a5c; }
+.ask-button .mascot { height: 34px; margin-block: -6px 0; }
 .ask-button:hover, .ask-button[aria-expanded="true"] { background: rgba(255,255,255,.16); }
 .content { min-width: 0; }
 
@@ -424,3 +423,17 @@ body { overflow-wrap: break-word; } .ticket > *, .dish-text { min-width: 0; }
 @media (max-width: 900px) { table { font-size: .88rem; } th, td { padding: .55rem .6rem; } }
 @media (min-width: 560px) and (max-width: 1100px) { .board { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .filters { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); } }
+
+/* ---- buttons are keys: they rise under the pointer, sink when pressed, and a chosen one stays down ---- */
+.btn, .picker-list .btn, .ask-button { --edge: var(--line); box-shadow: 0 3px 0 var(--edge); transition: background-color .15s, box-shadow .16s cubic-bezier(.34,1.8,.64,1), transform .16s cubic-bezier(.34,1.8,.64,1); }
+.btn-primary, .page-head > .btn { --edge: #922a05; }
+.btn-danger { --edge: var(--danger); }
+.topbar .btn, .ask-button { --edge: rgba(255,255,255,.2); }
+.btn svg, .icon-btn svg { transition: transform .3s cubic-bezier(.34,1.8,.64,1); }
+@media (hover: hover) {
+  .btn:hover:not(:disabled, :active), .ask-button:hover:not(:active) { transform: translateY(-2px); box-shadow: 0 5px 0 var(--edge); }
+  .btn:hover:not(:disabled) svg, .icon-btn:hover svg { transform: scale(1.15); }
+}
+.btn:active:not(:disabled), .ask-button:active, .ask-button[aria-expanded="true"] { transform: translateY(3px); box-shadow: 0 0 0 var(--edge); }
+.btn:disabled { box-shadow: none; }
+.ask-head > div { flex: 1; } .ask-face { height: 48px; } .ask-face-big { height: 100px; margin-bottom: .75rem; }

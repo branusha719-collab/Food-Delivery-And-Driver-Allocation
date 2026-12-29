@@ -313,7 +313,7 @@ def test_permissions():
 
     ml = {"distanceKm": 3, "itemCount": 2, "uniqueItemCount": 1, "subtotalPaise": 100, "restaurantRating": 4,
           "restaurantActiveOrders": 1, "onlineDriversInZone": 1, "istHour": 1, "dayOfWeek": 1,
-          "weatherCondition": "CLEAR", "rainIntensity": 0, "trafficMultiplier": 1, "cuisinePrimary": "Beef",
+          "weatherCondition": "CLEAR", "rainIntensity": 0, "trafficMultiplier": 1, "cuisinePrimary": "Chicken",
           "restaurantZone": "BLR_BLD", "deliveryZone": "BLR_BLD"}
     dish = {"name": "Dosa", "price": 25.99}
     order, person, rest = "/api/orders/{order_id}", "/api/users/{user_id}", "/api/records/restaurants/{restaurant_id}"
@@ -761,7 +761,7 @@ def test_ml():
     who = user("customer")
     good = {"distanceKm": 3, "itemCount": 2, "uniqueItemCount": 1, "subtotalPaise": 100, "restaurantRating": 4,
             "restaurantActiveOrders": 1, "onlineDriversInZone": 1, "istHour": 1, "dayOfWeek": 1,
-            "weatherCondition": "LIGHT_RAIN", "rainIntensity": 0.5, "trafficMultiplier": 1, "cuisinePrimary": "Beef",
+            "weatherCondition": "LIGHT_RAIN", "rainIntensity": 0.5, "trafficMultiplier": 1, "cuisinePrimary": "Chicken",
             "restaurantZone": "BLR_BLD", "deliveryZone": "BLR_CBD"}
     limits = {"distanceKm": (0.001, 50, 0, 50.1), "itemCount": (1, 100, 0, 101), "uniqueItemCount": (1, 2, 0, 51),
               "subtotalPaise": (0, 10 ** 7, -1, 10 ** 7 + 1), "restaurantRating": (1, 5, 0.9, 5.1),

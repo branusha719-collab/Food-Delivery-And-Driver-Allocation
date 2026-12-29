@@ -2,7 +2,7 @@
 export const money = (paise) => {
   const value = (Number(paise) || 0) / 100;
   return new Intl.NumberFormat("en-IN", {
-    style: "currency", currency: "INR",
+    style: "currency", currency: "INR", trailingZeroDisplay: "stripIfInteger",
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2,
   }).format(value);
 };

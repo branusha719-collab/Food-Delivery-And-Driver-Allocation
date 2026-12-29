@@ -19,6 +19,7 @@ from app.ml.config import (
     DEFAULT_SYNTHETIC_ORDERS,
     SEED_RESTAURANTS_PATH,
     VEHICLE_BASE_SPEED_KMH,
+    training_price,
 )
 from app.ml.data.geo import (
     BANGALORE_ZONES,
@@ -34,8 +35,6 @@ CUISINE_PREP_BASE_MIN = {
     "Pasta": 12.5,
     "Chicken": 13.5,
     "Seafood": 14.5,
-    "Beef": 15.5,
-    "Pork": 15.0,
 }
 
 WEATHER_CONDITIONS = ("CLEAR", "CLOUDY", "LIGHT_RAIN", "HEAVY_RAIN")
@@ -45,10 +44,24 @@ WEATHER_CONDITIONS = ("CLEAR", "CLOUDY", "LIGHT_RAIN", "HEAVY_RAIN")
 ROAD_FACTOR = 1.325
 
 
+# The models were trained before these kitchens existed. Each counts as the trained cuisine
+# with the most similar cooking time, until the models are trained on real orders.
+CLOSEST_TRAINED_CUISINE = {
+    "Indian": "Chicken",
+    "Asian": "Chicken",
+    "Vegetarian": "Vegan",
+    "Middle Eastern": "Vegan",
+}
+
+
+def model_cuisine(categories: str | None) -> str:
+    """The first category, as one of the cuisines the models know."""
+    name = str(categories or "").split("•")[0].strip()
+    return CLOSEST_TRAINED_CUISINE.get(name, name)
+
+
 def _extract_cuisine_primary(categories: str) -> str:
-    if not categories:
-        return "Other"
-    return categories.split("•")[0].strip() or "Other"
+    return model_cuisine(categories) or "Other"
 
 
 def _diurnal_hour_probabilities() -> np.ndarray:
@@ -206,7 +219,7 @@ def generate_synthetic_dataset(
         subtotal_paise = 0
         for m_idx in chosen_items:
             qty = int(rng.choice([1, 2, 3], p=[0.74, 0.20, 0.06]))
-            price_paise = round(float(menu[int(m_idx)]["price"]) * 100)
+            price_paise = round(training_price(menu[int(m_idx)]["price"]) * 100)
             item_count += qty
             subtotal_paise += price_paise * qty
 

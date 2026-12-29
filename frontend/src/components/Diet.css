@@ -1,0 +1,73 @@
+.diet-mark {
+  --mark: #1f7a4d;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--mark);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.diet-mark::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mark);
+}
+
+.diet-egg { --mark: #c98a00; }
+.diet-nonveg { --mark: #b3261e; }
+
+.diet-filter {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--rounded-full);
+  background: #ffe2d3;
+}
+
+.diet-filter button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--rounded-full);
+  background: none;
+  color: #3a0d28;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.diet-filter button:hover {
+  background: #ffd0b8;
+}
+
+.diet-filter button[aria-pressed='true'] {
+  background: none;
+  color: #fff;
+}
+
+.diet-slider {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--rounded-full);
+  background: #3a0d28;
+}
+
+@media (max-width: 480px) {
+  .diet-filter button {
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}

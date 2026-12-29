@@ -8,7 +8,7 @@ def test_prices_come_from_database(world):
         {"menuItemId": world.naan, "quantity": 3},
     ], totalAmount=1, customerId="someone-else")
     assert order["subtotal"] == 34900 * 2 + 6500 * 3
-    assert order["totalAmount"] == order["subtotal"] + 350
+    assert order["totalAmount"] == order["subtotal"] + 4000
     assert len(order["items"]) == 2
     assert order["customerId"] == world.customer["id"]
     assert order["status"] == "PLACED"
@@ -68,7 +68,7 @@ def test_update_only_before_acceptance(world):
     path = f"/api/orders/{order_id}"
     updated = world.call("PATCH", path, world.customer, json={
         "items": [{"menuItemId": world.naan, "quantity": 2}]})["data"]
-    assert updated["totalAmount"] == 13000 + 350
+    assert updated["totalAmount"] == 13000 + 4000
     world.call("PATCH", path, world.stranger, 404, json={"deliveryAddress": "Elsewhere 1"})
     world.move(order_id, "RESTAURANT_ACCEPTED")
     result = world.call("PATCH", path, world.customer, 409,

@@ -15,20 +15,20 @@
 
 :root {
   --success: #1f7a4d;
-  --surface: #f7f7f5;
+  --surface: #ffffff;
   --surface-dim: #d7dae3;
   --surface-bright: #ffffff;
   --surface-container-lowest: #ffffff;
-  --surface-container-low: #f1f1ee;
-  --surface-container: #e9e9e5;
-  --surface-container-high: #e2e2dd;
-  --surface-container-highest: #dadad4;
-  --on-surface: #1d1916;
-  --on-surface-variant: #655c56;
-  --inverse-surface: #1d1916;
+  --surface-container-low: #faf3f0;
+  --surface-container: #f5eae5;
+  --surface-container-high: #efe0da;
+  --surface-container-highest: #e7d5ce;
+  --on-surface: #2e0a20;
+  --on-surface-variant: #6a4a5c;
+  --inverse-surface: #3a0d28;
   --inverse-on-surface: #eef0fa;
-  --outline: #8c837c;
-  --outline-variant: #dcd7d1;
+  --outline: #94788a;
+  --outline-variant: #e6d8dc;
   --surface-tint: #af3000;
   --primary: #c23a08;
   --on-primary: #ffffff;
@@ -37,8 +37,8 @@
   --inverse-primary: #ffb59f;
   --secondary: #895100;
   --on-secondary: #ffffff;
-  --secondary-container: #ffb84d;
-  --on-secondary-container: #663b00;
+  --secondary-container: #ffc42e;
+  --on-secondary-container: #3a0d28;
   --tertiary: #006a60;
   --on-tertiary: #ffffff;
   --tertiary-container: #38a799;
@@ -59,8 +59,8 @@
   --tertiary-fixed-dim: #6fd8c8;
   --on-tertiary-fixed: #0c3a22;
   --on-tertiary-fixed-variant: #1f7a4d;
-  --background: #f7f7f5;
-  --on-background: #1d1916;
+  --background: #ffffff;
+  --on-background: #2e0a20;
   --surface-variant: #dfe2ec;
 
   /* Names used across the pages */
@@ -162,7 +162,7 @@ button {
 
 .card-level-1 {
   background-color: var(--surface-container-lowest);
-  border: 1px solid rgba(30, 34, 41, 0.05);
+  border: 1px solid var(--outline-variant);
   box-shadow: 0 4px 20px -4px rgba(30, 34, 41, 0.04), 0 2px 6px -2px rgba(255, 100, 51, 0.03);
   border-radius: var(--rounded-lg);
 }
@@ -180,12 +180,10 @@ button {
   border-radius: var(--rounded-md);
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.18s ease-out, background-color 0.18s, box-shadow 0.18s;
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--primary-container) 88%, black);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--primary-container) 70%, transparent);
 }
 
 .btn-primary {
@@ -206,12 +204,6 @@ button {
 .btn-danger {
   background: var(--error);
   color: var(--on-error);
-}
-
-.btn-primary:active,
-.btn-quiet:active,
-.btn-danger:active {
-  transform: scale(0.98);
 }
 
 .btn-primary:disabled,
@@ -335,3 +327,4 @@ input:-webkit-autofill:focus {
     transition-duration: 0.01ms !important;
   }
 }
+

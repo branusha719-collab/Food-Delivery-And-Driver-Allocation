@@ -16,9 +16,9 @@ router = APIRouter(prefix="/api", tags=["Orders"])
 any_role = require_roles("customer", "restaurant", "driver", "admin")
 admin_only = require_roles("admin")
 
-async def broadcast_order_update(db, order):
+async def broadcast_order_update(db, order, event="order_updated"):
     message = {
-        "event": "order_updated",
+        "event": event,
         "orderId": str(order["_id"]),
         "status": order["status"],
         "driverId": order.get("driverId"),
@@ -35,6 +35,13 @@ async def broadcast_order_update(db, order):
         except Exception:
             manager.feeds.pop(socket, None)
             watchers.pop(socket, None)
+
+
+async def broadcast_driver_moved(db, driver):
+    """Tell the open order pages to fetch the new position. The message has no position itself."""
+    for order in db.orders.find({"driverId": str(driver["_id"]),
+                                 "status": {"$in": ["DRIVER_ASSIGNED", "PICKED_UP"]}}):
+        await broadcast_order_update(db, order, "driver_moved")
 
 
 async def broadcast_new_assignments(db, since):
@@ -67,12 +74,14 @@ def _list(db, user, params: ListParams, filters: dict):
                    {"items": order_service.with_restaurants(db, items), "pagination": pagination})
 
 
-def _one(db, message, order):
+def _one(db, message, order, user):
     body = order_service.with_restaurants(db, [order])[0]
     if order.get("driverId"):
-        # Only what the order page shows: no phone, email or location.
+        # Only what the order page shows: no phone or email.
         body["driver"] = db.users.find_one({"_id": object_id(str(order["driverId"]))},
                                            {"_id": 0, "name": 1, "vehicleType": 1, "rating": 1})
+        if user["role"] != "restaurant":   # the kitchen has no use for the driver's position
+            body["driverLocation"] = driver_service.tracking(db, order)
     return success(message, body)
 
 
@@ -83,7 +92,7 @@ async def create_order(data: CreateOrderRequest, request: Request,
     # In a thread: the prediction may wait for the weather, and other requests should not.
     order = await run_in_threadpool(order_service.create_order, db, data, user)
     await broadcast_order_update(db, order)
-    return _one(db, "Order created successfully", order)
+    return _one(db, "Order created successfully", order, user)
 
 
 def _utc(value: datetime | None, label: str) -> datetime | None:
@@ -154,7 +163,7 @@ def restaurant_orders(restaurant_id: str, request: Request, params: ListParams =
 @router.get("/orders/{order_id}")
 def get_order(order_id: str, request: Request, user: dict = Depends(any_role)):
     db = request.app.state.database
-    return _one(db, "Order retrieved successfully", order_service.get_order(db, order_id, user))
+    return _one(db, "Order retrieved successfully", order_service.get_order(db, order_id, user), user)
 
 
 @router.patch("/orders/{order_id}")
@@ -163,7 +172,7 @@ async def update_order(order_id: str, data: UpdateOrderRequest, request: Request
     db = request.app.state.database
     order = await run_in_threadpool(order_service.update_order, db, order_id, data, user)
     await broadcast_order_update(db, order)
-    return _one(db, "Order updated successfully", order)
+    return _one(db, "Order updated successfully", order, user)
 
 
 @router.patch("/orders/{order_id}/cancel")
@@ -177,7 +186,7 @@ async def cancel_order(order_id: str, request: Request, data: CancelRequest | No
     await broadcast_new_assignments(db, since)
     await broadcast_order_update(db, order)
 
-    return _one(db, "Order cancelled successfully", order)
+    return _one(db, "Order cancelled successfully", order, user)
 
 @router.patch("/orders/{order_id}/status")
 async def update_status(order_id: str, data: StatusRequest, request: Request,
@@ -189,7 +198,7 @@ async def update_status(order_id: str, data: StatusRequest, request: Request,
     await broadcast_new_assignments(db, since)
     await broadcast_order_update(db, order)
 
-    return _one(db, "Order status updated successfully", order)
+    return _one(db, "Order status updated successfully", order, user)
 
 @router.patch("/orders/{order_id}/assign-driver")
 async def assign_driver(order_id: str, data: AssignDriverRequest, request: Request,
@@ -203,7 +212,7 @@ async def assign_driver(order_id: str, data: AssignDriverRequest, request: Reque
 
     await broadcast_order_update(db, order)
 
-    return _one(db, "Driver assigned successfully", order)
+    return _one(db, "Driver assigned successfully", order, user)
 
 @router.post("/orders/{order_id}/allocate")
 async def allocate(order_id: str, request: Request, user: dict = Depends(admin_only)):
@@ -221,7 +230,7 @@ async def allocate(order_id: str, request: Request, user: dict = Depends(admin_o
 
     await broadcast_order_update(db, assigned)
 
-    return _one(db, "Driver allocated successfully", assigned)
+    return _one(db, "Driver allocated successfully", assigned, user)
 
 @router.get("/orders/{order_id}/assignments")
 def assignment_history(order_id: str, request: Request, user: dict = Depends(admin_only)):

@@ -7,7 +7,7 @@ import { money } from '../lib/order';
 const directionsTo = (place) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
 
-const DriverOrderCard = ({ order, busy, onAccept, onDecline, onPickedUp, onDelivered }) => {
+const DriverOrderCard = ({ order, busy, ride, onAccept, onDecline, onPickedUp, onDelivered }) => {
   const [confirming, setConfirming] = useState(false);
   const collected = order.status === 'PICKED_UP';
   const needsAnswer = features.acceptDelivery && !collected && !order.accepted;
@@ -79,6 +79,14 @@ const DriverOrderCard = ({ order, busy, onAccept, onDecline, onPickedUp, onDeliv
           </a>
         )}
       </div>
+
+      {ride && !needsAnswer && (
+        <p className="job-practice">
+          {ride.riding === `${order.id}-${order.status}`
+            ? <>Practice ride running. The customer sees it move. <button className="link-button" onClick={ride.stop}>Stop</button></>
+            : <>Showing this at a desk? <button className="link-button" onClick={() => ride.start(order)}>Start a practice ride</button></>}
+        </p>
+      )}
     </article>
   );
 };

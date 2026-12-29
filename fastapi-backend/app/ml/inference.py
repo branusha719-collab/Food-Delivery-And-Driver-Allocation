@@ -13,8 +13,10 @@ from app.ml.config import (
     BANGALORE_BOUNDS,
     ETA_CATEGORICAL_FEATURES,
     ETA_NUMERIC_FEATURES,
+    to_model_price,
 )
 from app.ml.data.geo import haversine_km, nearest_zone
+from app.ml.data.synthetic_generator import model_cuisine
 from app.ml.models.registry import ModelRegistry
 from app.schemas.ml import (
     AnomalyScoreRequest,
@@ -185,7 +187,7 @@ class MLInferenceService:
             "distance_km": float(req.distanceKm),
             "item_count": int(req.itemCount),
             "unique_item_count": int(req.uniqueItemCount),
-            "subtotal_paise": int(req.subtotalPaise),
+            "subtotal_paise": to_model_price(req.subtotalPaise),
             "restaurant_rating": float(req.restaurantRating),
             "restaurant_active_orders": int(req.restaurantActiveOrders),
             "online_drivers_in_zone": int(req.onlineDriversInZone),
@@ -337,7 +339,7 @@ class MLInferenceService:
             "distance_km": float(req.distanceKm),
             "driver_to_restaurant_km": float(req.driverToRestaurantKm),
             "item_count": int(req.itemCount),
-            "subtotal_paise": int(req.subtotalPaise),
+            "subtotal_paise": to_model_price(req.subtotalPaise),
             "prep_duration_min": float(req.prepDurationMin),
             "dispatch_wait_min": float(req.dispatchWaitMin),
             "pickup_travel_min": float(req.pickupTravelMin),
@@ -419,8 +421,7 @@ class MLInferenceService:
                 missing_placement.append("Bengaluru-bounded delivery coordinates")
             del_zone = nearest_zone(float(del_lat), float(del_lon)).zone_id
 
-        cats = str(restaurant.get("categories") or "")
-        cuisine = cats.split("•")[0].strip() if cats else ""
+        cuisine = model_cuisine(restaurant.get("categories"))
         if cuisine not in VALID_CUISINES:
             missing_placement.append(f"cuisinePrimary in {sorted(VALID_CUISINES)}")
 

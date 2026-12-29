@@ -91,7 +91,7 @@ def test_every_weather_code_fits_the_model():
             distanceKm=1, itemCount=1, uniqueItemCount=1, subtotalPaise=1, restaurantRating=4,
             restaurantActiveOrders=0, onlineDriversInZone=0, istHour=1, dayOfWeek=1,
             weatherCondition=condition, rainIntensity=rain, trafficMultiplier=1,
-            cuisinePrimary="Beef", restaurantZone="BLR_IND", deliveryZone="BLR_IND")
+            cuisinePrimary="Chicken", restaurantZone="BLR_IND", deliveryZone="BLR_IND")
 
 
 def test_weather_down_is_assumed_and_not_asked_again_at_once(monkeypatch):

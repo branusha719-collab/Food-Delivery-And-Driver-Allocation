@@ -46,7 +46,7 @@ EXAMPLES = {
         ["Spice Route", "Chicken Biryani", "299.50", "Fragrant rice and chicken", "Non-Veg", "no"],
     ],
     "orders_history": [
-        ["POS-1001", "La Trattoria", "2026-11-14 19:30", "2x Lasagne; 1x Tiramisu", "899.00",
+        ["POS-1001", "La Trattoria", "2026-11-14 19:30", "2x Fettuccine Alfredo; 1x Tiramisu", "899.00",
          "DELIVERED", "38"],
         ["POS-1002", "Spice Route", "2026-11-14 20:05", "1x Biryani", "299.50", "CANCELLED", ""],
     ],
