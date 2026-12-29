@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -23,9 +23,8 @@ async def broadcast_order_update(db, order):
         "driverId": order.get("driverId"),
         "driverAssignmentStatus": order.get("driverAssignmentStatus"),
     }
-    await manager.broadcast(str(order["_id"]), message)
-
-    for socket, user in list(manager.feeds.items()):
+    watchers = manager.active_connections.get(str(order["_id"]), {})
+    for socket, user in [*watchers.items(), *manager.feeds.items()]:
         # Re-read the account, so a deactivated or reassigned user stops receiving at once.
         current = db.users.find_one({"_id": user["_id"], "isActive": {"$ne": False}})
         try:
@@ -34,6 +33,7 @@ async def broadcast_order_update(db, order):
                 await socket.send_json(message)
         except Exception:
             manager.feeds.pop(socket, None)
+            watchers.pop(socket, None)
 
 
 async def broadcast_new_assignments(db, since):
@@ -79,14 +79,21 @@ async def create_order(data: CreateOrderRequest, request: Request,
     return _one(db, "Order created successfully", order)
 
 
+def _utc(value: datetime | None, label: str) -> datetime | None:
+    try:
+        return value.astimezone(timezone.utc) if value and value.tzinfo else value
+    except OverflowError:
+        raise ApiError(422, f"'{label}' is out of range", "VALIDATION_ERROR")
+
+
 def _filters(customerId: str | None = None, restaurantId: str | None = None,
              driverId: str | None = None, createdFrom: datetime | None = Query(None, alias="from"),
              createdTo: datetime | None = Query(None, alias="to")):
     created = {}
     if createdFrom:
-        created["$gte"] = createdFrom
+        created["$gte"] = _utc(createdFrom, "from")
     if createdTo:
-        created["$lte"] = createdTo
+        created["$lte"] = _utc(createdTo, "to")
     return {
         "customerId": customerId,
         "driverId": driverId,

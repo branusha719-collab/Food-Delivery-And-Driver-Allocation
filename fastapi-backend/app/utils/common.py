@@ -41,7 +41,7 @@ def paginate(collection, query: dict, page: int, limit: int, sort_by: str, sort_
     items = list(
         collection.find(query)
         .sort([(sort_by, direction), ("_id", direction)])
-        .skip((page - 1) * limit)
+        .skip(min((page - 1) * limit, total))  # MongoDB refuses very large numbers
         .limit(limit)
     )
     return items, {
