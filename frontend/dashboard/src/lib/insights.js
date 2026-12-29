@@ -1,0 +1,82 @@
+import { STATUS_LABEL } from "./status.js";
+
+const DAY = 86400000;
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Today's date in India, which is the calendar the backend groups by. */
+export const todayIst = (now = Date.now()) => new Date(now + 5.5 * 3600000).toISOString().slice(0, 10);
+
+/** One row per day up to today, so a day without orders shows as a gap and not as a missing date. */
+export function fillDays(byDay = [], days, today = todayIst()) {
+  const known = new Map(byDay.map((d) => [d.date, d]));
+  const last = Date.parse(`${today}T00:00:00Z`);
+  return Array.from({ length: days }, (_, i) => {
+    const date = new Date(last - (days - 1 - i) * DAY).toISOString().slice(0, 10);
+    return known.get(date) ?? { date, orders: 0, revenuePaise: 0 };
+  });
+}
+
+export const dayLabel = (date) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** 0 -> "12 am", 20 -> "8 pm" */
+export const hourLabel = (hour) => `${hour % 12 || 12} ${hour < 12 ? "am" : "pm"}`;
+
+/** The highest row, or null when every row is zero. */
+export const peak = (rows, key) => rows.reduce((best, row) => (row[key] > (best?.[key] ?? 0) ? row : best), null);
+
+/** Says plainly who wrote a text: a language model, or the server's own template. */
+export function sourceLabel(providerUsed) {
+  const name = String(providerUsed || "");
+  if (!name) return "Not recorded";
+  if (/fallback|template/i.test(name)) return "Built-in template, no AI model was used";
+  if (/gemini/i.test(name)) return "Google Gemini";
+  return name.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+export const fileSize = (bytes) =>
+  bytes < 1024 ? plural(bytes, "byte") : bytes < 1048576 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
+
+/** What is wrong with a chosen file, or an empty string. The server checks again. */
+export function fileProblem(file) {
+  if (!/\.(csv|xlsx)$/i.test(file.name)) return `${file.name} isn't a CSV or Excel (.xlsx) file.`;
+  if (!file.size) return `${file.name} is empty.`;
+  if (file.size > MAX_UPLOAD_BYTES) return `${file.name} is ${fileSize(file.size)}. The limit is 4 MB, so split it into smaller files.`;
+  return "";
+}
+
+const label = (status) => (STATUS_LABEL[status] ?? "Cancelled").toLowerCase();
+const STATUSES = new RegExp(`\\b(${[...Object.keys(STATUS_LABEL), "CANCELLED"].join("|")})\\b`, "g");
+
+/** Assistant replies can carry raw order ids and status codes. Write them the way the screens do. */
+export const tidyAnswer = (text) => String(text || "")
+  .replace(/\{((?:\s*'[A-Z_]+':\s*\d+,?)+)\s*\}/g, (_, counts) =>
+    [...counts.matchAll(/'([A-Z_]+)':\s*(\d+)/g)].map(([, s, n]) => `${n} ${label(s)}`).join(", "))
+  .replace(STATUSES, label)
+  .replace(/\b[a-f\d]{24}\b/gi, (id) => `#${id.slice(-6).toUpperCase()}`)
+  .replace(/\b(\d+) (available menu item|menu item|item|order)\(s\)/g, (_, n, noun) => plural(Number(n), noun))
+  .replace(/Your authorized account scope shows (\d+ orders?) with status counts ([^.]*)\./, (_, total, counts) =>
+    `Your account shows ${total}${counts ? `: ${counts}` : ""}.`)
+  .trim();
+
+export const AUDIT_ACTIONS = [
+  "LOGIN_SUCCESS", "LOGIN_FAILED", "ORDER_STATUS_CHANGED", "ORDER_CANCELLED", "DRIVER_ASSIGNED",
+  "USER_UPDATED", "USER_BLOCKED", "USER_UNBLOCKED", "USER_DELETED",
+  "MENU_ITEM_CREATED", "MENU_ITEM_UPDATED", "MENU_ITEM_DELETED", "DATA_UPLOADED", "REPORT_CREATED",
+];
+/** "USER_BLOCKED" -> "User blocked" */
+export const actionLabel = (action) => String(action || "").replace(/[_.]/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+
+// Audit log: { id, at, actorName, actorRole, action, target, detail }
+const text = (v) => (v == null || v === "" ? "" : typeof v === "object"
+  ? Object.entries(v).map(([k, x]) => `${k}: ${text(x)}`).join(", ") : String(v));
+export const toAuditRow = (raw) => ({
+  id: String(raw.id),
+  at: raw.at,
+  who: raw.actorName || "System",
+  role: raw.actorRole || "",
+  action: actionLabel(raw.action),
+  target: tidyAnswer(text(raw.target)),
+  detail: tidyAnswer(text(raw.detail)),
+});

@@ -13,6 +13,8 @@ export const features = {
   reviews: IS_FASTAPI,
   /** Drivers accept or decline an assignment before collecting it. */
   acceptDelivery: IS_FASTAPI,
+  /** Questions answered from the person's own orders and the menus. */
+  assistant: IS_FASTAPI,
 };
 
 export const DELIVERY_FEE = Number(import.meta.env.VITE_DELIVERY_FEE ?? (IS_FASTAPI ? 3.5 : 40));
@@ -175,3 +177,9 @@ export const cancelOrder = (id) =>
 
 export const rateOrder = (orderId, rating) =>
   request('/api/records/reviews', { method: 'POST', body: { orderId, rating } });
+
+/* ---------- Assistant ---------- */
+
+/** `context` may hold an orderId or a restaurantId. */
+export const askAssistant = (question, context = {}) =>
+  request('/api/genai/assistant', { method: 'POST', body: { question, ...context } });

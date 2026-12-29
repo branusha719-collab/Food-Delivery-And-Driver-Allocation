@@ -6,9 +6,9 @@ import path from 'path'
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const target = env.VITE_BACKEND === 'fastapi'
+  const target = env.VITE_DEV_PROXY_TARGET || (env.VITE_BACKEND === 'fastapi'
     ? 'http://127.0.0.1:8000'
-    : 'http://localhost:5000'
+    : 'http://localhost:5000')
 
   return {
     plugins: [react(), tailwindcss()],

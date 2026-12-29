@@ -1,6 +1,7 @@
 import { getOrderSummary, listOrders, listRestaurants } from "../api/orders.js";
 import { useAsync } from "../lib/useAsync.js";
 import { useTable } from "../components/useTable.js";
+import PageHead from "../components/PageHead.jsx";
 import DataTable from "../components/DataTable.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { ALL_STATUSES, STATUS, STATUS_LABEL } from "../lib/status.js";
@@ -19,7 +20,7 @@ const COLUMNS = [
 const EXPORT_PAGE = 100;
 const EXPORT_MAX_PAGES = 50; // 5,000 orders
 
-export default function Reports() {
+export default function OrderExport() {
   const t = useTable({ sort: "createdAt", dir: "desc" });
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState(null);
@@ -41,7 +42,7 @@ export default function Reports() {
         totalPages = Math.ceil(res.total / EXPORT_PAGE);
         page += 1;
       } while (page <= totalPages && page <= EXPORT_MAX_PAGES);
-      download("orders-report.csv", toCsv(rows, COLUMNS));
+      download("orders-export.csv", toCsv(rows, COLUMNS));
       setExportNote({ ok: true, text: page <= totalPages ? `Downloaded the first ${rows.length} orders. Narrow the filters to export the rest.` : `Downloaded ${rows.length} orders.` });
     } catch (e) {
       setExportNote({ ok: false, text: `Couldn't create the CSV. ${e.message}` });
@@ -51,7 +52,7 @@ export default function Reports() {
   const s = summary.data;
   return (
     <>
-      <h1>Order reports</h1>
+      <PageHead title="Order export" text="Filter every order and download the result as a spreadsheet file." />
       <form className="filters" onSubmit={(e) => e.preventDefault()}>
         <label>From<input type="date" value={t.state.from ?? ""} max={t.state.to || undefined} onChange={(e) => t.setFilter("from", e.target.value)} /></label>
         <label>To<input type="date" value={t.state.to ?? ""} min={t.state.from || undefined} onChange={(e) => t.setFilter("to", e.target.value)} /></label>
