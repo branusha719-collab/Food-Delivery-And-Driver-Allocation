@@ -1,11 +1,10 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Foodgy on one small EC2 server, with HTTPS through CloudFront and logs in CloudWatch.
+Description: Foodgy on one small EC2 server, with HTTPS from Caddy and logs in CloudWatch.
 
 Parameters:
   ImageId:
     Type: AWS::EC2::Image::Id
     Description: Ubuntu 24.04 amd64. Keep it the same on updates; a new one replaces the server and its data.
-  CloudFrontPrefixList: { Type: String }
   VpcId: { Type: "AWS::EC2::VPC::Id" }
   RepoUrl: { Type: String, Default: "https://github.com/branusha719-collab/Food-Delivery-And-Driver-Allocation.git" }
   Branch: { Type: String, Default: ai-ml }
@@ -44,14 +43,22 @@ Resources:
     Type: AWS::IAM::InstanceProfile
     Properties: { Roles: [!Ref ServerRole] }
 
-  # Only CloudFront can reach the app. There is no SSH: use Session Manager instead.
+  # Only the web ports are open. There is no SSH: use Session Manager instead.
   Firewall:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: Foodgy web ports, from CloudFront only
+      GroupDescription: Foodgy web traffic
       VpcId: !Ref VpcId
       SecurityGroupIngress:
-        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8081, SourcePrefixListId: !Ref CloudFrontPrefixList }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: Redirects to HTTPS }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS }
+
+  Address:
+    Type: AWS::EC2::EIP
+
+  AddressLink:
+    Type: AWS::EC2::EIPAssociation
+    Properties: { AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Server }
 
   Server:
     Type: AWS::EC2::Instance
@@ -69,11 +76,29 @@ Resources:
         Fn::Base64: !Sub |
           #!/bin/bash
           set -euxo pipefail
+          # The fixed address is attached after the server starts. Wait for it before downloading anything.
+          for i in $(seq 60); do
+            token=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
+            ip=$(curl -s -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/public-ipv4)
+            [ "$ip" = "${Address}" ] && break
+            sleep 5
+          done
+          name=$(echo "${Address}" | tr . -).sslip.io
           fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
           echo '/swapfile none swap sw 0 0' >> /etc/fstab
           apt-get update && apt-get install -y docker.io docker-compose-v2 docker-buildx git jq
           snap install aws-cli --classic
           git clone --branch ${Branch} ${RepoUrl} /opt/foodgy
+
+          # sslip.io turns the server's address into a name, so Caddy can get a real certificate for it.
+          cat > /opt/foodgy/Caddyfile <<EOF
+          $name {
+            reverse_proxy web:8080
+          }
+          admin.$name {
+            reverse_proxy web:8081
+          }
+          EOF
 
           # Container logs go to CloudWatch.
           cat > /opt/foodgy/docker-compose.override.yml <<'EOF'
@@ -84,6 +109,15 @@ Resources:
             mongo: { logging: *logs }
             api: { logging: *logs }
             web: { logging: *logs }
+            caddy:
+              image: caddy:2-alpine
+              restart: unless-stopped
+              depends_on: [web]
+              ports: ["80:80", "443:443"]
+              volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+              logging: *logs
+          volumes:
+            caddy-data:
           EOF
 
           # Run again at any time to update:  foodgy-deploy [branch]
@@ -99,6 +133,8 @@ Resources:
           umask 077
           aws ssm get-parameters-by-path --path /foodgy --with-decryption --region ${AWS::Region} \
             | jq -r '.Parameters[] | (.Name | split("/") | last) + "=" + .Value' > .env
+          # Only Caddy is reachable from outside.
+          printf 'CUSTOMER_PORT=127.0.0.1:8080\nDASHBOARD_PORT=127.0.0.1:8081\n' >> .env
           docker compose build
           docker compose up -d --wait --wait-timeout 300
           docker image prune -f
@@ -106,62 +142,6 @@ Resources:
           chmod +x /usr/local/bin/foodgy-deploy
           foodgy-deploy
           cd /opt/foodgy && docker compose run --rm seed
-
-  Address:
-    Type: AWS::EC2::EIP
-    Properties: { InstanceId: !Ref Server }
-
-  CustomerSite:
-    Type: AWS::CloudFront::Distribution
-    Properties:
-      DistributionConfig:
-        Enabled: true
-        Comment: Foodgy customer app
-        PriceClass: PriceClass_200
-        HttpVersion: http2
-        Origins:
-          - Id: server
-            DomainName: !Join ["", ["ec2-", !Join ["-", !Split [".", !Ref Address]], ".", !Ref "AWS::Region", ".compute.amazonaws.com"]]
-            CustomOriginConfig: { OriginProtocolPolicy: http-only, HTTPPort: 8080, OriginReadTimeout: 60 }
-        DefaultCacheBehavior:
-          TargetOriginId: server
-          ViewerProtocolPolicy: redirect-to-https
-          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
-          Compress: true
-          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad        # AWS "CachingDisabled"
-          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3 # AWS "AllViewer"
-        CacheBehaviors:
-          - PathPattern: /assets/*
-            TargetOriginId: server
-            ViewerProtocolPolicy: redirect-to-https
-            Compress: true
-            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6      # AWS "CachingOptimized"
-
-  DashboardSite:
-    Type: AWS::CloudFront::Distribution
-    Properties:
-      DistributionConfig:
-        Enabled: true
-        Comment: Foodgy kitchen and admin dashboard
-        PriceClass: PriceClass_200
-        HttpVersion: http2
-        Origins:
-          - Id: server
-            DomainName: !Join ["", ["ec2-", !Join ["-", !Split [".", !Ref Address]], ".", !Ref "AWS::Region", ".compute.amazonaws.com"]]
-            CustomOriginConfig: { OriginProtocolPolicy: http-only, HTTPPort: 8081, OriginReadTimeout: 60 }
-        DefaultCacheBehavior:
-          TargetOriginId: server
-          ViewerProtocolPolicy: redirect-to-https
-          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
-          Compress: true
-          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad        # AWS "CachingDisabled"
-          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3 # AWS "AllViewer"
-        CacheBehaviors:
-          - PathPattern: /assets/*
-            TargetOriginId: server
-            ViewerProtocolPolicy: redirect-to-https
-            Compress: true
-            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6      # AWS "CachingOptimized"
 
   ErrorCount:
     Type: AWS::Logs::MetricFilter
@@ -214,6 +194,6 @@ Resources:
         ]}
 
 Outputs:
-  CustomerUrl: { Value: !Sub "https://${CustomerSite.DomainName}" }
-  DashboardUrl: { Value: !Sub "https://${DashboardSite.DomainName}" }
+  CustomerUrl: { Value: !Sub ["https://${H}.sslip.io", { H: !Join ["-", !Split [".", !Ref Address]] }] }
+  DashboardUrl: { Value: !Sub ["https://admin.${H}.sslip.io", { H: !Join ["-", !Split [".", !Ref Address]] }] }
   ServerId: { Value: !Ref Server }
