@@ -1,5 +1,6 @@
 import { isPureVeg } from '../lib/diet';
 import { normalizeOrder } from '../lib/order';
+import { getToken } from '../lib/session';
 
 // The project has two backends with nearly the same API. The differences are
 // handled in this file and in live.js, so screens don't need to know about them.
@@ -34,7 +35,7 @@ export class ApiError extends Error {
 }
 
 export async function request(path, { method = 'GET', body } = {}) {
-  const token = localStorage.getItem('token');
+  const token = getToken();
   let response;
   try {
     response = await fetch(API_ORIGIN + path, {
