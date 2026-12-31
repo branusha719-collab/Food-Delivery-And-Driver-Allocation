@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { areaName } from './areas';
+import { getUser } from './session';
 
 // Saved delivery addresses, shared by the header, checkout and address book.
 // They stay in this browser, in a separate list for each account. Signed out, there are none.
@@ -14,7 +15,7 @@ const parse = (key) => {
     return null; // unreadable data counts as empty
   }
 };
-const owner = () => (localStorage.getItem('token') && parse('user')?.id) || null;
+const owner = () => getUser()?.id || null;
 
 const read = () => {
   const who = owner();
@@ -44,7 +45,7 @@ export const refreshAddresses = () => {
   state = read();
   listeners.forEach((listener) => listener());
 };
-// Another tab signed in or out, or changed an address.
+// Another tab changed an address.
 window.addEventListener('storage', refreshAddresses);
 
 const subscribe = (listener) => {

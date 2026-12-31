@@ -1,5 +1,6 @@
 import { io } from 'socket.io-client';
 import { API_ORIGIN, isFastApi } from './api';
+import { getToken } from '../lib/session';
 
 const POLL_MS = 15000;
 
@@ -62,7 +63,7 @@ function openWebSocket({ orderId, changed, onConnection }) {
   const connect = () => {
     const url = new URL('/ws/updates', API_ORIGIN || window.location.href);
     url.protocol = url.protocol.replace('http', 'ws');
-    url.searchParams.set('token', localStorage.getItem('token') || '');
+    url.searchParams.set('token', getToken() || '');
     socket = new WebSocket(url);
 
     socket.onmessage = (event) => {
