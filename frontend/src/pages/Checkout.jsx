@@ -128,7 +128,7 @@ const Checkout = () => {
                 <AreaSelect value="" onChange={(e) => setAddressArea(selected.id, e.target.value)} />
               </label>
             )}
-            {adding || addresses.length === 0
+            {!user ? <p>Sign in to choose or add your delivery address.</p> : adding || addresses.length === 0
               ? <AddressForm onDone={() => setAdding(false)} />
               : <button className="link-button" onClick={() => setAdding(true)}>Add another address</button>}
           </section>

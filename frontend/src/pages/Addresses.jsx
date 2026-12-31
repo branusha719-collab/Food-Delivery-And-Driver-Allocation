@@ -4,11 +4,12 @@ import AreaSelect from '../components/AreaSelect';
 import { pickAddress, saveAddresses, useAddresses } from '../lib/addresses';
 import { areaName } from '../lib/areas';
 import { features } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import './ProfilePages.css';
 
 const EMPTY = { type: 'home', label: '', address: '', area: '', city: '', zip: '' };
 
-const Addresses = () => {
+const AddressBook = () => {
   const { addresses } = useAddresses();
   const setAddresses = (update) => saveAddresses(update(addresses));
 
@@ -138,6 +139,20 @@ const Addresses = () => {
           </div>
         </form>
       )}
+    </div>
+  );
+};
+
+const Addresses = () => {
+  const { user, openSignIn } = useAuth();
+  if (user) return <AddressBook key={user.id} />;
+  return (
+    <div className="profile-page">
+      <div className="profile-page-header">
+        <h1>Saved addresses</h1>
+        <p className="subtitle">Sign in to see, add or change your delivery addresses.</p>
+      </div>
+      <button className="btn-primary" onClick={openSignIn}>Sign in</button>
     </div>
   );
 };
