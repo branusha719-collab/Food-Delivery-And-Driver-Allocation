@@ -77,8 +77,35 @@ def test_ops_briefing_admin_only_and_separates_facts_from_recommendations(world)
     assert data["observedFacts"]["orders"]["totalOrders"] == 1
     assert data["observedFacts"]["fleetSummary"]["onlineDrivers"] == 1
     assert data["observedFacts"]["hotspots"]["available"] is True
-    assert isinstance(data["summary"], str) and "1 total orders" in data["summary"]
+    assert isinstance(data["summary"], str) and "1 order so far" in data["summary"]
     assert isinstance(data["recommendations"], list) and len(data["recommendations"]) >= 1
+
+
+def test_ops_briefing_never_shows_technical_text(world):
+    from app.ml.genai.assistant import GenAIService, _TECHNICAL
+    from app.ml.genai.client import GenAIResult
+    from app.ml.inference import MLInferenceService
+
+    class Technical:
+        def generate_structured(self, user_payload, **_):
+            self.payload = json.dumps(user_payload)
+            return GenAIResult(
+                structured={
+                    "summary": "Phase 3 hotspot stats from synthetic_bangalore_v1.",
+                    "recommendations": ["Utilize POST /api/ml/anomalies/score.", "Ask 2 more drivers to go online."]},
+                provider_used="gemini", model_name="test", fallback_reason=None)
+
+    client = Technical()
+    data = GenAIService(client).ops_briefing(world.db, MLInferenceService(), {"role": "admin"})
+    assert data["summary"].startswith("There are no orders yet.")
+    assert data["recommendations"] == ["Ask 2 more drivers to go online."]
+    assert "/api" not in client.payload and "synthetic_" not in client.payload
+
+    plain = world.call("POST", "/api/genai/ops-briefing", world.admin, 200)["data"]
+    for text in (plain["summary"], *plain["recommendations"]):
+        assert not _TECHNICAL.search(text), text
+    for fine in ("Only 1 of 14 drivers is online.", "Busy areas: MG Road / CBD and HSR Layout."):
+        assert not _TECHNICAL.search(fine)
 
 
 def test_explain_order_authorization_and_pii_redaction(world):

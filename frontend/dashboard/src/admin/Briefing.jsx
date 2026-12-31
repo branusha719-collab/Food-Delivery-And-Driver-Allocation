@@ -25,7 +25,7 @@ export default function Briefing() {
       {!data && !busy && !error && (
         <section className="start">
           <h2>What needs attention right now?</h2>
-          <p>The briefing reads live order counts, delays and demand hotspots, then suggests what to do next. The figures come from the database, not from the AI.</p>
+          <p>The briefing reads live order and driver counts and the busy areas from our simulated data, then suggests what to do next. The figures come from the database, not from the AI.</p>
         </section>
       )}
       {data && (

@@ -78,10 +78,7 @@ export const tidyAnswer = (text) => String(text || "")
 
 /** The briefing's built-in template writes figures the way the database does. */
 export const tidyBriefing = (text) => tidyAnswer(String(text || "")
-  .replace(/READY for dispatch/g, "ready for dispatch")
-  .replace(/(\d+) READY order\(s\) have/, "Orders waiting for pickup: $1, with")
-  .replace(/₹(\d+(?:\.\d+)?)/g, (_, rupees) => money(Number(rupees) * 100))
-  .replace(/peak IST hours \[([\d, ]+)\]/, (_, hours) => `busiest at ${hours.split(",").map((h) => hourLabel(Number(h))).join(", ")}`));
+  .replace(/₹\s?(\d[\d,]*\d|\d)(\.\d+)?/g, (_, whole, part = "") => money(Number(whole.replace(/,/g, "") + part) * 100)));
 
 export const AUDIT_ACTIONS = [
   "LOGIN_SUCCESS", "LOGIN_FAILED", "ORDER_STATUS_CHANGED", "ORDER_CANCELLED", "DRIVER_ASSIGNED", "DISPATCH_QUESTIONED", "DISPATCH_ANSWERED",
