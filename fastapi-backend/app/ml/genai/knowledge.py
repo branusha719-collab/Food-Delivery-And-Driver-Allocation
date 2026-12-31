@@ -19,7 +19,7 @@ HELP = {
         "payment": "Cash to the driver on delivery. Cards and online payment are not available.",
         "cancel": "Open the order and press Cancel order. Possible until the kitchen starts cooking.",
         "track": "Press the orders icon at the top, then the order. The page updates by itself.",
-        "change address": "Press Deliver to at the top, or choose another address at checkout. "
+        "change address": "Sign in, then press Deliver to at the top, or choose another address at checkout. "
                           "The address of a placed order can't be changed in the app.",
         "deliveryTime": "Checkout shows an estimated arrival once a delivery area is chosen.",
         "rate": "After delivery, open the order and choose the stars.",

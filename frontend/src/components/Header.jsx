@@ -59,18 +59,18 @@ const Header = () => {
         <div className="header-dropdown-container" ref={addressRef}>
           <button 
             type="button"
-            aria-expanded={isAddressOpen}
+            aria-expanded={user ? isAddressOpen : undefined}
             className="location-selector interactive" 
-            onClick={() => setIsAddressOpen(!isAddressOpen)}
+            onClick={() => (user ? setIsAddressOpen(!isAddressOpen) : openSignIn())}
           >
             <MapPin size={20} weight="fill" color="var(--primary)" className="shrink-0" />
             <div className="location-text-group">
               <span className="location-title">Deliver to <CaretDown size={12} weight="bold" /></span>
-              <span className="location-text">{selected?.address || 'Add your address'}</span>
+              <span className="location-text">{!user ? 'Sign in to add your address' : selected?.address || 'Add your address'}</span>
             </div>
           </button>
 
-          {isAddressOpen && (
+          {user && isAddressOpen && (
             <div className="header-dropdown-menu address-menu">
               <div className="dropdown-header">Choose a delivery address</div>
               {addresses.map(addr => (

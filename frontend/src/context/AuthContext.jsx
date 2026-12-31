@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as api from '../services/api';
 import AuthModal from '../components/AuthModal';
+import { refreshAddresses } from '../lib/addresses';
 
 export const AuthContext = createContext();
 
@@ -25,6 +26,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', session.token);
       localStorage.setItem('user', JSON.stringify(session.user));
       setUser(session.user);
+      refreshAddresses();
       return { success: true, user: session.user };
     } catch (error) {
       return { success: false, message: error.message };
@@ -38,6 +40,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
+    refreshAddresses();
   }, []);
 
   useEffect(() => {
