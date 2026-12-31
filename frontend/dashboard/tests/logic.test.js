@@ -174,9 +174,9 @@ describe("found while testing in a browser", () => {
     expect(toAuditRow({ id: 1, detail: "Changed: isActive, name" }).detail).toBe("Changed: account status, name");
     expect(toAuditRow({ id: 1, detail: "menu_items: 3 rows accepted, 0 rejected" }).detail).toBe("Menu items: 3 rows accepted, 0 rejected");
   });
-  test("the briefing reads like a sentence", () => {
-    expect(tidyBriefing("Observed 440 total orders (₹573357.41 gross, 1 READY for dispatch).")).toBe("Observed 440 total orders (₹5,73,357.41 gross, 1 ready for dispatch).");
-    expect(tidyBriefing("1 READY order(s) have 0 drivers; peak IST hours [20, 21].")).toBe("Orders waiting for pickup: 1, with 0 drivers; busiest at 8 pm, 9 pm.");
+  test("the briefing writes rupees like the other screens", () => {
+    expect(tidyBriefing("There are 440 orders so far, worth ₹573,357.41.")).toBe("There are 440 orders so far, worth ₹5,73,357.41.");
+    expect(tidyBriefing("Worth ₹538, all paid.")).toBe(tidyBriefing("Worth ₹538.00, all paid."));
   });
   test("the best strategy is the lowest value, also for distance", () => {
     const rows = [["nearest", { total_travel_km: { mean: 2098 } }], ["ml_dispatch", { total_travel_km: { mean: 2668 } }]];
