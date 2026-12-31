@@ -145,6 +145,62 @@ observedFacts: {"viewerRole": "admin", "last30Days": {"bestSellingItems": ["Samp
 """
 
 
+# Words a manager should never have to read: web addresses, field names, internal names.
+_TECHNICAL = re.compile(
+    r"/api|\b(?:GET|POST|PUT|PATCH|DELETE) /|https?://|\w_\w|\b[a-z]+[A-Z]\w*|\b[Pp]hase \d"
+    r"|[Mm]ongo|[Pp]ostgres|\bJSON\b|\bnull\b")
+
+
+def _briefing_facts(observed: dict) -> dict:
+    """The facts for the briefing, named in everyday words, so the text can't repeat internal names."""
+    orders, fleet, hotspots = observed["orders"], observed["fleetSummary"], observed["hotspots"]
+    facts = {
+        "orders": orders["totalOrders"],
+        "order value in rupees": orders["totalAmountInr"],
+        "orders by stage": {STATUS_WORDS.get(status, "other"): row["count"]
+                            for status, row in orders["byStatus"].items() if row["count"]},
+        "restaurants open for orders": observed["activeRestaurants"],
+        "drivers registered": fleet["activeDrivers"],
+        "drivers online": fleet["onlineDrivers"],
+        "drivers online and available": fleet["availableOnlineDrivers"],
+    }
+    if hotspots.get("available"):
+        facts["busy areas in simulated data"] = {
+            "most deliveries go to": list(dict.fromkeys(c["zone"] for c in hotspots["topDeliveryClusters"])),
+            "most pickups are in": list(dict.fromkeys(c["zone"] for c in hotspots["topPickupHubs"])),
+        }
+    return facts
+
+
+def _plain_briefing(facts: dict) -> dict:
+    """The briefing without AI, used when Gemini is unavailable or its text is too technical."""
+    total, stages = facts["orders"], facts["orders by stage"]
+    online, free = facts["drivers online"], facts["drivers online and available"]
+    ready = stages.get(STATUS_WORDS["READY"], 0)
+    placed = stages.get(STATUS_WORDS["PLACED"], 0)
+    if total:
+        summary = (f"There {'is' if total == 1 else 'are'} {_count(total, 'order')} so far, worth "
+                   f"₹{facts['order value in rupees']:,.2f}. "
+                   f"{stages.get(STATUS_WORDS['DELIVERED'], 0)} delivered, {ready} ready for a driver.")
+    else:
+        summary = "There are no orders yet."
+    summary += f" {online} of {_count(facts['drivers registered'], 'driver')} online, {free} available."
+
+    actions = []
+    if ready > free:
+        actions.append(f"{_count(ready, 'order')} ready but only {_count(free, 'driver')} available. "
+                       "Ask more drivers to go online.")
+    elif online == 0:
+        actions.append("No driver is online. Ask drivers to go online before orders arrive.")
+    if placed:
+        actions.append(f"{_count(placed, 'order')} waiting for a restaurant to accept. "
+                       "Check that the kitchens have seen them.")
+    areas = facts.get("busy areas in simulated data", {}).get("most pickups are in")
+    if areas:
+        actions.append(f"Ask free drivers to wait near {areas[0]}, the busiest pickup area in our simulated data.")
+    return {"summary": summary, "recommendations": actions or ["Nothing needs attention right now."]}
+
+
 class GenAIService:
     """Orchestrates authorized fact extraction, sanitization, and provider-independent generation."""
 
@@ -202,8 +258,7 @@ class GenAIService:
             "scope": "retrospective_post_delivery",
             "selectedContamination": anom_meta.get("selectedContamination"),
             "note": (
-                "No batch anomaly scan was executed on live MongoDB orders in this request; "
-                "use POST /api/ml/anomalies/score for retrospective completed-order scoring."
+                "Orders were not checked for unusual deliveries in this briefing."
             ),
         }
 
@@ -213,57 +268,36 @@ class GenAIService:
             "anomalyDetection": anomaly_info,
         })
 
-        def _fallback() -> dict:
-            orders = observed_facts["orders"]
-            fleet = observed_facts["fleetSummary"]
-            by_st = orders["byStatus"]
-            ready_cnt = by_st.get("READY", {}).get("count", 0)
-            delivered_cnt = by_st.get("DELIVERED", {}).get("count", 0)
-
-            summary = (
-                f"Observed {orders['totalOrders']} total orders (₹{orders['totalAmountInr']:.2f} gross, "
-                f"{delivered_cnt} delivered, {ready_cnt} READY for dispatch) across "
-                f"{observed_facts['activeRestaurants']} active restaurants, with "
-                f"{fleet['availableOnlineDrivers']}/{fleet['onlineDrivers']} online drivers available."
-            )
-            recs: list[str] = []
-            if ready_cnt > 0 and fleet["availableOnlineDrivers"] == 0:
-                recs.append(
-                    f"{ready_cnt} READY order(s) have 0 available online drivers; prioritize bringing idle drivers online."
-                )
-            elif ready_cnt > fleet["availableOnlineDrivers"] and ready_cnt > 0:
-                recs.append(
-                    f"READY backlog ({ready_cnt}) exceeds available drivers ({fleet['availableOnlineDrivers']}); monitor pickup queue."
-                )
-            if hotspots_info.get("available"):
-                top_d = hotspots_info["topDeliveryClusters"][0]
-                recs.append(
-                    f"Highest synthetic delivery-demand zone is {top_d['zone']} "
-                    f"({top_d['orderSharePct']}% share, peak IST hours {top_d['peakHoursIst']})."
-                )
-            if not recs:
-                recs.append("No immediate fleet bottleneck detected in observed order/driver aggregates.")
-
-            return {"summary": summary, "recommendations": recs}
-
+        facts = _briefing_facts(observed_facts)
+        plain = _plain_briefing(facts)
         system_prompt = (
-            "You are a food-delivery operations analyst. Return JSON with keys "
+            "You write a short briefing for the manager of a food delivery app. Return JSON with keys "
             "'summary' (string) and 'recommendations' (list of strings). "
-            "Use ONLY numbers and facts present in observedFacts. Never invent statistics, "
-            "drivers, or anomalies. Clearly keep Phase 3 hotspot stats tagged as synthetic."
+            "Use only the numbers and facts in observedFacts. Never invent any. "
+            "Write simple, everyday English for someone who is not technical: 2 or 3 short sentences for "
+            "the summary, then 1 to 3 short actions the manager can take now. Write money with ₹. "
+            "Never mention software, databases, web addresses, models or the names of data fields. "
+            "If there are no orders yet, say so simply. "
+            "The busy areas come from simulated data, not live orders: say 'in our simulated data'."
         )
         res = self.client.generate_structured(
             system_instruction=system_prompt,
-            user_payload={"observedFacts": observed_facts},
+            user_payload={"observedFacts": facts},
             required_keys=("summary", "recommendations"),
-            fallback_fn=_fallback,
+            fallback_fn=lambda: plain,
         )
         cleaned_out = sanitize_facts(res.structured)
+        summary = str(cleaned_out.get("summary") or "")
+        if not summary or _TECHNICAL.search(summary):
+            summary = plain["summary"]
+        actions = cleaned_out.get("recommendations")
+        actions = [str(r) for r in actions] if isinstance(actions, list) else []
+        actions = [r for r in actions if r and not _TECHNICAL.search(r)] or plain["recommendations"]
 
         return {
             "observedFacts": observed_facts,
-            "summary": str(cleaned_out.get("summary", "")),
-            "recommendations": [str(r) for r in (cleaned_out.get("recommendations") or [])],
+            "summary": summary,
+            "recommendations": actions,
             "providerUsed": res.provider_used,
             "modelName": res.model_name,
             "fallbackReason": res.fallback_reason,
