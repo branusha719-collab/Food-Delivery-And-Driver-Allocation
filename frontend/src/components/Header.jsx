@@ -66,7 +66,7 @@ const Header = () => {
             <MapPin size={20} weight="fill" color="var(--primary)" className="shrink-0" />
             <div className="location-text-group">
               <span className="location-title">Deliver to <CaretDown size={12} weight="bold" /></span>
-              <span className="location-text">{!user ? 'Sign in to add your address' : selected?.address || 'Add your address'}</span>
+              <span className="location-text">{!user ? 'Sign in to choose' : selected?.address || 'Add your address'}</span>
             </div>
           </button>
 
